@@ -51,8 +51,7 @@ body.don-off #bDon{display:none!important}
     if (!drop) {
       drop = document.createElement("div");
       drop.id = "mDrop51";
-      /* v257: 캡처 단계에서 받아요 — 합성·후원처럼 버튼 코드가 e.stopPropagation() 을 부르면 예전 방식(버블)으로는 이 줄이 안 불려서 메뉴가 남아 있었어요 */
-      drop.addEventListener("click", (e) => { if (e.target.closest("button")) setTimeout(close, 0); }, true);
+            drop.addEventListener("click", (e) => { if (e.target.closest("button")) setTimeout(close, 0); });
     }
     menu.className = $("bBoard").className.replace(/\bon\b/, "");
     DROP.forEach((id) => { const b = $(id); if (b && b.parentNode !== drop) drop.appendChild(b); });
@@ -67,6 +66,8 @@ body.don-off #bDon{display:none!important}
     document.body.classList.toggle("don-off", donOff());
   }
   /* v197: 메뉴 열림 상태를 그대로 따라가요 (어떤 방법으로 닫혀도 층이 원래대로) */setInterval(() => { const d = $("mDrop51"); document.body.classList.toggle("m51o", !!(d && d.classList.contains("open"))); }, 150);
+  /* v257: 메뉴 항목을 누르면 늘 메뉴를 닫아요. 합성·모험·후원·저장 같은 버튼은 코드 안에서 e.stopPropagation() 을 불러서, 위쪽(메뉴 상자·버블 단계)에서 듣는 예전 방식으로는 닫기가 안 불렸어요 → 문서 맨 앞(캡처 단계)에서 받아요 (휴대폰의 menu-open 도 같이 닫아요) */
+  document.addEventListener("click", (e) => { const t = e.target; if (t && t.closest && t.closest("#mDrop51 button")) setTimeout(() => { close(); document.body.classList.remove("menu-open"); }, 0); }, true);
   document.addEventListener("pointerdown", (e) => { if (!e.target.closest("#mDrop51,#bMenu51")) close(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
   addEventListener("nk-rt-play", () => document.body.classList.toggle("don-off", donOff()));
