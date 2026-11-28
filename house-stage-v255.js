@@ -26,7 +26,7 @@ const STG=[null,
  {lv:70,cost:7500000,n:'다락 통나무집',d:'다락 지붕창 · 흰 울타리 · 돌길 · 채소 상자'},
  {lv:85,cost:10000000,n:'호숫가 통나무 저택',d:'전구 줄 · 랜턴 · 물고기 풍향계 · 정원'}];
 const SLOTN=[0,5,9,14,19,23];
-const SCL=[1,.9,.95,1,1.04,1.08];// 단계마다 집이 조금씩 커져요 (5단계 = 1단계의 1.2배)
+const SCL=[1,.98,1,1.02,1.05,1.08];// 단계마다 집이 조금씩 커져요 (5단계 = 1단계의 1.2배)
 const costOf=i=>Math.round(STG[i].cost*mul()/1000)*1000;
 // 꾸미기 소품 26종 (BALANCE 문서 house.jpg ③ 확정 값, 골드) — 한 번 사면 계속 보유 · 판매/환불 없음
 const PRICE={plant:10000,rug:15000,chair:20000,crate:20000,lanternF:25000,plantTall:30000,table:40000,bookshelf:50000,bed:60000,rodRack:60000,stove:80000,fishTank:120000,
