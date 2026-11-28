@@ -116,3 +116,56 @@ img.hfti{width:20px;height:20px;object-fit:contain;vertical-align:-5px}
 #hfRF .hfRFt b{font-weight:900}
 #hfSum{position:fixed;left:0;top:0;z-index:40;pointer-events:none;font:800 12px/1.25 system-ui,sans-serif;color:#3b2a1a;background:#fffaf0f2;border:1.5px solid #e9d7b4;border-radius:12px;padding:5px 10px;white-space:nowrap;box-shadow:0 3px 10px #0003;text-align:center}
 #hfSum b{color:#b86b00}#hfSum i{display:block;font-style:normal;font-size:11px;color:#4f9a3a;margin-top:1px}
+/* ═════ v254 씨앗 바 + 쓱 긋기 (조작 시안 A) ═════ */
+#hfBar{position:fixed;z-index:58;display:none;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));
+ background:#fffaf0f7;border:2px solid #f0dfbf;border-radius:18px;box-shadow:0 10px 30px #0000003a;padding:10px 12px 12px;font-family:system-ui,sans-serif;color:#3b2a1a;
+ grid-template-columns:.8fr 1.2fr 30px;grid-template-areas:"hd hd x" "sc sc sc" "ha pa pa";gap:8px;align-items:center;animation:hfBarIn .28s ease-out}
+#hfBar.on{display:grid}
+@keyframes hfBarIn{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+#hfBar .hd{grid-area:hd;display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden}
+#hfBar .hd b{font:800 15px/1.2 system-ui,sans-serif}#hfBar .hd span{font:800 14px/1.2 system-ui,sans-serif;color:#7a5a36}
+#hfBar .x{grid-area:x;justify-self:end;width:30px;height:30px;border-radius:50%;border:0;background:#efe3cc;color:#5a4632;font:800 14px/1 system-ui,sans-serif;cursor:pointer;padding:0}
+#hfBar .sc{grid-area:sc;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:9px 2px 3px;margin:-9px 0 0;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#hfBar .sc::-webkit-scrollbar{display:none}
+#hfBar .sd{position:relative;flex:0 0 78px;height:104px;border-radius:14px;border:2px solid #ecdcbc;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;scroll-snap-align:start;padding:4px 2px;color:#3b2a1a}
+#hfBar .sd img.ci{width:46px;height:46px;object-fit:contain;pointer-events:none}
+#hfBar .sd b{font:800 14px/1.15 system-ui,sans-serif;white-space:nowrap}
+#hfBar .sd small{font:800 12px/1.15 system-ui,sans-serif;white-space:nowrap;color:#5a4632}
+#hfBar .sd small.lk{color:#8b7a66}
+#hfBar .sd.on{border-color:#5fbf45;background:#f1fbe9;box-shadow:0 0 0 2px #5fbf4555}
+#hfBar .sd.on::before{content:'선택';position:absolute;top:-9px;right:-2px;background:#4fae3a;color:#fff;font:800 11px/1 system-ui,sans-serif;padding:4px 7px;border-radius:999px;border:2px solid #fff}
+#hfBar .sd.lock img.ci,#hfBar .sd.dis img.ci{filter:grayscale(1) opacity(.55)}#hfBar .sd.lock b,#hfBar .sd.dis b{color:#9b8b78}
+#hfBar .ha,#hfBar .pa{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:44px;border-radius:14px;border:2px solid #fff;font:800 14px/1.1 system-ui,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 4px 12px #0002;padding:0 8px;overflow:hidden}
+#hfBar .ha{grid-area:ha;background:linear-gradient(#ffd24d,#f3a71a);color:#5a3600}
+#hfBar .pa{grid-area:pa;background:linear-gradient(#7fd05c,#4fae3a);color:#fff}
+#hfBar .ha i,#hfBar .pa i{font-style:normal;font-size:12px;border-radius:999px;padding:2px 7px;background:#ffffff55;overflow:hidden;text-overflow:ellipsis}
+#hfBar .pa i{background:#ffffff33}
+#hfBar button:disabled{filter:grayscale(.75);opacity:.6;cursor:default}
+#hfBar .hfC{font-size:.9em}
+@media (min-width:700px){
+ #hfBar{left:calc(var(--hfBarL,372px) + env(safe-area-inset-left));right:calc(14px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));grid-template-columns:auto minmax(0,1fr) auto 30px;grid-template-areas:"ha sc pa x";padding:10px 12px;gap:10px}
+ #hfBar .hd{display:none}
+ #hfBar .sd{flex-basis:66px;height:82px;border-radius:12px}#hfBar .sd img.ci{width:34px;height:34px}#hfBar .sd b{font-size:13px}#hfBar .sd small{font-size:11px}
+ #hfBar .ha,#hfBar .pa{height:46px;padding:0 14px}
+}
+/* 씨앗 바가 떠 있는 동안 가리는 버튼 숨기기 (크게 보기를 끄면 다시 보여요) */
+body.hfBarOn #hfAct,body.hfBarOn #hfCont,body.hfBarOn #rtPill,body.hfBarOn #hfChips .hfc.e{visibility:hidden!important}
+body.hfBarOn #mMain,body.hfBarOn #bMenu51{visibility:hidden!important}
+@media (max-width:699px){body.hfBarOn #joy,body.hfBarOn #fishBtn,body.hfBarOn #hfBag,body.hfBarOn #houseBack,body.hfBarOn #mMain,body.hfBarOn #mMain button{visibility:hidden!important}}
+/* 위쪽 안내 (오른쪽 아래 토스트 대신) */
+#hfHint{position:fixed;z-index:60;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translate(-50%,-6px);max-width:min(720px,calc(100vw - 24px));width:max-content;background:#2b2116e6;color:#fff;font:700 13px/1.45 system-ui,sans-serif;padding:8px 14px;border-radius:12px;box-shadow:0 6px 18px #0004;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#hfHint.on{opacity:1;transform:translate(-50%,0)}
+#hfHint b{color:#ffd45a}#hfHint small{color:#e8d9c0}#hfHint .hfti{width:18px;height:18px;vertical-align:-4px}
+@media (max-width:699px){#hfHint{top:calc(152px + env(safe-area-inset-top));font-size:13px;padding:8px 12px}}
+/* 긋는 자국 + 손끝 씨앗 */
+#hfTrail{position:fixed;inset:0;width:100vw;height:100vh;z-index:57;pointer-events:none}
+#hfTrail polyline{stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 11;filter:drop-shadow(0 1px 2px #0006)}
+#hfFing{position:fixed;left:-22px;top:-58px;width:44px;height:44px;z-index:58;pointer-events:none;border-radius:50%;background:#f1fbe9;border:3px solid #5fbf45;box-shadow:0 4px 12px #0004;padding:4px;object-fit:contain}
+/* v254: 섬(휴대폰)에서는 짧은 안내 토스트를 위쪽 가운데로 — 오른쪽 아래 버튼(물고기·장바구니·혼자 플레이)과 안 겹치게 */
+@media (max-width:699px){
+ body.houseB #miniT{top:calc(152px + env(safe-area-inset-top));bottom:auto;right:auto;left:50%;transform:translateX(-50%);align-items:center;width:max-content;max-width:calc(100vw - 24px)}
+ body.houseB #miniT .mt{max-width:calc(100vw - 24px);text-align:center}
+ body.houseB #miniT .mt.out{transform:translateY(-8px)}
+ /* v254: 「낚시/점프」 큰 버튼과 「자동 낚시」 버튼이 살짝 겹치던 것 — 자동 낚시를 11px 바깥으로 */
+ body.m3 #mMain #bAutoFish,body.m3.mv27 #mMain #bAutoFish{right:85px;bottom:85px}
+}

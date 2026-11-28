@@ -4,6 +4,7 @@
 //  · v253: 섬도 실시간 방(21)에 들어가요 — 다른 낚시꾼이 보이고 채팅·이모트를 나눠요.
 //          다른 사람 텃밭은 그 사람 집터가 내 집터와 겹치지 않을 때만 보여요 (같은 집터면 숨겨요 · 같은 집터를 여러 명이 고르면 먼저 보인 1명)
 //  · v253: 텃밭 크게 보기는 다가가면 자동이 아니라 텃밭을 눌러야 켜져요 (움직이거나 텃밭 밖을 누르면 꺼져요)
+//  · v254: 크게 보기 아래 씨앗 바 — 씨앗을 고른 채로 빈 칸을 쓱 그으면 심기 · 다 자란 칸을 그으면 수확 · 빈 칸 모두 심기 · 모두 수확
 //  · 가는 길: 호숫가 「🏡 하우징 섬」 → 무료 전용 배 → 섬 선착장 / 돌아올 때는 늘 출발한 호숫가 서버로
 //  · 농사: Lv.10, 집터 옆 농사 땅(2,500골드·4칸) → 텃밭 5단계(4·6·9·16·25칸) · 작물 14종 · 실제 시간으로 자라요(서버 시각 기준)
 //  · 저장: S.farm(땅·칸·씨앗) · S.crops(수확한 작물 = 나중에 요리 재료)
@@ -42,7 +43,7 @@ const coinI='<span class="hfC">🪙</span>';
 // ── 게임 상태 ──
 const S_=()=>G('S');const lv=()=>{try{return +G('myLv')()||1;}catch(e){return 1;}};
 const saveG=()=>{try{G('save')();}catch(e){}};const hudG=()=>{try{G('hud')();}catch(e){}};
-const toastG=(h,ms)=>{try{G('toast')(h,ms||2200);}catch(e){}};const mini=(h,ms)=>{try{G('miniToast')(h,ms||2000);}catch(e){toastG(h,ms);}};
+const toastG=(h,ms)=>{try{G('toast')(h,ms||2200);}catch(e){}};const mini=(h,ms)=>{if(barOn()){hint(h,ms||2000);return;}try{G('miniToast')(h,ms||2000);}catch(e){toastG(h,ms);}};
 const sfx=k=>{try{W.__nkHF.coin();}catch(e){}};
 function F(){const S=S_();if(!S)return null;if(S.farm&&typeof S.farm==='object'){const f=S.farm;f.plots=Array.isArray(f.plots)?f.plots:[];f.seeds=f.seeds||{};f.lv=Math.max(1,Math.min(5,f.lv|0||1));return f;}return null;}
 function crops(){const S=S_();if(!S.crops||typeof S.crops!=='object')S.crops={};return S.crops;}
@@ -230,6 +231,8 @@ function farmPose(fp,km){km=km||1;const cam=GC.cam,c=farmG.position;const n=nPlo
  let tx=c.x,ty=.35,tz=c.z;
  if(po&&!mob){const vw=2*D*Math.tan(hf/2),sh=(384/2)/innerWidth*vw;tx+=dz*sh;tz+=-dx*sh;}
  if(po&&mob){const vh=2*D*Math.tan(vf/2),sh=vh*.27;tx+=dx*sh/Math.sin(el)*.9;tz+=dz*sh/Math.sin(el)*.9;D*=1.05;}
+ /* v254: 씨앗 바가 열려 있으면 바 위의 빈 곳(위 HUD ~ 바 사이) 가운데에 텃밭이 오게 */
+ if(!po&&BARG.on){const H=innerHeight,top=BARG.top,bot=BARG.bot,free=Math.max(120,H-top-bot);const need=Wd*.98/(2*Math.tan(vf/2))*(H/free);if(need>D)D=Math.min(need,D*1.9);const vh=2*D*Math.tan(vf/2),u=((top+(H-bot))/2-H/2)/H;tx-=dx*vh*u/Math.sin(el);tz-=dz*vh*u/Math.sin(el);}
  return [tx+dx*Math.cos(el)*D,ty+Math.sin(el)*D,tz+dz*Math.cos(el)*D,tx,ty,tz];}
 // 텃밭 카메라일 때 내 이름표가 카메라 바로 앞에서 크게 보이지 않게 잠깐 숨겨요
 function tagHook(){const o=W.__nkTagY;if(o&&o.__hf)return;const fn=c=>{if(o)try{o(c);}catch(e){}try{const h=W.__nkHF;if(h&&c===h.me&&FC.hid)c.tag.position.y-=500;}catch(e){}};fn.__hf=1;W.__nkTagY=fn;}
@@ -269,7 +272,7 @@ function chips(t){const f=F();if(!chipW){chipW=document.createElement('div');chi
   if(e._c!==cls)e.className=e._c=cls;if(e._h!==html)e.innerHTML=e._h=html;e.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`;}
  for(let i=plotsV.length;i<CH.length;i++)CH[i].style.display='none';}
 let sumE=null;function sumTag(on){if(!sumE){sumE=document.createElement('div');sumE.id='hfSum';document.body.appendChild(sumE);}if(!on){sumE.style.display='none';return;}
- const r=readyIdx().length,e=emptyIdx().length;const [x,y,z]=proj(farmG.position.x,1.75,farmG.position.z);if(z>1||x<0||x>innerWidth||y<40||y>innerHeight-40){sumE.style.display='none';return;}
+ const r=readyIdx().length,e=emptyIdx().length;const [x,y,z]=proj(farmG.position.x,1.75,farmG.position.z);if(z>1||x<0||x>innerWidth||y<96||y>innerHeight-40){sumE.style.display='none';return;}
  const h=`🌱 내 텃밭${r?` · <b>수확 ${r}</b>`:''}${e?` · 빈 칸 ${e}`:''}<i>🔍 눌러서 크게 보기</i>`;if(sumE._h!==h)sumE.innerHTML=sumE._h=h;sumE.style.display='';sumE.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`;}
 // ═════════════ UI ═════════════
 let panel=null,selCrop=null,selPlot=-1,contCrop=null,contT=0;
@@ -294,8 +297,8 @@ function onPanel(e){const b=e.target.closest('button');if(!b)return;const a=b.da
  if(b.dataset.k){const c=CR[b.dataset.k];if(!unlocked(c)){mini(`🔒 ${c.n} · Lv.${c.lv}에 열려요`,1600);return;}if(c.box&&!(F().seeds.strawberry|0)){mini('🍓 딸기 씨앗은 상자를 열면 가끔 나와요',1800);return;}selCrop=c.k;renderSeed();}}
 function plant(i,k,fromPanel){const f=F(),S=S_(),c=CR[k];if(!f||!c||i<0||i>=nPlots())return false;if(f.plots[i]&&f.plots[i].c)return false;if(!unlocked(c))return false;
  if(c.box){if(!(f.seeds.strawberry|0)){mini('🍓 딸기 씨앗이 없어요',1500);return false;}f.seeds.strawberry--;}
- else{if((S.coins|0)<c.seed){toastG('🪙 골드가 모자라요',1500);return false;}S.coins-=c.seed;}
- f.plots[i]={c:k,t0:now()};f.last=k;saveG();hudG();sfx('coin');burst(plotsV[i].gr.position,'plant');
+ else{if((S.coins|0)<c.seed){if(!BATCH)toastG('🪙 골드가 모자라요',1500);return false;}S.coins-=c.seed;}
+ f.plots[i]={c:k,t0:now()};f.last=k;if(!BATCH){saveG();hudG();}else BATCH_D=1;sfx('coin');burst(plotsV[i].gr.position,'plant');
  if(fromPanel){closePanels();const left=emptyIdx();if(left.length&&(!c.box||(f.seeds.strawberry|0)>0)){contCrop=k;contT=performance.now();showCont();}}
  else if(contCrop){contT=performance.now();showCont();}
  return true;}
@@ -304,7 +307,7 @@ const readyIdx=()=>{const f=F();const r=[];for(let i=0;i<nPlots();i++)if(plotInf
 function showCont(){let e=$('hfCont');if(!e){e=document.createElement('button');e.id='hfCont';e.type='button';document.body.appendChild(e);e.onclick=()=>{contCrop=null;e.classList.remove('on');};}
  const c=CR[contCrop];if(!c){e.classList.remove('on');return;}e.innerHTML=`<img class="ci" src="${ICO(c.k)}" alt=""><span><b>${c.n} 연속 심기</b> · 빈 칸을 누르세요</span><i>✕</i>`;e.classList.add('on');}
 function harvest(i,quiet){const f=F(),P=plotsV[i];const inf=plotInfo(f.plots[i]);if(inf.st!==3)return null;const c=inf.c;const n=c.y;const cs=crops();cs[c.k]=(cs[c.k]|0)+n;f.plots[i]=null;f.hv=(f.hv|0)+1;
- P.harvT=performance.now();burst(P.gr.position,'harv');flyIcon(c.k,P.gr.position,n);try{G('addXP')(c.xp,'농사');}catch(e){}saveG();hudG();sfx('coin');
+ P.harvT=performance.now();burst(P.gr.position,'harv');flyIcon(c.k,P.gr.position,n);try{G('addXP')(c.xp,'농사');}catch(e){}if(!BATCH){saveG();hudG();}else BATCH_D=1;sfx('coin');
  if(!quiet)mini(`<img class="hfti" src="${ICO(c.k)}" alt=""> <b>${c.n} ×${n}</b> 획득 · +${c.xp} XP${c.box?' <small>(상자 전용 작물)</small>':''}`,2200);
  return {k:c.k,n,xp:c.xp};}
 function flyIcon(k,w,n){const [x,y]=proj(w.x,w.y+.6,w.z);const tg=$('hfBag');const r=tg&&tg.offsetParent?tg.getBoundingClientRect():{left:innerWidth/2,top:innerHeight-60,width:0,height:0};
@@ -312,7 +315,8 @@ function flyIcon(k,w,n){const [x,y]=proj(w.x,w.y+.6,w.z);const tg=$('hfBag');con
  const p=document.createElement('div');p.className='hfPlus';p.textContent='+'+n;p.style.left=x+'px';p.style.top=y+'px';document.body.appendChild(p);
  requestAnimationFrame(()=>{e.style.transform=`translate(${r.left+r.width/2-x}px,${r.top+r.height/2-y}px) scale(.45)`;e.style.opacity='.2';});
  setTimeout(()=>{e.remove();if(tg){tg.classList.remove('bump');void tg.offsetWidth;tg.classList.add('bump');}bagBtn();},700);setTimeout(()=>p.remove(),1100);}
-function harvestAll(){const r=readyIdx();if(!r.length)return;const got={};let xp=0;r.forEach((i,k)=>setTimeout(()=>{const h=harvest(i,true);if(h){got[h.k]=(got[h.k]||0)+h.n;xp+=h.xp;}if(k===r.length-1)setTimeout(()=>result(got,xp),450);},k*160));}
+function harvestAll(){if(hAllBusy)return;const r=readyIdx();if(!r.length)return;hAllBusy=true;BATCH++;const got={};let xp=0;const gap=Math.max(50,Math.min(160,2400/r.length));
+ r.forEach((i,k)=>setTimeout(()=>{let h=null;try{h=harvest(i,true);}catch(e){}if(h){got[h.k]=(got[h.k]||0)+h.n;xp+=h.xp;}if(k===r.length-1){batchEnd();hAllBusy=false;barRender(1);setTimeout(()=>result(got,xp),450);}},k*gap));}
 function result(got,xp){let e=$('hfRes');if(!e){e=document.createElement('div');e.id='hfRes';document.body.appendChild(e);e.onclick=()=>e.classList.remove('on');}
  e.innerHTML=`<b>🧺 모두 수확 완료!</b><div class="it">${Object.keys(got).map(k=>`<span><img class="ci" src="${ICO(k)}" alt=""><small>${CR[k].n} ×${got[k]}</small></span>`).join('')}</div><small class="xp">+${xp} XP · 가방에 넣었어요</small>`;
  e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3200);}
@@ -357,7 +361,7 @@ function tapAt(cx,cy){const cam=G('cam');NV.set(cx/innerWidth*2-1,-(cy/innerHeig
  if(f&&plotsV.length&&farmG){const me=G('me');const far=me&&me.o.position.distanceTo(farmG.position)>16;
   const hits=RC.intersectObjects(plotsV.map(P=>P.hit),false);const fb=farmHitBox();const onFarm=hits.length||(fb&&RC.intersectObject(fb,false).length);
   // v253: 크게 보기가 꺼져 있으면 텃밭을 누를 때 먼저 크게 보여 줘요 (그다음부터 칸을 눌러 심기·수확)
-  if(onFarm&&!zoomOn()){if(far){mini('🌱 텃밭 가까이 가서 눌러 주세요',1400);return true;}zoomSet(true);if(!tapAt._hint){tapAt._hint=1;mini('🔍 텃밭을 크게 봐요 · 칸을 눌러 심고 수확해요 · 움직이면 돌아가요',2600);}return true;}
+  if(onFarm&&!zoomOn()){if(far){mini('🌱 텃밭 가까이 가서 눌러 주세요',1400);return true;}zoomSet(true);return true;}
   if(hits.length){tapPlot(hits[0].object.userData.plot);return true;}
   if(onFarm)return true;
   if(FC.req&&!panelOpen()){if(rfTap())return true;zoomSet(false);return true;}}
@@ -365,9 +369,70 @@ function tapAt(cx,cy){const cam=G('cam');NV.set(cx/innerWidth*2-1,-(cy/innerHeig
  if(!f&&markers){const h=RC.intersectObject(markers.im,false);if(h.length&&h[0].instanceId!=null){askBuy(SLOTS[h[0].instanceId].n);return true;}}
  return false;}
 function tapPlot(i){const f=F();const me=G('me');if(me&&farmG&&me.o.position.distanceTo(farmG.position)>16){mini('🌱 텃밭 가까이 가서 눌러 주세요',1400);return;}
- const inf=plotInfo(f.plots[i]);if(inf.st===3){harvest(i);return;}if(inf.st===0){if(contCrop&&performance.now()-contT<9000&&plant(i,contCrop,false))return;openSeed(i);return;}
+ const inf=plotInfo(f.plots[i]);if(inf.st===3){harvest(i);return;}if(inf.st===0){if(contCrop&&performance.now()-contT<9000&&plant(i,contCrop,false))return;if(barSel&&barOn())selCrop=barSel;openSeed(i);return;}
  mini(`<img class="hfti" src="${ICO(inf.c.k)}" alt=""> ${inf.c.n} · ${inf.st===1?'새싹':'자라는 중'} · ${fmt(inf.left)} 남았어요`,1600);}
-W.NK_FARM_UI={tapAt,tapPlot,openSeed,openBag,harvestAll,plant,askBuy,houseSwitch,plotsV:()=>plotsV,farmG:()=>farmG,proj,zoom:zoomSet,zoomOn,FC,RF:()=>RF,farmCode};
+W.NK_FARM_UI={tapAt,tapPlot,openSeed,openBag,harvestAll,plant,plantAll:k=>plantAll(k),askBuy,houseSwitch,plotsV:()=>plotsV,farmG:()=>farmG,proj,zoom:zoomSet,zoomOn,FC,RF:()=>RF,farmCode,barOn:()=>barOn(),barSel:k=>{if(k)barPick(k);return barSel;},SW:()=>SW,batch:()=>BATCH,BARG:()=>BARG};
+
+// ═════════════ v254 씨앗 바 + 쓱 긋기 (조작 시안 A) ═════════════
+// 크게 보기 상태에서 아래에 씨앗 바가 떠요. 씨앗을 고른 채로 빈 칸을 쓱 그으면(마우스는 누른 채 끌기) 지나간 칸에 심고,
+// 다 자란 칸을 그으면 수확해요. 긋는 동안 카메라·캐릭터는 움직이지 않아요. 여러 칸을 한 번에 처리할 때는 저장을 끝에 한 번만 해요.
+var BATCH=0,BATCH_D=0,hAllBusy=false,pAllBusy=false,bar=null,barSel=null,barKey='',SW=null,hintE=null,trail=null,fing=null;
+var BARG={on:false,top:0,bot:0};
+function barOn(){return !!(bar&&bar.classList.contains('on'));}
+function batchEnd(){BATCH=Math.max(0,BATCH-1);if(!BATCH&&BATCH_D){BATCH_D=0;saveG();hudG();}}
+function hint(h,ms){if(!hintE){hintE=document.createElement('div');hintE.id='hfHint';document.body.appendChild(hintE);}hintE.innerHTML=h;hintE.classList.remove('on');void hintE.offsetWidth;hintE.classList.add('on');clearTimeout(hintE._t);hintE._t=setTimeout(()=>hintE.classList.remove('on'),ms||2400);}
+function seedOk(c){const f=F();if(!c||!unlocked(c))return false;if(c.box)return (f.seeds.strawberry|0)>0;return true;}
+function barPick(k){const c=CR[k];if(!c)return;if(!unlocked(c)){hint(`🔒 ${c.n} · Lv.${c.lv}에 열려요`,1600);return;}if(c.box&&!(F().seeds.strawberry|0)){hint('🍓 딸기 씨앗은 상자를 열면 가끔 나와요',1800);return;}barSel=k;barRender(1);}
+function barCard(c){const f=F();const lk=!unlocked(c),box=c.box,have=box?(f.seeds.strawberry|0):0;
+ const sub=lk?`<small class="lk">🔒 Lv.${c.lv}</small>`:box?`<small>🍓 ${have}개</small>`:`<small>${coinI}${num(c.seed)}</small>`;
+ return `<button type="button" class="sd${barSel===c.k?' on':''}${lk?' lock':''}${box&&!have?' dis':''}" data-k="${c.k}"><img class="ci" src="${IMG(c.k,3)}" alt=""><b>${c.n}</b>${sub}</button>`;}
+function plantCost(k){const c=CR[k],e=emptyIdx().length;if(!c||!e)return {n:0,cost:0};if(c.box){const n=Math.min(e,F().seeds.strawberry|0);return {n,cost:0};}const n=Math.min(e,Math.floor((S_().coins|0)/c.seed));return {n,cost:n*c.seed,e};}
+function barRender(force){if(!bar)return;const f=F();if(!f)return;if(!barSel||!seedOk(CR[barSel]))barSel=(f.last&&seedOk(CR[f.last]))?f.last:'onion';
+ const r=readyIdx().length,e=emptyIdx().length,c=CR[barSel],pc=plantCost(barSel),coins=S_().coins|0,lvN=lv(),sb=f.seeds.strawberry|0;
+ const key=[barSel,r,e,pc.n,pc.cost,lvN,sb,innerWidth<700].join('|');if(!force&&key===barKey)return;barKey=key;
+ const mob=innerWidth<700;
+ const pTxt=!e?'빈 칸이 없어요':pc.n?(c.box?`${pc.n}칸 · 씨앗 ${pc.n}개`:`${pc.n}칸 · ${coinI}${num(pc.cost)}`):(c.box?'씨앗이 없어요':'골드가 모자라요');
+ bar.innerHTML=`<div class="hd"><b>🌱 씨앗 고르기</b><span>→ 빈 칸을 쓱 그어요</span></div><button type="button" class="x" data-a="x" aria-label="크게 보기 닫기">✕</button>
+ <div class="sc">${CROPS.map(barCard).join('')}</div>
+ <button type="button" class="ha" data-a="ha" ${r?'':'disabled'}>🧺 모두 수확<i>${r}칸</i></button>
+ <button type="button" class="pa" data-a="pa" ${e&&pc.n?'':'disabled'}>🌱 빈 칸 모두 심기<i>${pTxt}</i></button>`;
+ if(!bar._scrolled){const on=bar.querySelector('.sd.on');if(on){const sc=bar.querySelector('.sc');sc.scrollLeft=Math.max(0,on.offsetLeft-sc.clientWidth/2+on.offsetWidth/2);}bar._scrolled=1;}
+ else if(bar._sl!=null){bar.querySelector('.sc').scrollLeft=bar._sl;}}
+function onBar(ev){const b=ev.target.closest('button');if(!b)return;const a=b.dataset.a;bar._sl=bar.querySelector('.sc').scrollLeft;
+ if(a==='x'){zoomSet(false);return;}if(a==='ha'){harvestAll();return;}if(a==='pa'){plantAll(barSel);return;}if(b.dataset.k)barPick(b.dataset.k);}
+function plantAll(k){if(pAllBusy)return;const f=F(),S=S_(),c=CR[k];if(!f||!c||!seedOk(c))return;const em=emptyIdx();if(!em.length){hint('빈 칸이 없어요',1400);return;}
+ const pc=plantCost(k);if(!pc.n){hint(c.box?'🍓 딸기 씨앗이 없어요':`🪙 골드가 모자라요 · ${c.n} 씨앗은 ${num(c.seed)}골드예요`,1800);return;}
+ pAllBusy=true;BATCH++;let n=0;const t=now();
+ /* 한 번에 차감·한 번에 저장: 칸마다 다시 확인해서 이미 심긴 칸은 건너뛰어요 */
+ for(const i of em){if(n>=pc.n)break;if(f.plots[i]&&f.plots[i].c)continue;if(c.box){if(!(f.seeds.strawberry|0))break;f.seeds.strawberry--;}else{if((S.coins|0)<c.seed)break;S.coins-=c.seed;}f.plots[i]={c:k,t0:t};n++;const P=plotsV[i];setTimeout(()=>{try{burst(P.gr.position,'plant');}catch(e){}},n*45);}
+ f.last=k;BATCH_D=1;batchEnd();pAllBusy=false;sfx('coin');barRender(1);
+ hint(`<img class="hfti" src="${ICO(k)}" alt=""> <b>${c.n} ${n}칸</b> 심었어요${c.box?'':` · ${coinI}${num(n*c.seed)}`}${n<em.length?` <small>(${c.box?'씨앗':'골드'}이 모자라 ${em.length-n}칸은 비워 뒀어요)</small>`:''}`,2600);}
+function barTick(){const f=F();const am=G('anyModal');const want=!!(f&&farmG&&FC.req&&FC.k>.45&&!panelOpen()&&!(am&&am())&&G('started'));
+ if(!bar&&want){bar=document.createElement('div');bar.id='hfBar';document.body.appendChild(bar);bar.addEventListener('click',onBar);bar.addEventListener('pointerdown',e=>e.stopPropagation());bar.querySelector;barRender(1);}
+ if(!bar)return;const was=barOn();if(want!==was){bar.classList.toggle('on',want);document.body.classList.toggle('hfBarOn',want);if(want){bar._scrolled=0;barRender(1);if(!barTick._h){barTick._h=1;hint(innerWidth<700?'씨앗을 고른 채로 빈 칸을 <b>쓱 그으면</b><br>지나간 칸에 모두 심어요 · 다 자란 칸(✓)을<br>그으면 <b>한 번에 수확</b>해요':'씨앗을 고른 채로 빈 칸을 <b>쓱 그으면</b> 지나간 칸에 모두 심어요 · 다 자란 칸(✓)을 그으면 <b>한 번에 수확</b> · 마우스는 누른 채로 끌기',4600);}}else if(SW)swEnd(null);}
+ if(want){barRender(0);const r=bar.getBoundingClientRect();BARG.on=true;BARG.bot=innerHeight-r.top+8;BARG.top=innerWidth<700?150:96;}else BARG.on=false;}
+// ── 긋기 ──
+function plotAt(x,y){const cam=G('cam');NV.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);RC.setFromCamera(NV,cam);const h=RC.intersectObjects(plotsV.map(P=>P.hit),false);return h.length?h[0].object.userData.plot:-1;}
+function swDown(e){if(!barOn()||SW||e.button>0||!e.isPrimary)return;const cv=G('R')&&G('R').domElement;if(!cv||e.target!==cv)return;const me=G('me');if(me&&farmG&&me.o.position.distanceTo(farmG.position)>16)return;
+ const i=plotAt(e.clientX,e.clientY);if(i<0)return;e.stopPropagation();e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(_){}
+ SW={id:e.pointerId,x0:e.clientX,y0:e.clientY,lx:e.clientX,ly:e.clientY,first:i,vis:new Set(),moved:false,pl:0,hv:0,got:{},xp:0,stop:false,pts:[[e.clientX,e.clientY]]};BATCH++;}
+function swAct(i){if(SW.vis.has(i))return;SW.vis.add(i);const f=F();const inf=plotInfo(f.plots[i]);
+ if(inf.st===3){const h=harvest(i,true);if(h){SW.hv++;SW.got[h.k]=(SW.got[h.k]||0)+h.n;SW.xp+=h.xp;}return;}
+ if(inf.st===0&&!SW.stop){const c=CR[barSel];if(!seedOk(c))return;if(!c.box&&(S_().coins|0)<c.seed){SW.stop=true;hint(`🪙 골드가 모자라서 멈췄어요${SW.pl?` · ${c.n} ${SW.pl}칸 심었어요`:''}`,2200);return;}
+  if(c.box&&!(f.seeds.strawberry|0)){SW.stop=true;hint('🍓 딸기 씨앗이 다 떨어졌어요',1800);return;}if(plant(i,barSel,false))SW.pl++;}}
+function swMove(e){if(!SW||e.pointerId!==SW.id)return;e.stopPropagation();e.preventDefault();const x=e.clientX,y=e.clientY;
+ if(!SW.moved&&Math.hypot(x-SW.x0,y-SW.y0)>9){SW.moved=true;swAct(SW.first);}
+ if(SW.moved){const d=Math.hypot(x-SW.lx,y-SW.ly),n=Math.max(1,Math.ceil(d/8));for(let k=1;k<=n;k++){const i=plotAt(SW.lx+(x-SW.lx)*k/n,SW.ly+(y-SW.ly)*k/n);if(i>=0)swAct(i);}SW.pts.push([x,y]);if(SW.pts.length>26)SW.pts.shift();drawTrail();}
+ SW.lx=x;SW.ly=y;}
+function swUp(e){if(!SW||e.pointerId!==SW.id)return;e.stopPropagation();swEnd(e);}
+function swEnd(e){const s=SW;SW=null;batchEnd();if(trail)trail.style.display='none';if(fing)fing.style.display='none';if(!s)return;
+ if(!s.moved){if(e&&e.type==='pointerup')tapPlot(s.first);return;}
+ const c=CR[barSel];const a=[];if(s.pl)a.push(`<img class="hfti" src="${ICO(barSel)}" alt=""> <b>${c.n} ${s.pl}칸</b> 심기`);if(s.hv)a.push(`🧺 <b>${s.hv}칸</b> 수확 · +${s.xp} XP`);
+ if(a.length&&!s.stop)hint(a.join(' · '),2000);if(s.hv>=2)setTimeout(()=>result(s.got,s.xp),300);barRender(1);}
+function drawTrail(){if(!trail){trail=document.createElementNS('http://www.w3.org/2000/svg','svg');trail.id='hfTrail';trail.innerHTML='<polyline fill="none"/>';document.body.appendChild(trail);fing=document.createElement('img');fing.id='hfFing';fing.alt='';document.body.appendChild(fing);}
+ trail.setAttribute('viewBox',`0 0 ${innerWidth} ${innerHeight}`);trail.style.display='';trail.firstChild.setAttribute('points',SW.pts.map(p=>p.join(',')).join(' '));
+ const [x,y]=SW.pts[SW.pts.length-1];const src=IMG(barSel,3);if(fing._s!==src)fing.src=fing._s=src;fing.style.display='';fing.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;}
+
 
 // ═════════════ v253 멀티: 다른 낚시꾼 텃밭 ═════════════
 // 내 텃밭 상태를 짧은 글자로 실어 보내요 (pose.ex · 영문 키 · 값 24자 제한이라 25칸을 13+12칸으로 나눠요)
@@ -422,6 +487,8 @@ function boot(){GC.cam=G('cam');GC.scene=G('scene');mkTex();PG=new T.PlaneGeomet
  spawn();try{const S=S_();S.vehRide=0;}catch(e){}
  const cv=G('R')&&G('R').domElement||$('world');(cv||document).addEventListener('pointerdown',onDown,{passive:true});(cv||document).addEventListener('pointerup',onUp,{passive:true});
  try{G('FHOOK').push(()=>{try{frame();}catch(e){if(!frame._e){frame._e=1;console.warn('[farm] frame',e);}}});}catch(e){setInterval(frame,33);}
+ setInterval(()=>{try{barTick();}catch(e){if(!barTick._e){barTick._e=1;console.warn('[farm] bar',e);}}},120);
+ window.addEventListener('pointerdown',swDown,true);window.addEventListener('pointermove',swMove,true);window.addEventListener('pointerup',swUp,true);window.addEventListener('pointercancel',swUp,true);
  setInterval(()=>{try{hudBtns();const fi=G('fishing');if(fi&&fi.state!=='off'){G('endFish')();mini('🏡 하우징 섬에서는 낚시를 할 수 없어요',1600);}try{W.NK_HOUSE.setTime(T,+G('NIGHT')||0);}catch(e){}}catch(e){}},300);
  syncClock();
  setInterval(()=>{try{wrapEx();rfTick();}catch(e){if(!rfTick._e){rfTick._e=1;console.warn('[farm] rf',e);}}},700);
