@@ -489,7 +489,7 @@ function spawn(){const me=G('me');const f=F();let x,z,a;
  if(f&&lotOf(f.lot)&&hs){/* v255: 집이 있으면 집 앞마당에서 집을 바라보며 시작 */const s=lotOf(f.lot);const mob=innerWidth<760||innerHeight>innerWidth;const lx=mob?0:2.6,lz=mob?7.6:5.2;[x,z]=lw(s,lx,lz);const hp=lw(s,lx,-1.4);/* PC: 문이 캐릭터에 가리지 않게 앞마당 오른쪽 · 휴대폰: 집 전체가 보이게 가운데 조금 뒤 */a=Math.atan2(hp[0]-x,hp[1]-z);}
  else if(f&&lotOf(f.lot)){const s=lotOf(f.lot);[x,z]=lw(s,3.9,-5.2);const fp=lw(s,0,-9.0);a=Math.atan2(fp[0]-x,fp[1]-z);}
  else if(PIER){x=OX+PIER.start[0]+3;z=PIER.start[1];a=Math.PI/2;}else{x=OX-100;z=0;a=Math.PI/2;}
- me.o.position.set(x,.1,z);me.dir=a;me.o.rotation.y=a;/* 선착장 도착: 광장 가로등이 캐릭터를 가리지 않게 카메라를 살짝 비스듬히 */try{W.__nkHF.setYaw(a+Math.PI+(f&&lotOf(f.lot)?0:.5));}catch(e){}if(f&&lotOf(f.lot)&&hs)try{const mob=innerWidth<760||innerHeight>innerWidth;W.__nkHF.setCam(.3,mob?16:14);}catch(e){}}
+ me.o.position.set(x,.1,z);me.dir=a;me.o.rotation.y=a;/* 선착장 도착: 광장 가로등이 캐릭터를 가리지 않게 카메라를 살짝 비스듬히 */try{W.__nkHF.setYaw(a+Math.PI+(f&&lotOf(f.lot)?0:.5));}catch(e){}if(f&&lotOf(f.lot)&&hs)try{const mob=innerWidth<760||innerHeight>innerWidth;W.__nkHF.setCam(.3,mob?(innerHeight<720?18:16):14);}catch(e){}}
 function boot(){GC.cam=G('cam');GC.scene=G('scene');mkTex();PG=new T.PlaneGeometry(1,1);PG.translate(0,.5,0);buildIsland();mkParts();if(F()){sanitize();buildFarmObj(false);}hideLake();setInterval(()=>{try{hideLake();}catch(e){}},1000);
  spawn();try{const S=S_();S.vehRide=0;}catch(e){}
  const cv=G('R')&&G('R').domElement||$('world');(cv||document).addEventListener('pointerdown',onDown,{passive:true});(cv||document).addEventListener('pointerup',onUp,{passive:true});
