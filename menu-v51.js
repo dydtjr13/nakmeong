@@ -51,7 +51,7 @@ body.don-off #bDon{display:none!important}
     if (!drop) {
       drop = document.createElement("div");
       drop.id = "mDrop51";
-            drop.addEventListener("click", (e) => { if (e.target.closest("button")) setTimeout(close, 0); });
+      drop.addEventListener("click", (e) => { if (e.target.closest("button")) setTimeout(close, 0); });
     }
     menu.className = $("bBoard").className.replace(/\bon\b/, "");
     DROP.forEach((id) => { const b = $(id); if (b && b.parentNode !== drop) drop.appendChild(b); });
