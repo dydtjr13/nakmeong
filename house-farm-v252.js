@@ -394,8 +394,8 @@ function barRender(force){if(!bar)return;const f=F();if(!f)return;if(!barSel||!s
  const pTxt=!e?'빈 칸이 없어요':pc.n?(c.box?`${pc.n}칸 · 씨앗 ${pc.n}개`:`${pc.n}칸 · ${coinI}${num(pc.cost)}`):(c.box?'씨앗이 없어요':'골드가 모자라요');
  bar.innerHTML=`<div class="hd"><b>🌱 씨앗 고르기</b><span>→ 빈 칸을 쓱 그어요</span></div><button type="button" class="x" data-a="x" aria-label="크게 보기 닫기">✕</button>
  <div class="sc">${CROPS.map(barCard).join('')}</div>
- <button type="button" class="ha" data-a="ha" ${r?'':'disabled'}>🧺 모두 수확<i>${r}칸</i></button>
- <button type="button" class="pa" data-a="pa" ${e&&pc.n?'':'disabled'}>🌱 빈 칸 모두 심기<i>${pTxt}</i></button>`;
+ <button type="button" class="ha" data-a="ha" ${r?'':'disabled'}><span>🧺 모두 수확</span><i>${r}칸</i></button>
+ <button type="button" class="pa" data-a="pa" ${e&&pc.n?'':'disabled'}><span>🌱 빈 칸 모두 심기</span><i>${pTxt}</i></button>`;
  if(!bar._scrolled){const on=bar.querySelector('.sd.on');if(on){const sc=bar.querySelector('.sc');sc.scrollLeft=Math.max(0,on.offsetLeft-sc.clientWidth/2+on.offsetWidth/2);}bar._scrolled=1;}
  else if(bar._sl!=null){bar.querySelector('.sc').scrollLeft=bar._sl;}}
 function onBar(ev){const b=ev.target.closest('button');if(!b)return;const a=b.dataset.a;bar._sl=bar.querySelector('.sc').scrollLeft;

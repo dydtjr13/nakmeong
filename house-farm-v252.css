@@ -133,7 +133,7 @@ img.hfti{width:20px;height:20px;object-fit:contain;vertical-align:-5px}
 #hfBar .sd small{font:800 12px/1.15 system-ui,sans-serif;white-space:nowrap;color:#5a4632}
 #hfBar .sd small.lk{color:#8b7a66}
 #hfBar .sd.on{border-color:#5fbf45;background:#f1fbe9;box-shadow:0 0 0 2px #5fbf4555}
-#hfBar .sd.on::before{content:'선택';position:absolute;top:-9px;right:-2px;background:#4fae3a;color:#fff;font:800 11px/1 system-ui,sans-serif;padding:4px 7px;border-radius:999px;border:2px solid #fff}
+#hfBar .sd.on::before{content:'선택';position:absolute;top:-9px;right:2px;background:#4fae3a;color:#fff;font:800 11px/1 system-ui,sans-serif;padding:4px 7px;border-radius:999px;border:2px solid #fff}
 #hfBar .sd.lock img.ci,#hfBar .sd.dis img.ci{filter:grayscale(1) opacity(.55)}#hfBar .sd.lock b,#hfBar .sd.dis b{color:#9b8b78}
 #hfBar .ha,#hfBar .pa{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:44px;border-radius:14px;border:2px solid #fff;font:800 14px/1.1 system-ui,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 4px 12px #0002;padding:0 8px;overflow:hidden}
 #hfBar .ha{grid-area:ha;background:linear-gradient(#ffd24d,#f3a71a);color:#5a3600}
@@ -169,3 +169,10 @@ body.hfBarOn #mMain,body.hfBarOn #bMenu51{visibility:hidden!important}
  /* v254: 「낚시/점프」 큰 버튼과 「자동 낚시」 버튼이 살짝 겹치던 것 — 자동 낚시를 11px 바깥으로 */
  body.m3 #mMain #bAutoFish,body.m3.mv27 #mMain #bAutoFish{right:85px;bottom:85px}
 }
+@media (max-width:699px){
+ #hfBar{grid-template-columns:1fr 1.3fr 30px}
+ #hfBar .ha,#hfBar .pa{flex-direction:column;gap:1px;height:50px;padding:0 6px;font-size:14px}
+ #hfBar .ha i,#hfBar .pa i{background:none!important;padding:0;font-size:11.5px;font-weight:800;opacity:.92;max-width:100%}
+}
+@media (max-width:379px){#hfBar .sd{flex-basis:72px;height:98px}#hfBar .sd img.ci{width:42px;height:42px}#hfBar .hd span{font-size:13px}}
+#hfBar .ha span,#hfBar .pa span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
