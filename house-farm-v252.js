@@ -428,7 +428,7 @@ function swUp(e){if(!SW||e.pointerId!==SW.id)return;e.stopPropagation();swEnd(e)
 function swEnd(e){const s=SW;SW=null;batchEnd();if(trail)trail.style.display='none';if(fing)fing.style.display='none';if(!s)return;
  if(!s.moved){if(e&&e.type==='pointerup')tapPlot(s.first);return;}
  const c=CR[barSel];const a=[];if(s.pl)a.push(`<img class="hfti" src="${ICO(barSel)}" alt=""> <b>${c.n} ${s.pl}칸</b> 심기`);if(s.hv)a.push(`🧺 <b>${s.hv}칸</b> 수확 · +${s.xp} XP`);
- if(a.length&&!s.stop)hint(a.join(' · '),2000);if(s.hv>=2)setTimeout(()=>result(s.got,s.xp),300);barRender(1);}
+ if(a.length&&!s.stop)hint(a.join(' · '),2200);barRender(1);}
 function drawTrail(){if(!trail){trail=document.createElementNS('http://www.w3.org/2000/svg','svg');trail.id='hfTrail';trail.innerHTML='<polyline fill="none"/>';document.body.appendChild(trail);fing=document.createElement('img');fing.id='hfFing';fing.alt='';document.body.appendChild(fing);}
  trail.setAttribute('viewBox',`0 0 ${innerWidth} ${innerHeight}`);trail.style.display='';trail.firstChild.setAttribute('points',SW.pts.map(p=>p.join(',')).join(' '));
  const [x,y]=SW.pts[SW.pts.length-1];const src=IMG(barSel,3);if(fing._s!==src)fing.src=fing._s=src;fing.style.display='';fing.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;}

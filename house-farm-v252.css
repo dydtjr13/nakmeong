@@ -179,4 +179,6 @@ body.hfBarOn #mMain,body.hfBarOn #bMenu51{visibility:hidden!important}
 /* v254: 휴대폰 「연속 심기」 안내가 위 퀘스트 알약과 2px 겹치던 것 → 조금 위로 */
 @media (max-width:699px){#hfCont{top:calc(57px + env(safe-area-inset-top))}}
 /* v254: 결과 카드가 떠 있어도 그 아래 칸을 바로 긋고 누를 수 있게 (카드는 3초 뒤 저절로 사라져요) */
-#hfRes{pointer-events:none}
+#hfRes,#hfRes.on{pointer-events:none!important}
+/* v254: PC에서 씨앗 바가 떠 있는 동안 오른쪽 아래 토스트를 바 위로 */
+@media (min-width:700px){body.hfBarOn #miniT{bottom:calc(136px + env(safe-area-inset-bottom))}}
