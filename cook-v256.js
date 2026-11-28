@@ -143,7 +143,9 @@ function render(){if(!EL)return;EL.classList.toggle('mob',isMob());EL.dataset.ph
 function partial(){if(!EL)return;EL.querySelector('.c2rec').innerHTML=recHTML();EL.querySelector('.c2btns').innerHTML=btnHTML();EL.querySelector('.c2hd').innerHTML=hdHTML();}
 // ── 장면 (1000×620 설계 좌표 → 화면에 맞춰 늘림) ──
 const SW=1000,SH=620;
-const VES={pot:{img:'pot',x:500,y:150,w:440,h:339,e:[726,294,141,82]},pan:{img:'pan',x:500,y:122,w:440,h:381,e:[685,239,121,67]},mix:{img:'bowl',x:530,y:190,w:400,h:326,e:[733,322,157,86]}};
+/* 그릇 안쪽 바닥 타원(그림 픽셀 기준) → 장면 좌표로 계산 */const VIMG={pot:[640,493,329,210,205,120],pan:[600,520,252,160,165,92],bowl:[560,456,285,185,220,120]};
+const vdef=(img,x,y,w)=>{const [iw,ih,cx,cy,rx,ry]=VIMG[img],k=w/iw;return {img,x,y,w,h:ih*k,e:[x+cx*k,y+cy*k,rx*k,ry*k]};};
+const VES={pot:vdef('pot',490,140,470),pan:vdef('pan',480,108,480),mix:vdef('bowl',520,180,420)};
 const BOARD={x:30,y:300,w:480,h:289},KNIFE={x:420,y:318,w:118};
 const P=(x,y,w,h)=>`left:${x/SW*100}%;top:${y/SH*100}%;width:${w/SW*100}%;${h!=null?'height:'+(h/SH*100)+'%;':''}`;
 function layout(){if(!EL)return;const mob=isMob();EL.classList.toggle('mob',mob);EL.style.setProperty('--pw',Math.round(Math.max(214,Math.min(290,innerWidth*.2)))+'px');EL.style.setProperty('--stH',Math.round(Math.min(innerWidth*.6,innerHeight*.33))+'px');const st=EL.querySelector('.c2stage'),sc=EL.querySelector('.c2sc');const r=st.getBoundingClientRect();if(!r.width||!r.height)return;let w=r.width,h=w*SH/SW;if(h>r.height){h=r.height;w=h*SW/SH;}sc.style.width=Math.floor(w)+'px';sc.style.height=Math.floor(h)+'px';sc.style.left=Math.round((r.width-Math.floor(w))/2)+'px';sc.style.top=Math.round((r.height-Math.floor(h))/2)+'px';sc.style.fontSize=(w/SW*16)+'px';
