@@ -81,7 +81,9 @@ body.hsOpen #hsBtn,body.hsOpen #houseBack,body.hsOpen #hfBag,body.hsOpen #hfAct,
 #hsWin .hsPick .clr{border:0;background:#f3e7d1;color:#8a4a22;font:800 12px/1 system-ui,sans-serif;padding:7px 10px;border-radius:9px;cursor:pointer}
 #hsWin .hsPick .gr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #hsWin .hsIt{border:1.5px solid #ecdcc0;background:#fffdf8;border-radius:12px;padding:5px 3px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font:inherit;color:#3b2a1a;min-width:0}
-#hsWin .hsIt img{width:52px;height:52px;object-fit:contain}
+#hsWin .hsIt>img{width:52px;height:52px;object-fit:contain}
+#hsWin .hsC img,#hsWin small img,#hsWin .hsC{width:1.05em!important;height:1.05em!important;vertical-align:-.15em;display:inline-block}
+#hsWin .hsC{width:auto!important;height:auto!important;margin-right:1px}
 #hsWin .hsIt b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #hsWin .hsIt small{font-size:10.5px;color:#8a7458;white-space:nowrap}
 #hsWin .hsIt.on{border-color:#a3562e;background:#fff3e2}

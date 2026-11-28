@@ -128,7 +128,7 @@ const PV={r:null,sc:null,cam:null,root:null,cache:{},view:null,yaw:0,
  // 큰 미리보기: 창 안에 렌더러 캔버스를 그대로 붙여요 (끌어서 돌리기)
  live(host,view){if(!this.init())return;this.view=view;const cv=this.r.domElement;if(cv.parentNode!==host){host.insertBefore(cv,host.firstChild);}this.draw();},
  draw(){const v=this.view;if(!v||!this.r)return;const host=this.r.domElement.parentNode;if(!host)return;const w=Math.max(10,host.clientWidth),h=Math.max(10,host.clientHeight);const h0=H();
-  if(v.kind==='house'){const s=v.st||1;const k='house'+s+JSON.stringify(v.yard||{});if(this._k!==k){const B=this.houseObj(s,v.yard);this.set(B.group,true);this._bx=new T.Box3().setFromObject(B.group);this._k=k;}this.cam.aspect=w/h;this.frame(this._bx,.55+this.yaw,.3,v.fill||.8,-.06);}
+  if(v.kind==='house'){const s=v.st||1;const k='house'+s+JSON.stringify(v.yard||{});if(this._k!==k){const B=this.houseObj(s,v.yard);this.set(B.group,true);this._bx=new T.Box3().setFromObject(B.group);this._k=k;}this.cam.aspect=w/h;this.frame(this._bx,.55+this.yaw,.3,v.fill||(v.yard&&Object.keys(v.yard).length?.8:1.02),-.06);/* 마당 소품이 없으면 집만 있어서 꽉 차 보여요 → 조금 멀리 */}
   else if(v.kind==='room'){const k='room'+v.st+JSON.stringify(v.deco||{});if(this._k!==k){const R=W.NK_HOUSE.buildRoom(T,{style:'A',stage:v.st,deco:v.deco||{},mode:'merge'});R.group.traverse(o=>{if(o.isMesh||o.isPoints)o.userData.pvOwn=1;});this.set(R.group,false);this._bx=new T.Box3().setFromObject(R.group);this._k=k;}this.cam.aspect=w/h;this.frame(this._bx,.62+this.yaw*.6,.6,.8,-.1);}
   this.render(w,h);this.labels(v,w,h);},
  labels(v,w,h){const host=this.r.domElement.parentNode;let L=host.querySelector('.hsLbl');if(!L){L=document.createElement('div');L.className='hsLbl';host.appendChild(L);}
@@ -217,11 +217,11 @@ function burst(){if(!MY.g)return;const sc=G('scene');const n=60,g=new T.BufferGe
  const step=()=>{const k=(performance.now()-t0)/1000;if(k>1.4){sc.remove(pts);g.dispose();m.dispose();return;}for(let i=0;i<n;i++){p[i*3]+=v[i][0]*.016;p[i*3+1]+=(v[i][1]-k*3)*.016;p[i*3+2]+=v[i][2]*.016;}g.attributes.position.needsUpdate=true;m.opacity=.95*(1-k/1.4);requestAnimationFrame(step);};requestAnimationFrame(step);}
 function frame(){if(!MY.g)return;if(MY.rise){const k=Math.min(1,(performance.now()-MY.rise)/700);const u=k-1;const e=1+2.4*u*u*u+1.4*u*u;const b0=SCL[st()]||1;MY.g.scale.setScalar(b0*(.82+.18*e));if(k>=1){MY.rise=0;MY.g.scale.setScalar(b0);}}}
 // ── 섬 버튼: 🏠 내 집 ──
-function hudBtn(){let b=$('hsBtn');const st0=G('started'),am=G('anyModal');const show=HB&&st0&&!(am&&am())&&!OPEN&&!(FU()&&FU().panelOpen&&FU().panelOpen());
+function hudBtn(){let b=$('hsBtn');const st0=G('started'),am=G('anyModal');const ac=$('hfAct');const dup=!!(ac&&ac.dataset.a==='house'&&ac.getClientRects().length&&getComputedStyle(ac).visibility!=='hidden'&&+getComputedStyle(ac).opacity>0);/* 집 앞에서는 가운데 '내 집' 버튼이 있으니 겹치지 않게 숨겨요 */const show=HB&&st0&&!dup&&!(am&&am())&&!OPEN&&!(FU()&&FU().panelOpen&&FU().panelOpen());
  if(!b){b=document.createElement('button');b.id='hsBtn';b.type='button';b.onclick=()=>open('house');document.body.appendChild(b);}
  const s=st();const t=s?`🏠 내 집 <i>${s}단계</i>`:'🏠 내 집';if(b._t!==t)b.innerHTML=b._t=t;b.style.display=show?'':'none';}
 // ── pose ex: 다른 사람에게 내 집 단계 (hh) ──
-function wrapEx(){try{const s=st();if(!s||!myLot())return;const cur=W.NK_POSE_EX;const r=cur?cur():null;if(r&&r.hh===s)return;W.NK_POSE_EX=()=>{const o=(cur&&cur())||{};try{const q=st();if(q&&myLot())o.hh=q;}catch(e){}return Object.keys(o).length?o:null;};}catch(e){}}
+function wrapEx(){try{const s=st();if(!s||!myLot())return;const cur=W.NK_POSE_EX;if(cur&&cur._hh)return;const f=()=>{const o=(cur&&cur())||{};try{const q=st();if(q&&myLot())o.hh=q;}catch(e){}return Object.keys(o).length?o:null;};f._hh=1;W.NK_POSE_EX=f;}catch(e){}}
 function boot(){H();syncMine(true);try{G('FHOOK').push(()=>{try{frame();}catch(e){}});}catch(e){}
  setInterval(()=>{try{hudBtn();syncMine();wrapEx();peerTick();}catch(e){if(!boot._e){boot._e=1;console.warn('[house]',e);}}},700);}
 const iv=setInterval(()=>{try{if(!HB){clearInterval(iv);return;}if(!W.__nkHouseReady||!FU()||!FU().ready||!FU().ready())return;clearInterval(iv);boot();}catch(e){clearInterval(iv);console.warn('[house] boot',e);}},300);
