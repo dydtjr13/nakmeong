@@ -30,6 +30,7 @@ const MAPRES=(()=>{try{if(window.NK_PREV)return '';const SS=sessionStorage;if(SS
 const SKYBOOT=(()=>{try{return sessionStorage.getItem('nk_sky')==='1';}catch(e){return false;}})();
 /* v151 ⛵ 운하 (테스트) — 실시간 방 20 */const SEABOOT=(()=>{try{return !SKYBOOT&&sessionStorage.getItem('nk_sea')==='1';}catch(e){return false;}})();
 /* v252 🏡 하우징 섬 · v253: 실시간 방 21(하우징 섬, 허브)에 들어가요. 텃밭은 내 화면 기준(개인 인스턴스) */const HOUSEBOOT=(()=>{try{return !SKYBOOT&&!SEABOOT&&sessionStorage.getItem('nk_house')==='1'&&!window.NK_PREV;}catch(e){return false;}})();window.__nkHOUSEBOOT=HOUSEBOOT;
+/* v255 🏠 집 단계 효과 표 (전역: 어항 칸 등 여러 곳에서 써요) */function hxTable(){return {pouch:[0,.5,1,1.5,2,3],tank:[0,10,20,35,50,70],food:[0,1,2,2,3,4],xp:[0,.5,1,2,3,4],box:[0,.5,1,1.5,2,3],cook:[0,4,8,12,16,20],grow:[0,2,4,6,8,10]};}function hxStage(){try{const h=S&&S.house;if(!h||typeof h!=='object')return 0;const v=h.st|0;return v>=1&&v<=5?v:0;}catch(e){return 0;}}function hxV(k){const t=hxTable()[k];if(!t)return 0;return t[hxStage()]||0;}window.NK_HX={table:hxTable,stage:hxStage,v:hxV};
 if(SKYBOOT){const real={lay:CFG.lay,decks:CFG.decks,bots:CFG.bots,deckW:CFG.deckW};LAYS.sky=['ring',13];const _mt=(()=>{try{return sessionStorage.getItem('nk_moonT');}catch(e){return '';}})();Object.assign(CFG,{lay:'a',decks:25,bots:0,deckW:real.deckW&&window.NK_DECKW&&NK_DECKW[real.deckW]?real.deckW:'W1'});
  try{const _si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='nk_cfg'){try{const o=JSON.parse(v);Object.assign(o,real);for(const x in real)if(real[x]===undefined)delete o[x];v=JSON.stringify(o);}catch(e){}}return _si.call(this,k,v);};}catch(e){}}
 const BOOT={lay:'a',deckW:'W1',decks:25,bots:9,chN:4};
@@ -7499,10 +7500,7 @@ const ckVal=t=>{try{return ckSum(ckS().b,t);}catch(e){return 0;}};
  if(bv&&Math.random()*100<bv){S.boxes.push(Date.now());S.newBox=(S.newBox||0)+1;try{updBagBadge();}catch(e){}save();setTimeout(()=>miniToast('🎁 음식 효과 · 행운 상자를 하나 더 찾았어요!',1800),1400);}}}catch(e){}return r;};}
 /* v255 🏠 집 단계 효과 (house-stage-v255.js 와 같은 표) — 5단계 총합은 밸런스 문서 값, 1단계부터 작게
    골드 주머니 확률 % · 어항 칸 · 음식 가방 칸 · 낚시 경험치 % · 행운 상자 확률(상대) % · 요리 효과 시간 % · 텃밭 성장 시간 −% */
-function hxTable(){return {pouch:[0,.5,1,1.5,2,3],tank:[0,10,20,35,50,70],food:[0,1,2,2,3,4],xp:[0,.5,1,2,3,4],box:[0,.5,1,1.5,2,3],cook:[0,4,8,12,16,20],grow:[0,2,4,6,8,10]};}
-function hxStage(){try{const h=S&&S.house;if(!h||typeof h!=='object')return 0;const v=h.st|0;return v>=1&&v<=5?v:0;}catch(e){return 0;}}
-function hxV(k){const t=hxTable()[k];if(!t)return 0;return t[hxStage()]||0;}
-window.NK_HX={table:hxTable,stage:hxStage,v:hxV};
+
 let HXQ=0;
 {const _xc=xpCatch;xpCatch=function(){HXQ=1;let r;try{r=_xc.apply(this,arguments);}finally{HXQ=0;}
  /* 집 골드 주머니: 펫·그릴과 따로 굴리는 세 번째 주사위 (그릴 상한 16%와 더하지 않아요) · 금액은 그릴과 같은 식 */
@@ -7911,6 +7909,7 @@ let CKFS=null;
 function ckEat(id){const L=ckFood(),f=L.find(x=>x.id===id);if(!f)return;const z=ckS();if(z.n>=8){toast('배불러요! 조금 쉬었다 먹어요',1600);return;}try{if(hgOn()){const add=f.g>=4?60:f.g>=2?35:20,b0=hgV();S.hg=Math.min(100,b0+add);setTimeout(()=>miniToast(`🍽 배고픔 ${Math.round(b0)} → <b>${Math.round(S.hg)}</b>`,1800),900);}}catch(e){}const E=ckEff(f);/* v255: 집 단계 요리 효과 시간 + */E.min=Math.round(E.min*(1+hxV('cook')/100));const u=Date.now()+E.min*60000,F=FI(f.k);
  E.e.forEach(e=>{z.b.push({t:e.t,v:e.v,u,s:Date.now(),src:F.n});});if(z.b.length>12){z.b.sort((a,b)=>b.u-a.u);z.b.length=12;}
  z.n=Math.min(8,z.n+1);if(!z.nt)z.nt=Date.now();S.food=L.filter(x=>x.id!==id);CKFS=null;save();miniToast(`😋 <b>${F.n} 구이</b> 냠냠! ${E.e.map(e=>CKE[e.t][0]+' '+CKE[e.t][1]+' +'+e.v+'%').join(' · ')} · ${E.min}분`,2600);try{V14.catchSfx(2);}catch(e){}ckHud();}
+/* v255 로컬 확인용 */if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__nkHXT2={foodMax:()=>ckFoodMax(),ckEat:id=>ckEat(id),ckS:()=>ckS(),food:()=>ckFood()};
 function ckFoodHTML(){const L=ckFood(),z=ckS();const cur=L.find(x=>x.id===CKFS)||null;const pip=n=>Array.from({length:8},(_,i)=>`<i class="${i<z.n?'on':''} ${cur&&i===z.n?'nx':''}"></i>`).join('');
  let eat='';if(cur){const E=ckEff(cur),F=FI(cur.k);const cmp=E.e.map(e=>{const now=ckVal(e.t),nx=ckSum(z.b.concat([{t:e.t,v:e.v}]),e.t);return `${CKE[e.t][0]} ${CKE[e.t][1]} ${now?`<s>+${now}%</s> → `:''}<b>+${nx}%</b>${nx>=CK_CAP[e.t]?' (최대)':''}${now?'':' (새로)'}`;}).join(' · ');
   eat=`<div class="ckeat">${ckGrilled(cur,true)}<div style="flex:1"><div class="t">${F.n}${cur.st?` <span class="ckst">★${(cur.st|0)+1}</span>`:''} 구이 먹을까요?</div><div class="ckcmp">포만감 ${z.n} → <b>${Math.min(8,z.n+1)}</b> / 8${z.n+1>=3?' · 몸이 조금 커져요':''}</div><div class="ckcmp">${cmp} · ⏱ ${E.min}분${E.sk>1?` · <b>★ ×${E.sk.toFixed(1)}</b>`:''}</div><div class="ckgo"><button type="button" class="g" data-ckfx>나중에</button><button type="button" class="p" data-ckeat="${cur.id}" ${z.n>=8?'disabled':''}>${z.n>=8?'배불러요!':'냠냠 먹기'}</button></div></div></div>`;}
@@ -8596,6 +8595,7 @@ window.__nkMB={get S(){return S;},fzOn:()=>fzOn(),uiOpt:(k,d)=>uiOpt(k,d),pool:(
  FHOOK,PHOOK,HOUSEBOOT,SKYBOOT,SEABOOT,save:f=>save(f),hud:()=>hud(),toast:(h,ms)=>toast(h,ms),mini:(h,ms)=>miniToast(h,ms),confirmBox:(h,ok,no)=>confirmBox(h,ok,no),myLv:()=>myLv(),addXP:(n,w)=>addXP(n,w),anyModal:()=>anyModal(),uiOpt:(k,d)=>uiOpt(k,d),endFish:()=>endFish(),standUp:()=>standUp(),coin:()=>{try{sfx.coin();}catch(e){}},
  get yaw(){return yaw;},get pitch(){return pitch;},get dist(){return dist;},setCamOv:v=>{camOverride=v;},get camOv(){return camOverride;},
  setYaw:v=>{yaw=v;},wrapWalk:f=>{walk=f(walk);},wrapBoxFx:f=>{boxFx=f(boxFx);},/* v255 집 */cloud:()=>{try{return cloudSave(true);}catch(e){return null;}},boxAdd:t=>{S.boxes.push(t);S.newBox=(S.newBox||0)+1;try{updBagBadge();}catch(e){}},alertBox:(h,ok)=>alertBox(h,ok),openM:id=>openM(id),closeM:id=>closeM(id)};
+/* v255: 집 효과 확인용 (로컬 개발 서버에서만 — 라이브에는 없어요) */if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname)){const _t=f=>{try{return f();}catch(e){return 'ERR:'+e.message;}};window.__nkHXT={cap:()=>_t(()=>cap()),tankB:()=>_t(()=>lvTankBonus()),foodMax:()=>_t(()=>ckFoodMax()),xpCatch:(f,F)=>_t(()=>xpCatch(f,F,false)),catchFish:()=>_t(()=>catchFish()),ckEat:id=>_t(()=>ckEat(id)),ckS:()=>_t(()=>ckS()),FI:k=>FI(k),myLv:()=>myLv(),bc:()=>_t(()=>boxEarlyMul()*stEff('box')*SYS.mods(D,S,rod(),bait()).box*(S.autoFish?D.AUTO.boxMul:1)*(V14?V14.fx.boxMul():1)*(V14?V14.evMul().box:1))};}
 /* v182 🧪 관리자 › 테스트 기능 — 시안 C: 켜진 것/전체 · 분류 · 끄기/나만/모두에게 · 정식 기능으로 (세부 설정 상자와 예전 목록은 아래 접기 안에 그대로) */
 {const LC={f:'on',c:'',q:'',open:{}};
  const CATS=[['first','처음 유저','#5b3fa6',/처음|가이드|튜토|tut|guide|wel|할아버지/i],['veh','탈것 · 펫','#2e7a46',/탈것|펫|veh|pet|turtle|거북|boats|배 |요트|ufo/i],['tank','어항 · 합성 · 요리','#8a6510',/어항|합성|요리|음식|tank|fuse|정수|cook/i],['map','맵 · 날씨','#2f7a8a',/맵|날씨|운하|달 |하늘|map|wx|sea|moon|sky|눈|비 |오로라|연등/i],['fish','낚시','#b5532a',/낚시|미끼|낚싯대|rod|bait|입질|챔질|reel/i],['ui','화면 · 메뉴','#2f5b9a',/화면|메뉴|ui|hud|버튼|창|채팅|카드|lay/i]];

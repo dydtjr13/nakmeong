@@ -26,6 +26,7 @@ const STG=[null,
  {lv:70,cost:7500000,n:'다락 통나무집',d:'다락 지붕창 · 흰 울타리 · 돌길 · 채소 상자'},
  {lv:85,cost:10000000,n:'호숫가 통나무 저택',d:'전구 줄 · 랜턴 · 물고기 풍향계 · 정원'}];
 const SLOTN=[0,5,9,14,19,23];
+const SCL=[1,.9,.95,1,1.04,1.08];// 단계마다 집이 조금씩 커져요 (5단계 = 1단계의 1.2배)
 const costOf=i=>Math.round(STG[i].cost*mul()/1000)*1000;
 // 꾸미기 소품 26종 (BALANCE 문서 house.jpg ③ 확정 값, 골드) — 한 번 사면 계속 보유 · 판매/환불 없음
 const PRICE={plant:10000,rug:15000,chair:20000,crate:20000,lanternF:25000,plantTall:30000,table:40000,bookshelf:50000,bed:60000,rodRack:60000,stove:80000,fishTank:120000,
@@ -82,14 +83,14 @@ function syncMine(force){const fu=FU();if(!fu||!fu.ready||!fu.ready())return;con
  if(MY.g){dropG(MY.g,MY.own);MY.g=null;MY.hit=null;}if(MY.lot&&MY.lot!==lot)padSet(MY.lot,true);
  MY.key=key;MY.lot=lot;if(!key)return;
  const hasYard=Object.keys(yard).length>0;const B=W.NK_HOUSE.build(T,{style:'A',stage:s,yard:hasYard?yard:null});MY.own=hasYard;
- const g=B.group;g.name='myHouse';g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});MY.hit=hitBox(s);g.add(MY.hit);
+ const g=B.group;g.name='myHouse';g.scale.setScalar(SCL[s]);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});MY.hit=hitBox(s);g.add(MY.hit);
  if(!placeAt(g,lot))return;G('scene').add(g);MY.g=g;padSet(lot,false);}
 function peerTick(){const RT=W.NK_RT;const ps=RT&&RT.status&&RT.status()==='on'&&RT.peers?RT.peers():[];const mine=myLot();const used=new Set();if(mine)used.add(mine);const want=new Map();
  [...ps].filter(p=>p&&p.id&&p.ex&&p.ex.hh&&p.ex.hfl).sort((a,b)=>String(a.id)<String(b.id)?-1:1).forEach(p=>{const lot=Math.round(+p.ex.hfl),s=Math.round(+p.ex.hh);if(!(lot>=1&&lot<=50)||!(s>=1&&s<=5)||used.has(lot))return;if(want.size>=16)return;used.add(lot);want.set(p.id,{lot,st:s,nick:String(p.nick||'낚시꾼').slice(0,10)});});
  for(const [id,r] of PH){const w=want.get(id);if(!w||w.lot!==r.lot||w.st!==r.st){dropG(r.g,false);if(r.lot!==mine)padSet(r.lot,true);PH.delete(id);}}
- for(const [id,w] of want){if(PH.has(id)){PH.get(id).nick=w.nick;continue;}const B=W.NK_HOUSE.build(T,{style:'A',stage:w.st});const g=B.group;g.name='peerHouse';const hit=hitBox(w.st);g.add(hit);if(!placeAt(g,w.lot))continue;G('scene').add(g);padSet(w.lot,false);PH.set(id,{lot:w.lot,st:w.st,g,hit,nick:w.nick});}}
+ for(const [id,w] of want){if(PH.has(id)){PH.get(id).nick=w.nick;continue;}const B=W.NK_HOUSE.build(T,{style:'A',stage:w.st});const g=B.group;g.name='peerHouse';g.scale.setScalar(SCL[w.st]);const hit=hitBox(w.st);g.add(hit);if(!placeAt(g,w.lot))continue;G('scene').add(g);padSet(w.lot,false);PH.set(id,{lot:w.lot,st:w.st,g,hit,nick:w.nick});}}
 // 집 몸통·데크는 못 지나가요 (집 로컬 좌표 사각형)
-function inHouse(g,stage,x,z){const dx=x-g.position.x,dz=z-g.position.z,c=Math.cos(g.rotation.y),sn=Math.sin(g.rotation.y);const lx=dx*c-dz*sn,lz=dx*sn+dz*c;
+function inHouse(g,stage,x,z){const dx=x-g.position.x,dz=z-g.position.z,c=Math.cos(g.rotation.y),sn=Math.sin(g.rotation.y),k=SCL[stage]||1;const lx=(dx*c-dz*sn)/k,lz=(dx*sn+dz*c)/k;
  if(Math.abs(lx)<2.25&&lz>-1.85&&lz<1.75)return true;if(stage>=2&&Math.abs(lx)<2.45&&lz>=1.75&&lz<3.25)return true;if(stage>=3&&lx<-2.0&&lx>-3.6&&Math.abs(lz)<1.45)return true;return false;}
 // ── 다른 스크립트가 부르는 곳 ──
 let OPEN=false;
@@ -98,9 +99,10 @@ const API={
  tap(RC){if(MY.hit&&RC.intersectObject(MY.hit,false).length){open('house');return true;}for(const r of PH.values()){if(r.hit&&RC.intersectObject(r.hit,false).length){mini(`🏠 <b>${esc(r.nick)}</b>님의 집 · ${r.st}단계 ${STG[r.st].n}`,1800);return true;}}return false;},
  act(p){const lot=myLot();if(!lot)return null;const s=FU().slot(lot);if(!s)return null;const [x,z]=FU().lw(s,0,HZ+2.5);if(Math.hypot(p.x-x,p.z-z)>8.5)return null;const n=st();
   if(n)return `🏠 내 집 <i>${n}단계</i>`;if(lv()>=LV_MIN)return `🏠 집 짓기 <i>${coinI}${num(costOf(1))}</i>`;return null;},
+ front(p){if(!MY.g)return false;const dx=p.x-MY.g.position.x,dz=p.z-MY.g.position.z,c=Math.cos(MY.g.rotation.y),sn=Math.sin(MY.g.rotation.y);return dx*sn+dz*c>1.2;},
  open:t=>open(t||'house'),close:()=>close(),get open_(){return OPEN;},
  upgrade:()=>askUp(),place:(id,k,yes)=>place(id,k,yes),clear:id=>clearSlot(id),mail:()=>mail(),
- STG,PRICE,costOf,fxVal,FX,H:()=>H(),MY,PH,sync:f=>syncMine(f),peerTick:()=>peerTick(),snap:(k)=>PV.dataURL(k)};
+ STG,PRICE,costOf,fxVal,FX,H:()=>H(),MY,PH,sync:f=>syncMine(f),peerTick:()=>peerTick(),snap:(k)=>PV.dataURL(k),PV:()=>PV};
 W.NK_HSTAGE=API;
 
 // ═════════════ 미리보기 (작은 렌더러 1개를 계속 써요) ═════════════
@@ -108,30 +110,30 @@ const PV={r:null,sc:null,cam:null,root:null,cache:{},view:null,yaw:0,
  init(){if(this.r)return true;try{const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.outputEncoding=T.sRGBEncoding;r.setPixelRatio(Math.min(2,W.devicePixelRatio||1));r.setClearColor(0,0);this.r=r;r.domElement.className='hsPvC';
   const sc=new T.Scene();sc.add(new T.HemisphereLight(0xeaf4ff,0x8a7a60,.95));const d=new T.DirectionalLight(0xfff0dc,1.45);d.position.set(5,9,7);sc.add(d);const d2=new T.DirectionalLight(0xdfeaff,.35);d2.position.set(-6,4,-3);sc.add(d2);this.sc=sc;this.cam=new T.PerspectiveCamera(30,1.5,.1,200);return true;}catch(e){console.warn('[house] pv',e);return false;}},
  ground:null,
- set(obj,withGround){if(this.root){this.sc.remove(this.root);this.root.traverse(o=>{if(o.userData&&o.userData.pvOwn&&o.geometry)o.geometry.dispose();});}this.root=new T.Group();this.root.add(obj);
+ set(obj,withGround){this._k=null;if(this.root){this.sc.remove(this.root);this.root.traverse(o=>{if(o.userData&&o.userData.pvOwn&&o.geometry)o.geometry.dispose();});}this.root=new T.Group();this.root.add(obj);
   if(withGround){if(!this.ground){const g=new T.Group();const m=new T.Mesh(new T.CylinderGeometry(7.4,7.6,.3,40),new T.MeshStandardMaterial({color:0x8fcf62,roughness:.95}));m.position.y=-.15;g.add(m);const m2=new T.Mesh(new T.CylinderGeometry(7.62,7.3,.9,40),new T.MeshStandardMaterial({color:0x9a6b45,roughness:1}));m2.position.y=-.75;g.add(m2);this.ground=g;}this.root.add(this.ground);}
   this.sc.add(this.root);},
- frame(box,az,el,fill,yOff){const cam=this.cam;const c=box.getCenter(new T.Vector3());const sz=box.getSize(new T.Vector3());c.y+=(yOff||0)*sz.y;const R=Math.max(sz.x,sz.y,sz.z)*.5*(fill||1);
+ frame(box,az,el,fill,yOff){const cam=this.cam;const c=box.getCenter(new T.Vector3());const sz=box.getSize(new T.Vector3());c.y+=(yOff||0)*sz.y;const R=sz.length()*.5*(fill||1);
   const fov=cam.fov*Math.PI/180;const hf=Math.min(fov,2*Math.atan(Math.tan(fov/2)*cam.aspect));const dd=R/Math.sin(hf/2);cam.position.set(c.x+Math.sin(az)*Math.cos(el)*dd,c.y+Math.sin(el)*dd,c.z+Math.cos(az)*Math.cos(el)*dd);cam.near=Math.max(.05,dd-R*3);cam.far=dd+R*4;cam.lookAt(c);cam.updateProjectionMatrix();},
  render(w,h){const r=this.r;if(r.domElement.width!==Math.round(w*r.getPixelRatio())||r.domElement.height!==Math.round(h*r.getPixelRatio()))r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();
   // 미리보기는 늘 낮 (밤이면 바깥 화면 창문 불빛이 같은 재질을 써서 그대로 두고 돌려 놔요)
   let A=null,ei=0,gm=null,op=0;try{A=W.NK_HOUSE.atlas(T).mat;ei=A.emissiveIntensity;A.emissiveIntensity=0;gm=W.NK_HOUSE._glowMat(T);op=gm.uniforms.op.value;gm.uniforms.op.value=0;}catch(e){}
   try{r.render(this.sc,this.cam);}finally{try{if(A)A.emissiveIntensity=ei;if(gm)gm.uniforms.op.value=op;}catch(e){}}},
- houseObj(stage,yard){const B=W.NK_HOUSE.build(T,{style:'A',stage,yard:yard&&Object.keys(yard).length?yard:null});if(yard&&Object.keys(yard).length)B.group.traverse(o=>{if(o.isMesh&&o.name==='house')o.userData.pvOwn=1;});B.group.traverse(o=>{if(o.isPoints)o.userData.pvOwn=1;});return B;},
+ houseObj(stage,yard){const B=W.NK_HOUSE.build(T,{style:'A',stage,yard:yard&&Object.keys(yard).length?yard:null});if(yard&&Object.keys(yard).length)B.group.traverse(o=>{if(o.isMesh&&o.name==='house')o.userData.pvOwn=1;});B.group.traverse(o=>{if(o.isPoints)o.userData.pvOwn=1;});B.group.scale.setScalar(SCL[stage]||1);return B;},
  // 썸네일 (dataURL 캐시)
  dataURL(key){if(this.cache[key])return this.cache[key];if(!this.init())return '';const [kind,a]=key.split(':');let w=200,h=150;
-  try{if(kind==='st'){const B=this.houseObj(+a);this.set(B.group,true);const bx=new T.Box3().setFromObject(B.group);this.cam.aspect=w/h;this.frame(bx,.62,.34,1.0,-.04);}
-   else if(kind==='it'){w=h=128;const it=W.NK_HOUSE.ITEMS[a];const b=W.NK_HOUSE.Builder(T);it.fn(b);const res=b.done();const m=new T.Mesh(res.geo,W.NK_HOUSE.atlas(T).mat);m.userData.pvOwn=1;this.set(m,false);const bx=new T.Box3().setFromObject(m);this.cam.aspect=1;this.frame(bx,.62,it.slot==='wall'?.12:.42,1.05);}
+  try{if(kind==='st'){if(!this._b5){const B5=this.houseObj(5);this._b5=new T.Box3().setFromObject(B5.group);B5.group.traverse(o=>{if(o.isPoints&&o.geometry)o.geometry.dispose();});}const B=this.houseObj(+a);this.set(B.group,true);this.cam.aspect=w/h;this.frame(this._b5,.62,.34,.7,-.04);}
+   else if(kind==='it'){w=h=128;const it=W.NK_HOUSE.ITEMS[a];const b=W.NK_HOUSE.Builder(T);it.fn(b);const res=b.done();const m=new T.Mesh(res.geo,W.NK_HOUSE.atlas(T).mat);m.userData.pvOwn=1;this.set(m,false);const bx=new T.Box3().setFromObject(m);this.cam.aspect=1;this.frame(bx,.62,it.slot==='wall'?.12:.42,.78);}
    this.render(w,h);const u=this.r.domElement.toDataURL('image/png');this.cache[key]=u;return u;}catch(e){console.warn('[house] snap',key,e);return '';}},
  // 큰 미리보기: 창 안에 렌더러 캔버스를 그대로 붙여요 (끌어서 돌리기)
  live(host,view){if(!this.init())return;this.view=view;const cv=this.r.domElement;if(cv.parentNode!==host){host.insertBefore(cv,host.firstChild);}this.draw();},
  draw(){const v=this.view;if(!v||!this.r)return;const host=this.r.domElement.parentNode;if(!host)return;const w=Math.max(10,host.clientWidth),h=Math.max(10,host.clientHeight);const h0=H();
-  if(v.kind==='house'){const s=v.st||1;const k='house'+s+JSON.stringify(v.yard||{});if(this._k!==k){const B=this.houseObj(s,v.yard);this.set(B.group,true);this._bx=new T.Box3().setFromObject(B.group);this._k=k;}this.cam.aspect=w/h;this.frame(this._bx,.55+this.yaw,.3,v.fill||1.0,-.06);}
-  else if(v.kind==='room'){const k='room'+v.st+JSON.stringify(v.deco||{});if(this._k!==k){const R=W.NK_HOUSE.buildRoom(T,{style:'A',stage:v.st,deco:v.deco||{},mode:'merge'});R.group.traverse(o=>{if(o.isMesh||o.isPoints)o.userData.pvOwn=1;});this.set(R.group,false);this._bx=new T.Box3().setFromObject(R.group);this._k=k;}this.cam.aspect=w/h;this.frame(this._bx,.62+this.yaw*.6,.62,.92,-.12);}
+  if(v.kind==='house'){const s=v.st||1;const k='house'+s+JSON.stringify(v.yard||{});if(this._k!==k){const B=this.houseObj(s,v.yard);this.set(B.group,true);this._bx=new T.Box3().setFromObject(B.group);this._k=k;}this.cam.aspect=w/h;this.frame(this._bx,.55+this.yaw,.3,v.fill||.8,-.06);}
+  else if(v.kind==='room'){const k='room'+v.st+JSON.stringify(v.deco||{});if(this._k!==k){const R=W.NK_HOUSE.buildRoom(T,{style:'A',stage:v.st,deco:v.deco||{},mode:'merge'});R.group.traverse(o=>{if(o.isMesh||o.isPoints)o.userData.pvOwn=1;});this.set(R.group,false);this._bx=new T.Box3().setFromObject(R.group);this._k=k;}this.cam.aspect=w/h;this.frame(this._bx,.62+this.yaw*.6,.6,.8,-.1);}
   this.render(w,h);this.labels(v,w,h);},
  labels(v,w,h){const host=this.r.domElement.parentNode;let L=host.querySelector('.hsLbl');if(!L){L=document.createElement('div');L.className='hsLbl';host.appendChild(L);}
-  if(!v.labels){L.innerHTML='';return;}const N=W.NK_HOUSE;const list=v.kind==='room'?N.ROOM_SLOTS:N.YARD_SLOTS;const open=new Set(N.openSlots(list,v.st).map(s=>s.id));const vv=new T.Vector3();let html='';
-  const yo=v.kind==='room'?null:new T.Matrix4();list.forEach(s=>{if(!open.has(s.id))return;vv.set(s.p[0],s.p[1]+(s.t==='wall'?0:.15),s.p[2]);vv.project(this.cam);const x=(vv.x+1)/2*w,y=(1-vv.y)/2*h;if(vv.z>1||x<4||x>w-4||y<4||y>h-4)return;
+  if(!v.labels){L.innerHTML='';return;}const N=W.NK_HOUSE;const list=(v.kind==='room'?N.ROOM_SLOTS:N.YARD_SLOTS).filter(s=>!v.zone||s.t===v.zone);const open=new Set(N.openSlots(list,v.st).map(s=>s.id));const vv=new T.Vector3();let html='';
+  const yo=v.kind==='room'?null:new T.Matrix4();list.forEach(s=>{if(!open.has(s.id))return;vv.set(s.p[0],s.p[1]+(s.t==='wall'?0:.15),s.p[2]);if(v.kind==='house')vv.multiplyScalar(SCL[v.st]||1);vv.project(this.cam);const x=(vv.x+1)/2*w,y=(1-vv.y)/2*h;if(vv.z>1||x<4||x>w-4||y<4||y>h-4)return;
    const it=(v.deco||{})[s.id];html+=`<b class="${it?'f':''}${v.sel===s.id?' on':''}" data-slot="${s.id}" style="left:${Math.round(x)}px;top:${Math.round(y)}px">${String(s.id).slice(1)}</b>`;});if(L._h!==html)L.innerHTML=L._h=html;}};
 // 끌어서 돌리기
 let drag=null;
@@ -161,7 +163,7 @@ function render(){if(!win)return;const card=win.querySelector('.hsCard');const h
   else{const c=costOf(nx),okL=L>=STG[nx].lv,okC=(S_().coins||0)>=c;act=`<div class="hsUp"><div class="t"><b>${s?`⬆ ${nx}단계 · ${esc(STG[nx].n)}`:'🔨 1단계 · 통나무 오두막 짓기'}</b><small>${esc(STG[nx].d)}</small></div><button type="button" class="go" data-a="up"${okL&&okC?'':' disabled'}>${s?'업그레이드':'집 짓기'} · ${coinI}${num(c)}</button>${!okL?`<small class="why">🔒 Lv.${STG[nx].lv}부터 (지금 Lv.${L})</small>`:!okC?`<small class="why">🪙 ${num(c-(S_().coins||0))} 골드가 더 필요해요</small>`:''}</div>`;}
   const md=h&&s?(h.md===kday()):true;const mailB=s?`<button type="button" class="hsMail${md?' done':''}" data-a="mail"${md?' disabled':''}>📬 ${md?'오늘 우체통 선물을 받았어요':'오늘의 우체통 선물 받기'} <small>${FX[7].f(s)}</small></button>`:'';
   body=`<div class="hsBody house"><div class="hsPv" data-v="house"><span class="hsBadge">${s?`${s}단계 · ${esc(STG[s].n)}`:'짓기 전 · 1단계 모습'}</span><small class="hsHint">↔ 끌어서 돌려 보기</small></div>
-   <div class="hsSide">${strip}<div class="hsFx"><div class="cap"><b>집 효과</b><small>${nx?`지금 → ${nx}단계`:'5단계 (최대)'}</small></div><table>${effRows(s,nx)}</table><small class="ft">효과는 낚시하는 모든 맵에서 적용돼요 · 진주로는 단계·효과를 살 수 없어요</small></div>${mailB}${act}</div></div>`;}
+   <div class="hsSide">${strip}${act}<div class="hsFx"><div class="cap"><b>집 효과</b><small>${nx?`지금 → ${nx}단계`:'5단계 (최대)'}</small></div><table>${effRows(s,nx)}</table><small class="ft">효과는 낚시하는 모든 맵에서 적용돼요 · 진주로는 단계·효과를 살 수 없어요</small></div>${mailB}</div></div>`;}
  else{
   const N=W.NK_HOUSE;const zoneList=ZONE==='yard'?N.YARD_SLOTS:N.ROOM_SLOTS.filter(x=>x.t===ZONE);const zt=`<div class="hsZone">${['floor','wall','yard'].map(z=>`<button type="button" data-a="zone" data-z="${z}" class="${ZONE===z?'on':''}">${{floor:'🛋 실내 바닥',wall:'🖼 실내 벽',yard:'🌳 앞마당'}[z]}</button>`).join('')}</div>`;
   const chips=zoneList.map(sl=>{const at=slotOpenAt(sl.id);const lk=at>s;const it=h.deco[sl.id];return `<button type="button" class="hsSl${lk?' lk':''}${it?' f':''}${SEL===sl.id?' on':''}" data-a="slot" data-slot="${sl.id}"${lk?' disabled':''}><span class="no">${String(sl.id).slice(1)}</span>${it?`<img src="${PV.dataURL('it:'+it)}" alt=""><small>${esc(N.ITEMS[it].n)}</small>`:lk?`<em>🔒</em><small>${at}단계</small>`:'<em>＋</em><small>빈 칸</small>'}</button>`;}).join('');
@@ -172,7 +174,7 @@ function render(){if(!win)return;const card=win.querySelector('.hsCard');const h
   body=`<div class="hsBody deco"><div class="hsPv" data-v="deco"><span class="hsBadge">${ZONE==='yard'?'앞마당':'집 안'} · 칸 ${used}/${open}</span><small class="hsHint">번호를 눌러 칸 고르기 · ↔ 끌어서 돌려 보기</small></div>
    <div class="hsSide">${zt}<div class="hsSlots">${chips}</div>${pick||`<div class="hsNote">칸을 눌러 가구·소품을 끼워요. 한 번 산 소품은 계속 가지고 있고, 다른 칸으로 옮길 수 있어요. ${s<5?`<b>${s+1}단계</b>가 되면 칸이 ${SLOTN[s+1]-SLOTN[s]}칸 더 열려요.`:''}</div>`}</div></div>`;}
  card.innerHTML=hd+tabs+body;
- const pv=card.querySelector('.hsPv');if(pv){const v=TAB==='house'?{kind:'house',st:PEEK||s||1,yard:(PEEK&&PEEK!==s)?{}:yardOf(h)}:ZONE==='yard'?{kind:'house',st:s,yard:yardOf(h),labels:true,deco:h.deco,sel:SEL,fill:.86}:{kind:'room',st:s,deco:h.deco,labels:true,sel:SEL};requestAnimationFrame(()=>PV.live(pv,v));}}
+ const pv=card.querySelector('.hsPv');if(pv){const v=TAB==='house'?{kind:'house',st:PEEK||s||1,yard:(PEEK&&PEEK!==s)?{}:yardOf(h)}:ZONE==='yard'?{kind:'house',st:s,yard:yardOf(h),labels:true,deco:h.deco,sel:SEL,fill:.72}:{kind:'room',st:s,deco:h.deco,labels:true,sel:SEL,zone:ZONE};requestAnimationFrame(()=>PV.live(pv,v));}}
 let PEEK=0;
 function countPlaced(){const h=H();if(!h||!h.st)return 0;const open=new Set(slotsOf(h.st).map(x=>x.id));let n=0;for(const k in h.deco)if(open.has(k))n++;return n;}
 function onClick(e){const sl=e.target.closest('.hsLbl [data-slot]');if(sl){SEL=sl.dataset.slot;render();return;}const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;
@@ -213,7 +215,7 @@ function mail(){const h=H();if(!h||!h.st)return false;const d=kday();if(h.md===d
 function burst(){if(!MY.g)return;const sc=G('scene');const n=60,g=new T.BufferGeometry(),p=new Float32Array(n*3),v=[];for(let i=0;i<n;i++){const a=Math.random()*6.283,r=1.5+Math.random()*2.5;p.set([Math.cos(a)*r,.2+Math.random()*.6,Math.sin(a)*r],i*3);v.push([Math.cos(a)*1.6,1.2+Math.random()*1.6,Math.sin(a)*1.6]);}
  g.setAttribute('position',new T.BufferAttribute(p,3));const m=new T.PointsMaterial({color:0xfff2c8,size:.35,transparent:true,opacity:.95,depthWrite:false});const pts=new T.Points(g,m);pts.position.copy(MY.g.position);sc.add(pts);const t0=performance.now();
  const step=()=>{const k=(performance.now()-t0)/1000;if(k>1.4){sc.remove(pts);g.dispose();m.dispose();return;}for(let i=0;i<n;i++){p[i*3]+=v[i][0]*.016;p[i*3+1]+=(v[i][1]-k*3)*.016;p[i*3+2]+=v[i][2]*.016;}g.attributes.position.needsUpdate=true;m.opacity=.95*(1-k/1.4);requestAnimationFrame(step);};requestAnimationFrame(step);}
-function frame(){if(!MY.g)return;if(MY.rise){const k=Math.min(1,(performance.now()-MY.rise)/700);const u=k-1;const e=1+2.4*u*u*u+1.4*u*u;MY.g.scale.setScalar(.82+.18*e);if(k>=1){MY.rise=0;MY.g.scale.setScalar(1);}}}
+function frame(){if(!MY.g)return;if(MY.rise){const k=Math.min(1,(performance.now()-MY.rise)/700);const u=k-1;const e=1+2.4*u*u*u+1.4*u*u;const b0=SCL[st()]||1;MY.g.scale.setScalar(b0*(.82+.18*e));if(k>=1){MY.rise=0;MY.g.scale.setScalar(b0);}}}
 // ── 섬 버튼: 🏠 내 집 ──
 function hudBtn(){let b=$('hsBtn');const st0=G('started'),am=G('anyModal');const show=HB&&st0&&!(am&&am())&&!OPEN&&!(FU()&&FU().panelOpen&&FU().panelOpen());
  if(!b){b=document.createElement('button');b.id='hsBtn';b.type='button';b.onclick=()=>open('house');document.body.appendChild(b);}

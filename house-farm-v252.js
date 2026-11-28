@@ -261,7 +261,7 @@ let chipW=null;const CH=[];
 function chips(t){const f=F();if(!chipW){chipW=document.createElement('div');chipW.id='hfChips';document.body.appendChild(chipW);}
  const me=G('me');const md=G('anyModal')&&G('anyModal')();const dd=f&&farmG&&me?me.o.position.distanceTo(farmG.position):1e9;
  // v253: 칸마다 이름표는 크게 볼 때만 (멀리서 25칸 이름표가 화면·말풍선을 덮던 문제) · 평소에는 텃밭 위에 요약 한 줄 + 「눌러서 크게 보기」
- const near=dd<18&&FC.k>.6&&!panelOpen()&&!md;chipW.style.display=near?'':'none';sumTag(f&&dd<24&&FC.k<.2&&!panelOpen()&&!md);
+ const near=dd<18&&FC.k>.6&&!panelOpen()&&!md;chipW.style.display=near?'':'none';sumTag(f&&dd<24&&FC.k<.2&&!panelOpen()&&!md&&!(W.NK_HSTAGE&&me&&W.NK_HSTAGE.front(me.o.position))/* v255: 집 앞마당에서는 텃밭 요약이 집 지붕을 덮지 않게 */);
  if(!near)return;const mob=innerWidth<700;
  /* v253: 칸 간격이 좁으면(휴대폰 16·25칸) 이름표를 작게 — 다 자람 ✓, 자라는 중은 막대만 (이름표끼리 겹치지 않게) */
  let gap=1e9;if(plotsV.length>1){const pv=plotsV.map(P=>proj(P.gr.position.x,P.gr.position.y,P.gr.position.z));const sd=Math.round(Math.sqrt(plotsV.length));for(let i=0;i<pv.length;i++){const j=i+1,k=i+sd;if(j<pv.length&&(j%sd))gap=Math.min(gap,Math.hypot(pv[i][0]-pv[j][0],pv[i][1]-pv[j][1]));if(k<pv.length)gap=Math.min(gap,Math.hypot(pv[i][0]-pv[k][0],pv[i][1]-pv[k][1]));}}
