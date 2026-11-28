@@ -178,3 +178,5 @@ body.hfBarOn #mMain,body.hfBarOn #bMenu51{visibility:hidden!important}
 #hfBar .ha span,#hfBar .pa span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 /* v254: 휴대폰 「연속 심기」 안내가 위 퀘스트 알약과 2px 겹치던 것 → 조금 위로 */
 @media (max-width:699px){#hfCont{top:calc(57px + env(safe-area-inset-top))}}
+/* v254: 결과 카드가 떠 있어도 그 아래 칸을 바로 긋고 누를 수 있게 (카드는 3초 뒤 저절로 사라져요) */
+#hfRes{pointer-events:none}
