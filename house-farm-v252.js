@@ -319,6 +319,7 @@ function harvestAll(){if(hAllBusy)return;const r=readyIdx();if(!r.length)return;
  r.forEach((i,k)=>setTimeout(()=>{let h=null;try{h=harvest(i,true);}catch(e){}if(h){got[h.k]=(got[h.k]||0)+h.n;xp+=h.xp;}if(k===r.length-1){batchEnd();hAllBusy=false;barRender(1);setTimeout(()=>result(got,xp),450);}},k*gap));}
 function result(got,xp){let e=$('hfRes');if(!e){e=document.createElement('div');e.id='hfRes';document.body.appendChild(e);e.onclick=()=>e.classList.remove('on');}
  e.innerHTML=`<b>🧺 모두 수확 완료!</b><div class="it">${Object.keys(got).map(k=>`<span><img class="ci" src="${ICO(k)}" alt=""><small>${CR[k].n} ×${got[k]}</small></span>`).join('')}</div><small class="xp">+${xp} XP · 가방에 넣었어요</small>`;
+ /* v254: 씨앗 바가 떠 있으면 위 HUD와 바 사이 빈 곳 가운데에 */e.style.top=BARG.on?Math.round((BARG.top+(innerHeight-BARG.bot))/2)+'px':'';
  e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3200);}
 function askUp(){const f=F(),nx=STAGES[f.lv+1];if(!nx)return;if(lv()<nx.lv){mini(`⬆ 텃밭 ${f.lv+1}단계는 Lv.${nx.lv}부터예요`,1800);return;}
  const go=()=>{const S=S_();if((S.coins|0)<nx.cost){toastG('🪙 골드가 모자라요',1500);return false;}S.coins-=nx.cost;f.lv++;saveG();hudG();sfx('coin');closePanels();buildFarmObj(true);burst(farmG.position,'buy');mini(`⬆ 텃밭이 ${nx.n}칸으로 넓어졌어요!`,2200);return true;};

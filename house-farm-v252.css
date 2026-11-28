@@ -181,4 +181,5 @@ body.hfBarOn #mMain,body.hfBarOn #bMenu51{visibility:hidden!important}
 /* v254: 결과 카드가 떠 있어도 그 아래 칸을 바로 긋고 누를 수 있게 (카드는 3초 뒤 저절로 사라져요) */
 #hfRes,#hfRes.on{pointer-events:none!important}
 /* v254: PC에서 씨앗 바가 떠 있는 동안 오른쪽 아래 토스트를 바 위로 */
-@media (min-width:700px){body.hfBarOn #miniT{bottom:calc(136px + env(safe-area-inset-bottom))}}
+@media (min-width:700px){body.houseB #miniT{bottom:calc(48px + env(safe-area-inset-bottom))}body.houseB.hfBarOn #miniT{bottom:calc(136px + env(safe-area-inset-bottom))}}
+@media (max-width:699px){#hfRes{max-width:calc(100vw - 32px);padding:12px 14px}#hfRes .it{gap:6px;flex-wrap:nowrap}#hfRes .it span{min-width:48px}#hfRes .it img.ci{width:34px;height:34px}#hfRes>b{font-size:16px;margin-bottom:6px}}
