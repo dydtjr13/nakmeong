@@ -166,8 +166,8 @@ body.hfBarOn #mMain,body.hfBarOn #bMenu51{visibility:hidden!important}
  body.houseB #miniT{top:calc(152px + env(safe-area-inset-top));bottom:auto;right:auto;left:50%;transform:translateX(-50%);align-items:center;width:max-content;max-width:calc(100vw - 24px)}
  body.houseB #miniT .mt{max-width:calc(100vw - 24px);text-align:center}
  body.houseB #miniT .mt.out{transform:translateY(-8px)}
- /* v254: 「낚시/점프」 큰 버튼과 「자동 낚시」 버튼이 살짝 겹치던 것 — 자동 낚시를 11px 바깥으로 */
- body.m3 #mMain #bAutoFish,body.m3.mv27 #mMain #bAutoFish{right:85px;bottom:85px}
+ /* v254: 「낚시/점프」 큰 버튼과 「자동 낚시」 버튼이 살짝 겹치던 것 — 자동 낚시를 12px 위로 */
+ body.m3 #mMain #bAutoFish,body.m3.mv27 #mMain #bAutoFish{right:74px;bottom:86px}
 }
 @media (max-width:699px){
  #hfBar{grid-template-columns:1fr 1.3fr 30px}
