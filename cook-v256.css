@@ -209,7 +209,8 @@
 #ck2.mob .c2steps .st{height:36px;font-size:12.5px}
 #ck2.mob .c2gauge{padding:6px 12px 7px}
 #ck2.mob .bk{flex-direction:column;height:100%;padding:12px}
-#ck2.mob .bkR{width:auto;flex:0 0 auto;max-height:45%}
+#ck2.mob .bkR{width:auto;flex:0 0 auto;max-height:50%}
+#ck2.mob .bkR .c2b{flex:0 0 auto;min-height:44px}
 #ck2.mob .bkg{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}
 #ck2.mob .bk-c{height:112px;padding-top:24px}
 #ck2.mob .bk-c .im{height:46px}#ck2.mob .bk-c .im img{max-height:46px;max-width:80px}
