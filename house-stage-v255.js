@@ -128,7 +128,7 @@ const PV={r:null,sc:null,cam:null,root:null,cache:{},view:null,yaw:0,
  // 큰 미리보기: 창 안에 렌더러 캔버스를 그대로 붙여요 (끌어서 돌리기)
  live(host,view){if(!this.init())return;this.view=view;const cv=this.r.domElement;if(cv.parentNode!==host){host.insertBefore(cv,host.firstChild);}this.draw();},
  draw(){const v=this.view;if(!v||!this.r)return;const host=this.r.domElement.parentNode;if(!host)return;const w=Math.max(10,host.clientWidth),h=Math.max(10,host.clientHeight);const h0=H();
-  if(v.kind==='house'){const s=v.st||1;const k='house'+s+JSON.stringify(v.yard||{});if(this._k!==k){const B=this.houseObj(s,v.yard);this.set(B.group,true);this._bx=new T.Box3().setFromObject(B.group);this._k=k;}this.cam.aspect=w/h;this.frame(this._bx,.55+this.yaw,.3,v.fill||(v.yard&&Object.keys(v.yard).length?.8:1.02),-.06);/* 마당 소품이 없으면 집만 있어서 꽉 차 보여요 → 조금 멀리 */}
+  if(v.kind==='house'){const s=v.st||1;const k='house'+s+(v.labels?'L':'')+JSON.stringify(v.yard||{});if(this._k!==k){const B=this.houseObj(s,v.yard);this.set(B.group,true);this._bx=new T.Box3().setFromObject(B.group);if(v.labels)this._bx.union(new T.Box3(new T.Vector3(-4.9,0,-2.3),new T.Vector3(4.9,1.4,5.4)));/* 앞마당 칸 번호가 빈 칸이어도 다 보이게 */this._k=k;}this.cam.aspect=w/h;this.frame(this._bx,.55+this.yaw,.3,v.fill||(v.yard&&Object.keys(v.yard).length?.8:1.02),-.06);/* 마당 소품이 없으면 집만 있어서 꽉 차 보여요 → 조금 멀리 */}
   else if(v.kind==='room'){const k='room'+v.st+JSON.stringify(v.deco||{});if(this._k!==k){const R=W.NK_HOUSE.buildRoom(T,{style:'A',stage:v.st,deco:v.deco||{},mode:'merge'});R.group.traverse(o=>{if(o.isMesh||o.isPoints)o.userData.pvOwn=1;});this.set(R.group,false);this._bx=new T.Box3().setFromObject(R.group);this._k=k;}this.cam.aspect=w/h;this.frame(this._bx,.62+this.yaw*.6,.6,.8,-.1);}
   this.render(w,h);this.labels(v,w,h);},
  labels(v,w,h){const host=this.r.domElement.parentNode;let L=host.querySelector('.hsLbl');if(!L){L=document.createElement('div');L.className='hsLbl';host.appendChild(L);}
@@ -174,7 +174,7 @@ function render(){if(!win)return;const card=win.querySelector('.hsCard');const h
   body=`<div class="hsBody deco"><div class="hsPv" data-v="deco"><span class="hsBadge">${ZONE==='yard'?'앞마당':'집 안'} · 칸 ${used}/${open}</span><small class="hsHint">번호를 눌러 칸 고르기 · ↔ 끌어서 돌려 보기</small></div>
    <div class="hsSide">${zt}<div class="hsSlots">${chips}</div>${pick||`<div class="hsNote">칸을 눌러 가구·소품을 끼워요. 한 번 산 소품은 계속 가지고 있고, 다른 칸으로 옮길 수 있어요. ${s<5?`<b>${s+1}단계</b>가 되면 칸이 ${SLOTN[s+1]-SLOTN[s]}칸 더 열려요.`:''}</div>`}</div></div>`;}
  card.innerHTML=hd+tabs+body;
- const pv=card.querySelector('.hsPv');if(pv){const v=TAB==='house'?{kind:'house',st:PEEK||s||1,yard:(PEEK&&PEEK!==s)?{}:yardOf(h)}:ZONE==='yard'?{kind:'house',st:s,yard:yardOf(h),labels:true,deco:h.deco,sel:SEL,fill:.72}:{kind:'room',st:s,deco:h.deco,labels:true,sel:SEL,zone:ZONE};requestAnimationFrame(()=>PV.live(pv,v));}}
+ const pv=card.querySelector('.hsPv');if(pv){const v=TAB==='house'?{kind:'house',st:PEEK||s||1,yard:(PEEK&&PEEK!==s)?{}:yardOf(h)}:ZONE==='yard'?{kind:'house',st:s,yard:yardOf(h),labels:true,deco:h.deco,sel:SEL,fill:.74}:{kind:'room',st:s,deco:h.deco,labels:true,sel:SEL,zone:ZONE};requestAnimationFrame(()=>PV.live(pv,v));}}
 let PEEK=0;
 function countPlaced(){const h=H();if(!h||!h.st)return 0;const open=new Set(slotsOf(h.st).map(x=>x.id));let n=0;for(const k in h.deco)if(open.has(k))n++;return n;}
 function onClick(e){const sl=e.target.closest('.hsLbl [data-slot]');if(sl){SEL=sl.dataset.slot;render();return;}const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;
