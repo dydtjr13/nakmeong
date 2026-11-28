@@ -273,7 +273,7 @@ function chips(t){const f=F();if(!chipW){chipW=document.createElement('div');chi
  for(let i=plotsV.length;i<CH.length;i++)CH[i].style.display='none';}
 let sumE=null;function sumTag(on){if(!sumE){sumE=document.createElement('div');sumE.id='hfSum';document.body.appendChild(sumE);}if(!on){sumE.style.display='none';return;}
  const r=readyIdx().length,e=emptyIdx().length;const [x,y,z]=proj(farmG.position.x,1.75,farmG.position.z);if(z>1||x<0||x>innerWidth||y<96||y>innerHeight-40){sumE.style.display='none';return;}
- const h=`🌱 내 텃밭${r?` · <b>수확 ${r}</b>`:''}${e?` · 빈 칸 ${e}`:''}<i>🔍 눌러서 크게 보기</i>`;if(sumE._h!==h)sumE.innerHTML=sumE._h=h;sumE.style.display='';sumE.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`;}
+ const h=`🌱 내 텃밭${r?` · <b>수확 ${r}</b>`:''}${e?` · 빈 칸 ${e}`:''}<i>🔍 눌러서 크게 보기</i>`;if(sumE._h!==h)sumE.innerHTML=sumE._h=h;sumE.style.display='';/* v254: 화면 가장자리에서 잘리지 않게 안쪽으로 */const hw=(sumE.offsetWidth||120)/2+8;const cx=Math.max(hw,Math.min(innerWidth-hw,x));sumE.style.transform=`translate(${Math.round(cx)}px,${Math.round(y)}px) translate(-50%,-100%)`;}
 // ═════════════ UI ═════════════
 let panel=null,selCrop=null,selPlot=-1,contCrop=null,contT=0;
 const panelOpen=()=>!!(panel&&panel.classList.contains('on'))||!!($('hfBagP')&&$('hfBagP').classList.contains('on'));
