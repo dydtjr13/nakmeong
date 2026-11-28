@@ -135,7 +135,7 @@
 #ck2 .c2gauge.on{opacity:1}
 #ck2 .c2gauge .gl{display:flex;justify-content:space-between;font-size:11.5px;font-weight:900;color:var(--sub);margin-bottom:5px;white-space:nowrap}
 #ck2 .c2gauge .gl span:nth-child(2){color:var(--accD)}
-#ck2 .c2gauge .gb{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#f6e3c4,#f3c27c 45%,#e88b3c 62%,#9c4a24)}
+#ck2 .c2gauge .gb{display:block;padding:0;color:inherit;font-weight:inherit;position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#f6e3c4,#f3c27c 45%,#e88b3c 62%,#9c4a24)}
 #ck2 .c2gauge .zone{position:absolute;left:38%;width:24%;top:-3px;bottom:-3px;border-radius:9px;box-shadow:0 0 0 2.5px #fff inset,0 0 0 1.5px var(--accD);background:rgba(255,255,255,.25)}
 #ck2 .c2gauge .ndl{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;border-radius:2px;background:#4a3b2e;box-shadow:0 0 0 1.5px #fff;left:0}
 #ck2 .c2gauge .gt{font-size:11px;font-weight:700;color:var(--sub);text-align:center;margin-top:5px;white-space:nowrap}
@@ -214,3 +214,5 @@
 #ck2.mob .bk-c{height:104px}
 #ck2.mob .c2card .dimg{height:150px}#ck2.mob .c2card .dimg img{max-height:140px}
 body.ck2Open #joy,body.ck2Open #fishBtn{visibility:hidden}
+/* 휴대폰에서는 .c2mid 가 display:contents 라 z-index 가 없어요 → 배경(z0) 위로 올림 */
+#ck2.mob .c2stage,#ck2.mob .c2slots,#ck2.mob .c2btns{position:relative;z-index:1}

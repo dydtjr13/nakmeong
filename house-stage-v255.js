@@ -133,7 +133,8 @@ const PV={r:null,sc:null,cam:null,root:null,cache:{},view:null,yaw:0,
   this.render(w,h);this.labels(v,w,h);},
  labels(v,w,h){const host=this.r.domElement.parentNode;let L=host.querySelector('.hsLbl');if(!L){L=document.createElement('div');L.className='hsLbl';host.appendChild(L);}
   if(!v.labels){L.innerHTML='';return;}const N=W.NK_HOUSE;const list=(v.kind==='room'?N.ROOM_SLOTS:N.YARD_SLOTS).filter(s=>!v.zone||s.t===v.zone);const open=new Set(N.openSlots(list,v.st).map(s=>s.id));const vv=new T.Vector3();let html='';
-  const yo=v.kind==='room'?null:new T.Matrix4();list.forEach(s=>{if(!open.has(s.id))return;vv.set(s.p[0],s.p[1]+(s.t==='wall'?0:.15),s.p[2]);if(v.kind==='house')vv.multiplyScalar(SCL[v.st]||1);vv.project(this.cam);const x=(vv.x+1)/2*w,y=(1-vv.y)/2*h;if(vv.z>1||x<4||x>w-4||y<4||y>h-4)return;
+  const yo=v.kind==='room'?null:new T.Matrix4();/* v256: 아래 안내 글씨(끌어서 돌려 보기)와 번호가 겹치면 번호를 글씨 위로 */let hr=null;try{const hn=host.querySelector('.hsHint'),hb=host.getBoundingClientRect(),q=hn&&hn.getBoundingClientRect();if(q&&q.width)hr={l:q.left-hb.left-16,r:q.right-hb.left+16,t:q.top-hb.top-16};}catch(e){}
+  list.forEach(s=>{if(!open.has(s.id))return;vv.set(s.p[0],s.p[1]+(s.t==='wall'?0:.15),s.p[2]);if(v.kind==='house')vv.multiplyScalar(SCL[v.st]||1);vv.project(this.cam);let x=(vv.x+1)/2*w,y=(1-vv.y)/2*h;if(vv.z>1||x<4||x>w-4||y<4||y>h-4)return;if(hr&&x>hr.l&&x<hr.r&&y>hr.t)y=hr.t;
    const it=(v.deco||{})[s.id];html+=`<b class="${it?'f':''}${v.sel===s.id?' on':''}" data-slot="${s.id}" style="left:${Math.round(x)}px;top:${Math.round(y)}px">${String(s.id).slice(1)}</b>`;});if(L._h!==html)L.innerHTML=L._h=html;}};
 // 끌어서 돌리기
 let drag=null;
