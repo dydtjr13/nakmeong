@@ -51,7 +51,8 @@ body.don-off #bDon{display:none!important}
     if (!drop) {
       drop = document.createElement("div");
       drop.id = "mDrop51";
-      drop.addEventListener("click", (e) => { if (e.target.closest("button")) setTimeout(close, 0); });
+      /* v257: 캡처 단계에서 받아요 — 합성·후원처럼 버튼 코드가 e.stopPropagation() 을 부르면 예전 방식(버블)으로는 이 줄이 안 불려서 메뉴가 남아 있었어요 */
+      drop.addEventListener("click", (e) => { if (e.target.closest("button")) setTimeout(close, 0); }, true);
     }
     menu.className = $("bBoard").className.replace(/\bon\b/, "");
     DROP.forEach((id) => { const b = $(id); if (b && b.parentNode !== drop) drop.appendChild(b); });
