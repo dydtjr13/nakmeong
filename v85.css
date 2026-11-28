@@ -1579,3 +1579,20 @@ body:has(.modal.show) #toast:has(.cc){z-index:auto}
 #confirm .pearl-cfm b{font-size:22px;font-variant-numeric:tabular-nums}
 #confirm .pearl-cfm .pearl-bon{display:block;margin-top:2px;font-size:13px;font-weight:700;color:#b07828}
 #confirm .pearl-won{margin:0 0 8px;font-size:18px;font-weight:800;color:#4a4058}
+
+/* v257: 접속자 알약 — 총 인원만 보이고, 마우스를 올리면(휴대폰은 탭) 구역별로 펼쳐요 */
+#rtPill.rpvT{cursor:pointer;gap:5px}
+#rtPill.rpvT .rpL{margin-right:0}
+#rtPill.rpv:hover::after,#rtPill.rpvT:hover::after{content:none!important;display:none!important}
+#rtPill.rpvT.rpOpen{box-shadow:0 0 0 2px #fff8}
+#rtPop{position:fixed;left:0;top:0;z-index:200;display:none;min-width:176px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:9px 12px 8px;border-radius:14px;background:#2a2140f2;color:#fff;font:700 12.5px/1.3 sans-serif;box-shadow:0 8px 24px #0006;pointer-events:none;white-space:nowrap}
+#rtPop.show{display:block}
+#rtPop::after{content:'';position:absolute;left:var(--ax,50%);bottom:-6px;width:12px;height:12px;margin-left:-6px;background:#2a2140f2;transform:rotate(45deg);border-radius:2px}
+#rtPop.dn::after{bottom:auto;top:-6px}
+#rtPop .rpT{font-size:11px;opacity:.7;margin-bottom:4px;letter-spacing:.02em}
+#rtPop .rpR{display:flex;align-items:center;gap:7px;padding:3px 0;opacity:.82}
+#rtPop .rpR.on{opacity:1}
+#rtPop img{width:15px;height:15px;display:block;flex:none}
+#rtPop .rpR span{flex:1}#rtPop .rpR b{font-weight:900;min-width:36px;text-align:right}
+#rtPop .rpR em{font-style:normal;font-size:10px;font-weight:800;color:#2a2140;background:#ffe08a;border-radius:999px;padding:1px 6px;margin-left:3px}
+#rtPop .rpS{display:flex;justify-content:space-between;margin-top:5px;padding-top:5px;border-top:1px solid #fff3}#rtPop .rpS b{font-weight:900}

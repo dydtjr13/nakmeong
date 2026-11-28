@@ -306,3 +306,7 @@ body.mb-open.mb-miniT #miniT .mt{white-space:nowrap;font-size:12px;padding:7px 1
 #mbd .mbgrid .mbit .mtb,#mbd .mbgrid .mbit .mvb{font-size:10px;line-height:1.15;padding:1px 4px;top:4%;left:4%;transform:scale(var(--mbBk,.8));transform-origin:0 0}
 #mbd .mbgrid .mbit.mt1 img,#mbd .mbgrid .mbit.mt2 img,#mbd .mbgrid .mbit.mt3 img,#mbd .mbgrid .mbit.mt4 img,#mbd .mbgrid .mbit.mt5 img,#mbd .mbgrid .mbit.mtv img{margin-top:-5%}
 @container (max-width:44px){#mbd .mbgrid .mbit .mtb{display:none}#mbd .mbgrid .mbit .mvb{display:none}}/* 작은 칸(44px 이하 · 작은 폰 6×6·7×7): ★N 표·변이 이름표는 숨기고 색 테두리·바탕색·별 줄로만 — 물고기를 덮지 않게 */
+
+/* v257: PC 합성판 위 채팅창 (왼쪽 아래) — 합성판(z 40) 위, 확인 창(96)·교환소(95) 아래 */
+#chat.onMb{position:fixed!important;left:10px!important;bottom:10px!important;top:auto!important;right:auto!important;z-index:60;visibility:visible!important;pointer-events:auto}
+body:has(.modal.show:not(#mbd)) #chat.onMb{visibility:hidden!important}
