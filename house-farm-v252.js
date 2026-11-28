@@ -356,7 +356,8 @@ function hudBtns(){const st=G('started'),am=G('anyModal');const show=st&&!(am&&a
   if(f&&farmG&&p.distanceTo(farmG.position)<14){const r=readyIdx();if(r.length&&!(p.distanceTo(farmG.position)>8&&hAct())){a='all';html=`🧺 모두 수확 <i>${r.length}칸</i>`;}else if(!r.length)hAct();}
   else if(hAct()){}
   else if(!f){let best=0,bd=9;SLOTS.forEach((s,i)=>{const [x,z]=lw(s,0,-9.0);const d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;best=s.n;}});if(best){a='buy';act.dataset.n=best;html=`🌱 ${best}번 집터 농사 땅 사기 <i>${coinI}${num(STAGES[1].cost)}</i>`;}}}
- act.dataset.a=a;if(act._h!==html)act.innerHTML=act._h=html;act.classList.toggle('on',!!a);
+ act.dataset.a=a;const chg=act._h!==html||act._w!==innerWidth*1e4+innerHeight||act._t!==(performance.now()/1000|0);act._t=performance.now()/1000|0;if(act._h!==html)act.innerHTML=act._h=html;act.classList.toggle('on',!!a);
+ /* v256: 가운데 버튼이 왼쪽 버튼(내 집·작물 가방·호숫가로)과 겹치면 그 줄 위로 올려요 */if(chg){act._w=innerWidth*1e4+innerHeight;act.style.bottom='';if(a){try{const q=act.getBoundingClientRect();let top=1e9,hit=false;['hsBtn','hfBag','houseBack'].forEach(id=>{const e=$(id);if(!e||!e.getClientRects().length)return;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none')return;const r=e.getBoundingClientRect();if(r.right>q.left-4&&r.left<q.right+4){top=Math.min(top,r.top);if(r.bottom>q.top-4&&r.top<q.bottom+4)hit=true;}});if(hit&&top<1e9)act.style.bottom=Math.round(innerHeight-top+8)+'px';}catch(e){}}}
  const ce=$('hfCont');if(ce&&ce.classList.contains('on')&&(!contCrop||performance.now()-contT>9000||!emptyIdx().length)){ce.classList.remove('on');contCrop=null;}}
 // ── 탭: 칸 누르기 / 빈 땅 누르기 ──
 const RC=new T.Raycaster(),NV=new T.Vector2();let down=null;
