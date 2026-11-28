@@ -211,7 +211,9 @@
 #ck2.mob .bk{flex-direction:column;height:100%;padding:12px}
 #ck2.mob .bkR{width:auto;flex:0 0 auto;max-height:45%}
 #ck2.mob .bkg{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}
-#ck2.mob .bk-c{height:104px}
+#ck2.mob .bk-c{height:112px;padding-top:24px}
+#ck2.mob .bk-c .im{height:46px}#ck2.mob .bk-c .im img{max-height:46px;max-width:80px}
+#ck2.mob .bkL{min-height:0;flex:1 1 0}
 #ck2.mob .c2card .dimg{height:150px}#ck2.mob .c2card .dimg img{max-height:140px}
 body.ck2Open #joy,body.ck2Open #fishBtn{visibility:hidden}
 /* 휴대폰에서는 .c2mid 가 display:contents 라 z-index 가 없어요 → 배경(z0) 위로 올림 */
