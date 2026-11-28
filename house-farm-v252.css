@@ -183,3 +183,11 @@ body.hfBarOn #mMain,body.hfBarOn #bMenu51{visibility:hidden!important}
 /* v254: PC에서 씨앗 바가 떠 있는 동안 오른쪽 아래 토스트를 바 위로 */
 @media (min-width:700px){body.houseB #miniT{bottom:calc(48px + env(safe-area-inset-bottom))}body.houseB.hfBarOn #miniT{bottom:calc(136px + env(safe-area-inset-bottom))}}
 @media (max-width:699px){#hfRes{max-width:calc(100vw - 32px);padding:12px 14px}#hfRes .it{gap:6px;flex-wrap:nowrap}#hfRes .it span{min-width:48px}#hfRes .it img.ci{width:34px;height:34px}#hfRes>b{font-size:16px;margin-bottom:6px}}
+
+/* v255: 자라는 칸 이름표 — 흰 빈 막대 대신 작은 원형 시간 표시 (시안 A) */
+#hfChips .hfc.g{display:flex;align-items:center;gap:4px;padding:3px 7px 3px 4px;border-radius:999px}
+#hfChips .hfc.g b{display:inline;text-align:left}
+#hfChips .hfc i.rg{display:block;flex:none;width:16px;height:16px;margin:0;border-radius:50%;background:conic-gradient(#56b33a var(--k),#e6dac2 0);overflow:visible;position:relative;box-shadow:inset 0 0 0 1px #0000000d}
+#hfChips .hfc i.rg::after{content:'';position:absolute;inset:4px;border-radius:50%;background:#fffaf0}
+#hfChips .hfc.g.c{padding:3px;border-radius:50%}
+#hfChips .hfc.g.c i.rg{width:16px;height:16px;margin:0}

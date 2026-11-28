@@ -30,6 +30,7 @@ const Q={
   b.box('moss',LOT.w-.6,.025,6.6,0,.025,-8.9);
   if(!far)b.at(side*-5.0,0,-6.6,side>0?.4:-.4,()=>k.bench(b,s.n%3?'shutT':'shutR'));
   const style=p.style||'A',stage=p.stage||3,roof=p.roof||'R';if(!p.vacant){const g=houseVar(b.T,style,stage,roof);hs.push({o:g,x:0,z:LOT.houseZ,ry:0,house:{style,stage,roof}});}
+  else if(p.padOut){hs.push({pad:1,x:0,z:-2.0});}/* v255: 빈 집터 흙판을 따로(인스턴스) — 집이 올라가면 그 칸만 숨겨요 */
   else{P.vacant(b,0,0,-2.0);}
   if(p.farm!==false&&!p.vacant){const plots=p.plots||NK_ISLAND.demoPlots(p.farmSize||9,s.n*13+5);hs.push({farmDef:{style:'fence',size:p.farmSize||9,plots},x:0,z:LOT.farmZ,ry:0});}
   if(s.back==='lake'&&!p.vacant){const L=s.deckL||3.4;if(!far)P.deck(b,side*-4.5,-11.6,Math.PI,L,{sign:false});else{b.box('plank',1.3,.08,L,side*-4.5,.24,-11.6-L/2);b.box('plankD',2.4,.09,1.9,side*-4.5,.25,-11.6-L-.8);}}
@@ -175,7 +176,8 @@ const NK_ISLAND50={LAYOUTS,Q,LOT,bake4,field4,houseVar,ROOFS,
   const lod=o.lod||null,FL=NK_HOUSE.Builder(T);let impostor=null,nImp=0,nNearH=0,nNearF=0,nLiteF=0;
   if(lod&&lod.bake)impostor=field4(T,lod.bake,items.length);
   const nearObjs=[];
-  items.forEach(h=>{const d=lod?Math.hypot(h.wx-lod.cam[0],lod.cam[1]||0,h.wz-lod.cam[2]):0;
+  const padL=[];
+  items.forEach(h=>{if(h.pad){padL.push(h);return;}const d=lod?Math.hypot(h.wx-lod.cam[0],lod.cam[1]||0,h.wz-lod.cam[2]):0;
    if(h.house){if(impostor&&d>lod.nearHouse){impostor.set(nImp++,h.house.style+h.house.stage+(h.house.roof||'R'),h.wx,h.wz,h.ry);return;}const g=h.o;g.position.set(h.wx,0,h.wz);g.rotation.y=h.ry;nearObjs.push(g);nNearH++;}
    else if(h.farmDef){if(lod&&d>(lod.nearFarm||lod.nearHouse)){FL.at(h.wx,0,h.wz,h.ry,()=>Q.farmLite(FL,h.farmDef.plots,h.farmDef.size));nLiteF++;return;}const F=NK_FARM.build(T,h.farmDef);F.group.position.set(h.wx,0,h.wz);F.group.rotation.y=h.ry;nearObjs.push(F.group);nNearF++;}});
   if(nLiteF)FL.parts.forEach(g=>S.parts.push(g));
@@ -193,7 +195,10 @@ const NK_ISLAND50={LAYOUTS,Q,LOT,bake4,field4,houseVar,ROOFS,
    tmp.traverse(m=>{if(!(m.isMesh||m.isPoints)||m.isInstancedMesh)return;const kk=m.material.uuid;if(!buckets.has(kk))buckets.set(kk,{mat:m.material,pts:m.isPoints,geos:[]});let g=m.geometry.clone();if(g.index)g=g.toNonIndexed();g.applyMatrix4(m.matrixWorld);buckets.get(kk).geos.push(g);});
    buckets.forEach(bk=>{const g=T.BufferGeometryUtils.mergeBufferGeometries(bk.geos,false);if(!g)return;const m=bk.pts?new T.Points(g,bk.mat):new T.Mesh(g,bk.mat);if(bk.pts){m.frustumCulled=false;m.renderOrder=5;}else{m.castShadow=bk.mat===A.mat;m.receiveShadow=true;}m.name=bk.pts?'plots-glow':'plots';root.add(m);});}
   const tMerge=performance.now()-t1;if(impostor&&nImp)root.add(impostor.mesh);
-  return {group:root,layout:L,slots:slotInfo,poi,impostor,info:{layout:key,name:LAYOUTS[key].name,slots:L.slots.length,houses:items.filter(h=>h.house).length,nearHouses:nNearH,impostors:nImp,nearFarms:nNearF,liteFarms:nLiteF,mode,farLots:nFarLot,chunks:nChunks,staticTris:Math.round(st.geo.attributes.position.count/3),msBuild:+tBuild.toFixed(0),msMerge:+tMerge.toFixed(0)}};},
+  let pads=null;if(padL.length){const PB=NK_HOUSE.Builder(T);P.vacant(PB,0,0,0);const pg=PB.done().geo;const im=new T.InstancedMesh(pg,A.mat,padL.length);im.name='lotPads';im.receiveShadow=true;im.castShadow=false;const O=new T.Object3D(),byN={};
+   const put=(i,on)=>{const h=padL[i];O.position.set(h.wx,0,h.wz);O.rotation.set(0,h.ry,0);O.scale.setScalar(on?1:0);O.updateMatrix();im.setMatrixAt(i,O.matrix);};padL.forEach((h,i)=>{byN[L.slots[h.slot].n]=i;put(i,true);});im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere&&im.computeBoundingSphere();im.frustumCulled=false;root.add(im);
+   const hid=new Set();pads={mesh:im,set(n,on){const i=byN[n];if(i==null)return;if(on===!hid.has(n))return;if(on)hid.delete(n);else hid.add(n);put(i,on);im.instanceMatrix.needsUpdate=true;},hidden:()=>[...hid]};}
+  return {group:root,layout:L,slots:slotInfo,poi,impostor,pads,info:{layout:key,name:LAYOUTS[key].name,slots:L.slots.length,houses:items.filter(h=>h.house).length,nearHouses:nNearH,impostors:nImp,nearFarms:nNearF,liteFarms:nLiteF,mode,farLots:nFarLot,chunks:nChunks,staticTris:Math.round(st.geo.attributes.position.count/3),msBuild:+tBuild.toFixed(0),msMerge:+tMerge.toFixed(0)}};},
 };
 (typeof window!=='undefined'?window:globalThis).NK_ISLAND50=NK_ISLAND50;
 })();
