@@ -133,8 +133,11 @@ const PV={r:null,sc:null,cam:null,root:null,cache:{},view:null,yaw:0,
   this.render(w,h);this.labels(v,w,h);},
  labels(v,w,h){const host=this.r.domElement.parentNode;let L=host.querySelector('.hsLbl');if(!L){L=document.createElement('div');L.className='hsLbl';host.appendChild(L);}
   if(!v.labels){L.innerHTML='';return;}const N=W.NK_HOUSE;const list=(v.kind==='room'?N.ROOM_SLOTS:N.YARD_SLOTS).filter(s=>!v.zone||s.t===v.zone);const open=new Set(N.openSlots(list,v.st).map(s=>s.id));const vv=new T.Vector3();let html='';
-  const yo=v.kind==='room'?null:new T.Matrix4();list.forEach(s=>{if(!open.has(s.id))return;vv.set(s.p[0],s.p[1]+(s.t==='wall'?0:.15),s.p[2]);if(v.kind==='house')vv.multiplyScalar(SCL[v.st]||1);vv.project(this.cam);const x=(vv.x+1)/2*w,y=(1-vv.y)/2*h;if(vv.z>1||x<4||x>w-4||y<4||y>h-4)return;
-   const it=(v.deco||{})[s.id];html+=`<b class="${it?'f':''}${v.sel===s.id?' on':''}" data-slot="${s.id}" style="left:${Math.round(x)}px;top:${Math.round(y)}px">${String(s.id).slice(1)}</b>`;});if(L._h!==html)L.innerHTML=L._h=html;}};
+  const yo=v.kind==='room'?null:new T.Matrix4();/* v256: 아래 안내 글씨(끌어서 돌려 보기)와 번호가 겹치면 번호를 글씨 위로 */const PTS=[];let hr=null;try{const hn=host.querySelector('.hsHint'),hb=host.getBoundingClientRect(),q=hn&&hn.getBoundingClientRect();if(q&&q.width)hr={l:q.left-hb.left-16,r:q.right-hb.left+16,t:q.top-hb.top-16};}catch(e){}
+  list.forEach(s=>{if(!open.has(s.id))return;vv.set(s.p[0],s.p[1]+(s.t==='wall'?0:.15),s.p[2]);if(v.kind==='house')vv.multiplyScalar(SCL[v.st]||1);vv.project(this.cam);let x=(vv.x+1)/2*w,y=(1-vv.y)/2*h;if(vv.z>1||x<4||x>w-4||y<4||y>h-4)return;if(hr&&x>hr.l&&x<hr.r&&y>hr.t)y=hr.t;
+   PTS.push({s,x,y});});
+  /* v256: 번호끼리 겹치면 살짝 벌려요 (지름 24px + 여유) */for(let k=0;k<8;k++){let mv=false;for(let i=0;i<PTS.length;i++)for(let j=i+1;j<PTS.length;j++){const A=PTS[i],B=PTS[j];let dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy);if(d>=27)continue;if(d<.01){dx=1;dy=0;d=1;}const push=(27-d)/2+.5;A.x-=dx/d*push;A.y-=dy/d*push;B.x+=dx/d*push;B.y+=dy/d*push;mv=true;}PTS.forEach(P=>{P.x=Math.max(14,Math.min(w-14,P.x));P.y=Math.max(14,Math.min(h-14,P.y));if(hr&&P.x>hr.l&&P.x<hr.r&&P.y>hr.t)P.y=hr.t;});if(!mv)break;}
+  PTS.forEach(({s,x,y})=>{const it=(v.deco||{})[s.id];html+=`<b class="${it?'f':''}${v.sel===s.id?' on':''}" data-slot="${s.id}" style="left:${Math.round(x)}px;top:${Math.round(y)}px">${String(s.id).slice(1)}</b>`;});if(L._h!==html)L.innerHTML=L._h=html;}};
 // 끌어서 돌리기
 let drag=null;
 function pvDown(e){if(!e.target.closest('.hsPv')||e.target.closest('[data-slot]'))return;drag={x:e.clientX,y0:PV.yaw,id:e.pointerId,moved:0};}

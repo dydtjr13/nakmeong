@@ -109,7 +109,7 @@ function buildIsland(){
  buildMarkers();
  W.__nkHouseY=groundY;
  // 걷기: 섬 땅 위에서만 · 내 텃밭 울타리는 못 들어가요
- try{W.__nkHF.wrapWalk(_w=>function(x,z){if(x<-600){if(!onLand(x,z))return false;if(farmG){const lp=farmLocal(x,z),h=farmHalf()+.35;if(Math.abs(lp[0])<h&&Math.abs(lp[1])<h)return false;}if(rfBlock(x,z))return false;try{if(W.NK_HSTAGE&&W.NK_HSTAGE.block(x,z))return false;}catch(e){}return true;}return _w.apply(this,arguments);});}catch(e){console.warn('[farm] walk',e);}
+ try{W.__nkHF.wrapWalk(_w=>function(x,z){if(x<-600){if(!onLand(x,z))return false;if(farmG){const lp=farmLocal(x,z),h=farmHalf()+.35;if(Math.abs(lp[0])<h&&Math.abs(lp[1])<h)return false;}if(rfBlock(x,z))return false;try{if(W.NK_HSTAGE&&W.NK_HSTAGE.block(x,z))return false;}catch(e){}try{if(W.NK_COOK2&&W.NK_COOK2.block(x,z))return false;}catch(e){}return true;}return _w.apply(this,arguments);});}catch(e){console.warn('[farm] walk',e);}
  try{const cam=G('cam');cam.far=Math.max(cam.far,700);cam.updateProjectionMatrix();}catch(e){}
  LOG('island',JSON.stringify(I.info));}
 function farmLocal(x,z){const s=SLOTS[(F().lot|0)-1];const [fx,fz]=lw(s,0,-9.0);const dx=x-fx,dz=z-fz,c=Math.cos(s.ry),sn=Math.sin(s.ry);return [dx*c-dz*sn,dx*sn+dz*c];}
@@ -347,14 +347,17 @@ function hudBtns(){const st=G('started'),am=G('anyModal');const show=st&&!(am&&a
  let bag=$('hfBag');if(!bag){bag=document.createElement('button');bag.id='hfBag';bag.type='button';bag.onclick=()=>{$('hfBagP')&&$('hfBagP').classList.contains('on')?closePanels():openBag();};document.body.appendChild(bag);bagBtn();}
  back_.style.display=bag.style.display=show?'':'none';
  // 아래 가운데 버튼: 모두 수확 / 땅 사기
- let act=$('hfAct');if(!act){act=document.createElement('button');act.id='hfAct';act.type='button';act.onclick=()=>{const a=act.dataset.a;if(a==='house'){try{W.NK_HSTAGE.open();}catch(e){}return;}if(a==='all')harvestAll();else if(a==='buy')askBuy(+act.dataset.n);};document.body.appendChild(act);}
+ let act=$('hfAct');if(!act){act=document.createElement('button');act.id='hfAct';act.type='button';act.onclick=()=>{const a=act.dataset.a;if(a==='house'){try{W.NK_HSTAGE.open();}catch(e){}return;}if(a==='cook'){try{W.NK_COOK2.open();}catch(e){}return;}if(a==='all')harvestAll();else if(a==='buy')askBuy(+act.dataset.n);};document.body.appendChild(act);}
  const f=F(),me=G('me');let a='',html='';
  if(show&&me&&!panelOpen()){const p=me.o.position;
   const hAct=()=>{try{const q=W.NK_HSTAGE&&W.NK_HSTAGE.act(p);if(q){a='house';html=q;return true;}}catch(e){}return false;};
+  /* v256: 요리 작업대 바로 앞이면 작업대 버튼이 먼저 */const cAct=()=>{try{const q=W.NK_COOK2&&W.NK_COOK2.act(p);if(q){a='cook';html=q;return true;}}catch(e){}return false;};
+  if(cAct()){}else
   if(f&&farmG&&p.distanceTo(farmG.position)<14){const r=readyIdx();if(r.length&&!(p.distanceTo(farmG.position)>8&&hAct())){a='all';html=`🧺 모두 수확 <i>${r.length}칸</i>`;}else if(!r.length)hAct();}
   else if(hAct()){}
   else if(!f){let best=0,bd=9;SLOTS.forEach((s,i)=>{const [x,z]=lw(s,0,-9.0);const d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;best=s.n;}});if(best){a='buy';act.dataset.n=best;html=`🌱 ${best}번 집터 농사 땅 사기 <i>${coinI}${num(STAGES[1].cost)}</i>`;}}}
- act.dataset.a=a;if(act._h!==html)act.innerHTML=act._h=html;act.classList.toggle('on',!!a);
+ act.dataset.a=a;const chg=act._h!==html||act._w!==innerWidth*1e4+innerHeight||act._t!==(performance.now()/250|0);act._t=performance.now()/250|0;if(act._h!==html)act.innerHTML=act._h=html;act.classList.toggle('on',!!a);
+ /* v256: 가운데 버튼이 왼쪽 버튼(내 집·작물 가방·호숫가로)과 겹치면 그 줄 위로 올려요 */if(chg){act._w=innerWidth*1e4+innerHeight;act.style.bottom='';if(a){try{const q=act.getBoundingClientRect();let top=1e9,hit=false;['hsBtn','hfBag','houseBack'].forEach(id=>{const e=$(id);if(!e||!e.getClientRects().length)return;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none')return;const r=e.getBoundingClientRect();if(r.right>q.left-4&&r.left<q.right+4){top=Math.min(top,r.top);if(r.bottom>q.top-4&&r.top<q.bottom+4)hit=true;}});if(hit&&top<1e9)act.style.bottom=Math.round(innerHeight-top+8)+'px';}catch(e){}}}
  const ce=$('hfCont');if(ce&&ce.classList.contains('on')&&(!contCrop||performance.now()-contT>9000||!emptyIdx().length)){ce.classList.remove('on');contCrop=null;}}
 // ── 탭: 칸 누르기 / 빈 땅 누르기 ──
 const RC=new T.Raycaster(),NV=new T.Vector2();let down=null;
@@ -363,6 +366,7 @@ function onUp(e){if(!down)return;const d=down;down=null;if(Math.hypot(e.clientX-
 function farmHitBox(){if(!farmG)return null;let b=farmG.userData.hitBox;const n=nPlots();if(!b||b.userData.n!==n){if(b){farmG.remove(b);b.geometry.dispose();}const h=farmHalf()*2+.3;b=new T.Mesh(new T.BoxGeometry(h,1.2,h),HTM||new T.MeshBasicMaterial({visible:false}));b.position.y=.6;b.userData.n=n;farmG.add(b);farmG.userData.hitBox=b;}return b;}
 function tapAt(cx,cy){const cam=G('cam');NV.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);RC.setFromCamera(NV,cam);const f=F();
  /* v255: 집을 누르면 집 창 */try{if(W.NK_HSTAGE&&W.NK_HSTAGE.tap(RC)){if(FC.req)zoomSet(false);return true;}}catch(e){}
+ /* v256: 요리 작업대를 누르면 요리 화면 */try{if(W.NK_COOK2&&W.NK_COOK2.tap(RC)){if(FC.req)zoomSet(false);return true;}}catch(e){}
  if(f&&plotsV.length&&farmG){const me=G('me');const far=me&&me.o.position.distanceTo(farmG.position)>16;
   const hits=RC.intersectObjects(plotsV.map(P=>P.hit),false);const fb=farmHitBox();const onFarm=hits.length||(fb&&RC.intersectObject(fb,false).length);
   // v253: 크게 보기가 꺼져 있으면 텃밭을 누를 때 먼저 크게 보여 줘요 (그다음부터 칸을 눌러 심기·수확)
