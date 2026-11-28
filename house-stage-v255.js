@@ -17,7 +17,7 @@ const num=n=>(+n||0).toLocaleString('ko-KR');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const coinI='<span class="hsC">🪙</span>';
 const LV_MIN=35;
-const mul=()=>{const v=+W.NK_HOUSE_COST_MUL;return v>0&&v<100?v:1;};// HOUSE_COST_MUL (기본 1 · 이벤트 때 운영에서 바꿔요)
+const mul=()=>{let v=+W.HOUSE_COST_MUL;if(!(v>0&&v<100)||v===1){const v2=+W.NK_HOUSE_COST_MUL;if(v2>0&&v2<100)v=v2;}return v>0&&v<100?v:1;};// HOUSE_COST_MUL (기본 1 · 이벤트 때 운영에서 바꿔요)
 W.HOUSE_COST_MUL=W.HOUSE_COST_MUL||1;
 const STG=[null,
  {lv:35,cost:3000000,n:'통나무 오두막',d:'통나무 벽 · 판자 지붕 · 그루터기'},

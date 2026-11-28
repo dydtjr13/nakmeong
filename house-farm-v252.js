@@ -486,7 +486,7 @@ function rfTap(){for(const r of RF.values()){if(!r.hit)continue;if(RC.intersectO
 // ── 시작: 게임이 준비되면 섬을 만들고 그 위로 옮겨요 ──
 function spawn(){const me=G('me');const f=F();let x,z,a;
  let hs=0;try{hs=W.NK_HX?W.NK_HX.stage():0;}catch(e){}
- if(f&&lotOf(f.lot)&&hs){/* v255: 집이 있으면 집 앞마당에서 집을 바라보며 시작 */const s=lotOf(f.lot);[x,z]=lw(s,0,7.6);const hp=lw(s,0,-1.4);a=Math.atan2(hp[0]-x,hp[1]-z);}
+ if(f&&lotOf(f.lot)&&hs){/* v255: 집이 있으면 집 앞마당에서 집을 바라보며 시작 */const s=lotOf(f.lot);[x,z]=lw(s,2.6,5.2);const hp=lw(s,2.6,-1.4);/* 집 문이 캐릭터에 가리지 않게 앞마당 오른쪽에서 */a=Math.atan2(hp[0]-x,hp[1]-z);}
  else if(f&&lotOf(f.lot)){const s=lotOf(f.lot);[x,z]=lw(s,3.9,-5.2);const fp=lw(s,0,-9.0);a=Math.atan2(fp[0]-x,fp[1]-z);}
  else if(PIER){x=OX+PIER.start[0]+3;z=PIER.start[1];a=Math.PI/2;}else{x=OX-100;z=0;a=Math.PI/2;}
  me.o.position.set(x,.1,z);me.dir=a;me.o.rotation.y=a;/* 선착장 도착: 광장 가로등이 캐릭터를 가리지 않게 카메라를 살짝 비스듬히 */try{W.__nkHF.setYaw(a+Math.PI+(f&&lotOf(f.lot)?0:.5));}catch(e){}}
