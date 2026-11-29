@@ -75,20 +75,31 @@ const MY={g:null,key:'',lot:0,hit:null,rise:0};
 const PH=new Map();// 사람 id → {lot,st,g,hit,nick}
 let HITG=null,HITM=null;
 function hitBox(stage){if(!HITG){HITG=new T.BoxGeometry(1,1,1);HITM=new T.MeshBasicMaterial({visible:false});}const m=new T.Mesh(HITG,HITM);const w=stage>=4?7.6:stage>=2?5.0:4.4,d=stage>=4?6.2:stage>=2?4.8:3.6,h=stage>=3?5.6:4.6;m.scale.set(w,h,d);m.position.set(0,h/2,stage>=4?.9:stage>=2?.6:0);m.name='hsHit';return m;}
-function dropG(g,own){if(!g)return;const sc=G('scene');if(sc)sc.remove(g);g.traverse(o=>{if(o.isPoints&&o.geometry)o.geometry.dispose();if(own&&o.isMesh&&o.name==='house'&&o.geometry)o.geometry.dispose();});}
+function dropG(g,own){if(!g)return;const sc=G('scene');if(sc)sc.remove(g);g.traverse(o=>{if(o.name==='hsSign'&&o.userData.sgn){try{o.userData.sgn[0].dispose();o.userData.sgn[1].dispose();}catch(e){}}if(o.isPoints&&o.geometry)o.geometry.dispose();if(own&&o.isMesh&&o.name==='house'&&o.geometry)o.geometry.dispose();});}
 function placeAt(g,lot){const s=FU().slot(lot);if(!s)return false;const [x,z]=FU().lw(s,0,HZ);g.position.set(x,0,z);g.rotation.y=s.ry;return true;}
 function padSet(lot,on){try{const P=FU().pads();if(P&&lot)P.set(lot,on);}catch(e){}}
+// v259 🪧 집 이름 팻말 — 집터 대문 왼쪽(우편함 반대편, 집터 좌표 -1.9, 6.45)에 집주인 닉네임. 내 집·다른 사람 집 모두
+function signTex(nick){const c=document.createElement('canvas');c.width=320;c.height=112;const x=c.getContext('2d');x.fillStyle='#7a4e2a';x.fillRect(0,0,320,112);x.fillStyle='#c48f58';x.fillRect(8,8,304,96);x.strokeStyle='#5a3618';x.lineWidth=4;x.strokeRect(10,10,300,92);
+ const t=String(nick||'낚시꾼').slice(0,10);x.fillStyle='#2e1a0a';x.textAlign='center';x.textBaseline='middle';let fs=46;x.font=`900 ${fs}px sans-serif`;while(fs>18&&x.measureText(t).width>270){fs-=2;x.font=`900 ${fs}px sans-serif`;}x.fillText(t,160,46);x.font='800 26px sans-serif';x.fillStyle='#3a2210';x.fillText('의 집',160,86);
+ const tx=new T.CanvasTexture(c);tx.anisotropy=4;return tx;}
+let SGG=null;
+function mkSign(g,nick,stage){const k=SCL[stage]||1;if(!SGG){SGG={post:new T.CylinderGeometry(.05,.06,1.25,6),board:new T.PlaneGeometry(.96,.34),back:new T.BoxGeometry(1.02,.4,.05),pm:new T.MeshStandardMaterial({color:0x6b4423,roughness:.9,flatShading:true})};SGG.post.translate(0,.625,0);}
+ const o=new T.Group();o.name='hsSign';o.userData.nick=nick;const tx=signTex(nick);const fm=new T.MeshStandardMaterial({map:tx,roughness:.85});o.userData.sgn=[tx,fm];
+ const post=new T.Mesh(SGG.post,SGG.pm);post.position.x=-.55;const post2=new T.Mesh(SGG.post,SGG.pm);post2.position.x=.55;const bk=new T.Mesh(SGG.back,SGG.pm);bk.position.set(0,1.12,0);const f1=new T.Mesh(SGG.board,fm);f1.position.set(0,1.12,.027);const f2=new T.Mesh(SGG.board,fm);f2.position.set(0,1.12,-.027);f2.rotation.y=Math.PI;
+ [post,post2,bk,f1,f2].forEach(m=>{m.name='hsSignM';o.add(m);});o.position.set(-1.9/k,0,(6.45-HZ)/k);o.scale.setScalar(1/k);g.add(o);return o;}
+function signSync(g,nick,stage){if(!g)return;let o=g.getObjectByName('hsSign');if(o&&o.userData.nick===nick)return;if(o){g.remove(o);try{o.userData.sgn[0].dispose();o.userData.sgn[1].dispose();}catch(e){}}mkSign(g,nick,stage);}
+const myNick=()=>{const S=G('S');return String((S&&S.nick)||'나').slice(0,10);};
 function syncMine(force){const fu=FU();if(!fu||!fu.ready||!fu.ready())return;const h=H(),lot=myLot();const s=h?h.st:0;
  const yard=yardOf(h);const key=s&&lot?lot+':'+s+':'+JSON.stringify(yard):'';if(!force&&key===MY.key)return;
  if(MY.g){dropG(MY.g,MY.own);MY.g=null;MY.hit=null;}if(MY.lot&&MY.lot!==lot)padSet(MY.lot,true);
  MY.key=key;MY.lot=lot;if(!key)return;
  const hasYard=Object.keys(yard).length>0;const B=W.NK_HOUSE.build(T,{style:'A',stage:s,yard:hasYard?yard:null});MY.own=hasYard;
  const g=B.group;g.name='myHouse';g.scale.setScalar(SCL[s]);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});MY.hit=hitBox(s);g.add(MY.hit);
- if(!placeAt(g,lot))return;G('scene').add(g);MY.g=g;padSet(lot,false);}
+ if(!placeAt(g,lot))return;try{mkSign(g,myNick(),s);}catch(e){}G('scene').add(g);MY.g=g;padSet(lot,false);}
 function peerTick(){const RT=W.NK_RT;const ps=RT&&RT.status&&RT.status()==='on'&&RT.peers?RT.peers():[];const mine=myLot();const used=new Set();if(mine)used.add(mine);const want=new Map();
  [...ps].filter(p=>p&&p.id&&p.ex&&p.ex.hh&&p.ex.hfl).sort((a,b)=>String(a.id)<String(b.id)?-1:1).forEach(p=>{const lot=Math.round(+p.ex.hfl),s=Math.round(+p.ex.hh);if(!(lot>=1&&lot<=50)||!(s>=1&&s<=5)||used.has(lot))return;if(want.size>=16)return;used.add(lot);want.set(p.id,{lot,st:s,nick:String(p.nick||'낚시꾼').slice(0,10)});});
  for(const [id,r] of PH){const w=want.get(id);if(!w||w.lot!==r.lot||w.st!==r.st){dropG(r.g,false);if(r.lot!==mine)padSet(r.lot,true);PH.delete(id);}}
- for(const [id,w] of want){if(PH.has(id)){PH.get(id).nick=w.nick;continue;}const B=W.NK_HOUSE.build(T,{style:'A',stage:w.st});const g=B.group;g.name='peerHouse';g.scale.setScalar(SCL[w.st]);const hit=hitBox(w.st);g.add(hit);if(!placeAt(g,w.lot))continue;G('scene').add(g);padSet(w.lot,false);PH.set(id,{lot:w.lot,st:w.st,g,hit,nick:w.nick});}}
+ for(const [id,w] of want){if(PH.has(id)){const r=PH.get(id);r.nick=w.nick;try{signSync(r.g,w.nick,r.st);}catch(e){}continue;}const B=W.NK_HOUSE.build(T,{style:'A',stage:w.st});const g=B.group;g.name='peerHouse';g.scale.setScalar(SCL[w.st]);const hit=hitBox(w.st);g.add(hit);if(!placeAt(g,w.lot))continue;try{mkSign(g,w.nick,w.st);}catch(e){}G('scene').add(g);padSet(w.lot,false);PH.set(id,{lot:w.lot,st:w.st,g,hit,nick:w.nick});}}
 // 집 몸통·데크는 못 지나가요 (집 로컬 좌표 사각형)
 function inHouse(g,stage,x,z){const dx=x-g.position.x,dz=z-g.position.z,c=Math.cos(g.rotation.y),sn=Math.sin(g.rotation.y),k=SCL[stage]||1;const lx=(dx*c-dz*sn)/k,lz=(dx*sn+dz*c)/k;
  if(Math.abs(lx)<2.25&&lz>-1.85&&lz<1.75)return true;if(stage>=2&&Math.abs(lx)<2.45&&lz>=1.75&&lz<3.25)return true;if(stage>=3&&lx<-2.0&&lx>-3.6&&Math.abs(lz)<1.45)return true;return false;}
@@ -218,14 +229,35 @@ function mail(){const h=H();if(!h||!h.st)return false;const d=kday();if(h.md===d
 function burst(){if(!MY.g)return;const sc=G('scene');const n=60,g=new T.BufferGeometry(),p=new Float32Array(n*3),v=[];for(let i=0;i<n;i++){const a=Math.random()*6.283,r=1.5+Math.random()*2.5;p.set([Math.cos(a)*r,.2+Math.random()*.6,Math.sin(a)*r],i*3);v.push([Math.cos(a)*1.6,1.2+Math.random()*1.6,Math.sin(a)*1.6]);}
  g.setAttribute('position',new T.BufferAttribute(p,3));const m=new T.PointsMaterial({color:0xfff2c8,size:.35,transparent:true,opacity:.95,depthWrite:false});const pts=new T.Points(g,m);pts.position.copy(MY.g.position);sc.add(pts);const t0=performance.now();
  const step=()=>{const k=(performance.now()-t0)/1000;if(k>1.4){sc.remove(pts);g.dispose();m.dispose();return;}for(let i=0;i<n;i++){p[i*3]+=v[i][0]*.016;p[i*3+1]+=(v[i][1]-k*3)*.016;p[i*3+2]+=v[i][2]*.016;}g.attributes.position.needsUpdate=true;m.opacity=.95*(1-k/1.4);requestAnimationFrame(step);};requestAnimationFrame(step);}
-function frame(){if(!MY.g)return;if(MY.rise){const k=Math.min(1,(performance.now()-MY.rise)/700);const u=k-1;const e=1+2.4*u*u*u+1.4*u*u;const b0=SCL[st()]||1;MY.g.scale.setScalar(b0*(.82+.18*e));if(k>=1){MY.rise=0;MY.g.scale.setScalar(b0);}}}
+function frame(){if(!MY.g)return;if(!(MY.nt>0)||performance.now()-MY.nt>1000){MY.nt=performance.now();try{signSync(MY.g,myNick(),st());}catch(e){}}if(MY.rise){const k=Math.min(1,(performance.now()-MY.rise)/700);const u=k-1;const e=1+2.4*u*u*u+1.4*u*u;const b0=SCL[st()]||1;MY.g.scale.setScalar(b0*(.82+.18*e));if(k>=1){MY.rise=0;MY.g.scale.setScalar(b0);}}}
 // ── 섬 버튼: 🏠 내 집 ──
 function hudBtn(){let b=$('hsBtn');const st0=G('started'),am=G('anyModal');const ac=$('hfAct');const dup=!!(ac&&ac.dataset.a==='house'&&ac.getClientRects().length&&getComputedStyle(ac).visibility!=='hidden'&&+getComputedStyle(ac).opacity>0);/* 집 앞에서는 가운데 '내 집' 버튼이 있으니 겹치지 않게 숨겨요 */const show=HB&&st0&&!dup&&!(am&&am())&&!OPEN&&!(FU()&&FU().panelOpen&&FU().panelOpen());
  if(!b){b=document.createElement('button');b.id='hsBtn';b.type='button';b.onclick=()=>open('house');document.body.appendChild(b);}
  const s=st();const t=s?`🏠 내 집 <i>${s}단계</i>`:'🏠 내 집';if(b._t!==t)b.innerHTML=b._t=t;b.style.display=show?'':'none';}
 // ── pose ex: 다른 사람에게 내 집 단계 (hh) ──
 function wrapEx(){try{const s=st();if(!s||!myLot())return;const cur=W.NK_POSE_EX;if(cur&&cur._hh)return;const f=()=>{const o=(cur&&cur())||{};try{const q=st();if(q&&myLot())o.hh=q;}catch(e){}return Object.keys(o).length?o:null;};f._hh=1;W.NK_POSE_EX=f;}catch(e){}}
-function boot(){H();syncMine(true);try{G('FHOOK').push(()=>{try{frame();}catch(e){}});}catch(e){}
+// v259 카메라가 집 몸통 안에 들어가거나, 집이 카메라와 내 캐릭터 사이를 가리면 그 집을 반투명하게 — 집 뒤·옆을 걸을 때 지붕·벽이 화면을 덮던 문제
+const HFD={t:0,fm:new Map(),v1:null,v2:null,ray:null,bx:null};
+function fdMat(m){let f=HFD.fm.get(m.uuid);if(!f){f=m.clone();f.transparent=true;f.opacity=.3;f.depthWrite=true;HFD.fm.set(m.uuid,f);}return f;}
+function fdSet(g,on){const k=on?1:0;if((g.userData.fd||0)===k)return;g.userData.fd=k;g.traverse(o=>{if(!o.isMesh||o.name==='hsHit'||o.name==='hsSignM'||!o.material||Array.isArray(o.material))return;if(on){if(!o.userData.m0)o.userData.m0=o.material;o.material=fdMat(o.userData.m0);}else if(o.userData.m0){o.material=o.userData.m0;}});}
+function fdHit(g,stage,cp,pp){if(!HFD.v1){HFD.v1=new T.Vector3();HFD.v2=new T.Vector3();HFD.ray=new T.Ray();HFD.bx=new T.Box3();}
+ const c=g.worldToLocal(HFD.v1.copy(cp)),t=g.worldToLocal(HFD.v2.copy(pp));const B=HFD.bx;B.min.set(stage>=3?-3.7:-2.5,0,-2.1);B.max.set(2.5,stage>=3?5.9:4.9,stage>=2?3.3:2.0);
+ if(B.containsPoint(c))return true;const d=t.clone().sub(c),L=d.length();if(L<.01)return false;HFD.ray.set(c,d.normalize());const h=HFD.ray.intersectBox(B,HFD.v1.clone());return !!h&&h.distanceTo(c)<L-.2;}
+// v259 카메라 당기기: 캐릭터 시선점→카메라 선분이 집 몸통 상자에 걸리면 그 앞까지 당기고, 풀릴 땐 천천히 되돌려요
+const HCC={d:1e9,t:0,v:null,o:null,b:null,r:null};
+function camClamp(cam,tx,ty,tz){if(!HCC.v){HCC.v=new T.Vector3();HCC.o=new T.Vector3();HCC.b=new T.Box3();HCC.r=new T.Ray();}
+ const now=performance.now(),dt=Math.min(.1,(now-(HCC.t||now))/1000);HCC.t=now;const L=[];if(MY.g)L.push([MY.g,st()]);for(const r of PH.values())if(r.g)L.push([r.g,r.st]);
+ const tw=HCC.o.set(tx,ty,tz),cw=cam.position.clone(),dir=cw.clone().sub(tw),Lw=dir.length();if(Lw<.05){HCC.d=1e9;return;}dir.normalize();let want=1e9;
+ for(const [g,s] of L){if(g.position.distanceTo(tw)>Lw+9)continue;const k=g.scale.x||1;const t=g.worldToLocal(tw.clone()),c=g.worldToLocal(cw.clone());const B=HCC.b;B.min.set((s>=3?-3.7:-2.5)-.3,-1,-2.1-.3);B.max.set(2.5+.3,(s>=3?5.9:4.9)+.3,(s>=2?3.3:2.0)+.3);
+  if(B.containsPoint(t))continue;const d=c.clone().sub(t),Ll=d.length();HCC.r.set(t,d.normalize());const h=HCC.r.intersectBox(B,HCC.v);if(!h)continue;const dl=h.distanceTo(t);if(dl<Ll)want=Math.min(want,dl*k);}
+ if(want<HCC.d)HCC.d=want;else HCC.d=HCC.d>=1e8?want:HCC.d+(Math.min(want,Lw+.5)-HCC.d)*Math.min(1,dt*5);
+ if(HCC.d<Lw){const D=Math.max(2.2,HCC.d-.15);cam.position.copy(tw).addScaledVector(dir,D);}if(want>=1e8&&HCC.d>Lw)HCC.d=1e9;}
+W.__nkCamClamp=(cam,x,y,z)=>{if(cam.position.x>-500){HCC.d=1e9;return;}camClamp(cam,x,y,z);};
+function houseFade(){const now=performance.now();if(now-HFD.t<100)return;HFD.t=now;const cam=G('cam'),me=G('me');
+ const L=[];if(MY.g)L.push([MY.g,st()]);for(const r of PH.values())if(r.g)L.push([r.g,r.st]);if(!L.length)return;
+ const ok=cam&&me&&me.o&&!G('camOv');const pp=ok?me.o.position.clone():null;if(pp)pp.y+=1.3;
+ for(const [g,s] of L){let on=false;if(ok&&g.position.distanceTo(cam.position)<16)on=fdHit(g,s,cam.position,pp);fdSet(g,on);}}
+function boot(){H();syncMine(true);try{G('FHOOK').push(()=>{try{frame();}catch(e){}try{houseFade();}catch(e){}});}catch(e){}
  setInterval(()=>{try{hudBtn();syncMine();wrapEx();peerTick();}catch(e){if(!boot._e){boot._e=1;console.warn('[house]',e);}}},700);}
 const iv=setInterval(()=>{try{if(!HB){clearInterval(iv);return;}if(!W.__nkHouseReady||!FU()||!FU().ready||!FU().ready())return;clearInterval(iv);boot();}catch(e){clearInterval(iv);console.warn('[house] boot',e);}},300);
 })();

@@ -498,6 +498,8 @@ function boot(){GC.cam=G('cam');GC.scene=G('scene');mkTex();PG=new T.PlaneGeomet
  spawn();try{const S=S_();S.vehRide=0;}catch(e){}
  const cv=G('R')&&G('R').domElement||$('world');(cv||document).addEventListener('pointerdown',onDown,{passive:true});(cv||document).addEventListener('pointerup',onUp,{passive:true});
  try{G('FHOOK').push(()=>{try{frame();}catch(e){if(!frame._e){frame._e=1;console.warn('[farm] frame',e);}}});}catch(e){setInterval(frame,33);}
+ /* v259: 섬 반짝임(깊이 겹침) — 카메라가 높을수록 앞 자르기 면(near)을 멀리 둬서 깊이 정밀도를 올려요. 걸을 때 0.3 안팎, 하늘 탈것 45m에서 2.3 (0.1이면 먼 바닥 층이 서로 번갈아 보였어요) */
+ try{G('FHOOK').push(()=>{try{const cam=G('cam');if(!cam||cam.position.x>-500)return;const n=Math.max(.1,Math.min(2.5,(cam.position.y-.1)*.05));if(Math.abs(n-cam.near)>cam.near*.06){cam.near=n;cam.updateProjectionMatrix();}}catch(e){}});}catch(e){}
  setInterval(()=>{try{barTick();}catch(e){if(!barTick._e){barTick._e=1;console.warn('[farm] bar',e);}}},120);
  window.addEventListener('pointerdown',swDown,true);window.addEventListener('pointermove',swMove,true);window.addEventListener('pointerup',swUp,true);window.addEventListener('pointercancel',swUp,true);
  setInterval(()=>{try{hudBtns();const fi=G('fishing');if(fi&&fi.state!=='off'){G('endFish')();mini('🏡 하우징 섬에서는 낚시를 할 수 없어요',1600);}try{W.NK_HOUSE.setTime(T,+G('NIGHT')||0);}catch(e){}}catch(e){}},300);

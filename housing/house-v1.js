@@ -146,7 +146,7 @@ function styleA(b,s){const T=b.T;
  b.at(.7,H0+.85,-FZ,PI,()=>K.window(b,.55,.55,{frame:'logE'}));if(s>=2)b.at(-W/2-r-.02,H0+.95,.3,-PI/2,()=>K.window(b,.5,.5,{frame:'logE',shut:'shutT'}));
  if(s>=2)b.at(W/2+r+.02,H0+.85,0,PI/2,()=>K.window(b,.6,.6,{frame:'logE',box:true,boxc:'plankD',seed:2}));
  if(s===1){b.cylB('logD',.28,.32,.4,8,1.0,0,2.2);b.cylB('logE',.24,.24,.02,8,1.0,.4,2.2);b.rod('metalL',.03,[1.0,.4,2.2],[1.25,.85,2.3],4);b.box('metal',.06,.18,.14,1.25,.85,2.3);
-  b.cylB('metalL',.18,.14,.3,8,-1.5,0,1.9);K.fish(b,'fishB',.3,-1.5,.36,1.9,.4);b.at(-2.0,0,1.5,.4,()=>K.rodRack(b));}
+  b.cylB('metalL',.18,.14,.3,8,-1.5,0,1.9);K.fish(b,'fishB',.3,-1.5,.36,1.9,.4);b.at(-2.4,0,2.2,.4,()=>K.rodRack(b));/* v259: 거치대 기둥이 통나무 벽(z≈1.35)에 박혀 있던 것 → 앞으로 */}
  // 2단계: 앞 데크 · 낚싯대 거치대 · 통
  const DZ0=D/2+.2,DZ1=D/2+1.75,DX=W/2+.5;
  if(s>=2){for(let i=0;i<6;i++)b.box(i%2?'plank':'plankD',DX*2,.1,(DZ1-DZ0)/6-.02,0,H0-.05,DZ0+(i+.5)*(DZ1-DZ0)/6);
@@ -161,20 +161,20 @@ function styleA(b,s){const T=b.T;
   b.box('roofR',DX*2+.3,.1,1.7,0,py+.24,DZ0+.95,-.17,0,0);b.box('roofRD',DX*2+.3,.12,.08,0,py+.1,DZ1+.12);
   const lx=-W/2-.95;[[lx-.5,-1.1],[lx-.5,1.1]].forEach(([x,z])=>b.cylB('logD',.06,.07,1.75,6,x,0,z));b.box('roofR',1.45,.1,2.6,lx-.05,1.95,0,0,0,-.22);
   for(let row=0;row<3;row++)for(let k=0;k<5-row;k++){const y=.16+row*.27,z=-.85+row*.15+k*.33;b.cyl('logD',.13,.13,.85,7,lx,y,z,0,0,PI/2);b.cyl('logE',.1,.1,.87,7,lx,y,z,0,0,PI/2);}}
- // 4단계: 다락 지붕창 · 둥근 다락창 · 울타리 · 텃밭 · 우체통
+ // 4단계: 다락 지붕창 · 둥근 다락창 · 울타리 · 텃밭 (우체통은 v259부터 집터 우편함 하나)
  if(s>=4){const dx=.35,dz=.7;b.box('logL',1.05,1.0,1.2,dx,rf.yAt(1.2)+.35,dz);b.at(dx,rf.yAt(1.2)+.25,dz+.62,0,()=>K.window(b,.48,.48,{frame:'logE'}));
   b.roof('roofR','plank','tri',.53,.42,1.2,.14,.1,dx,rf.yAt(1.2)+.85,dz,0,.15);
   b.at(W/2+.27,HW+.55,0,PI/2,()=>K.window(b,.46,.46,{frame:'logE',round:true}));
   const FZ2=4.35,FX=3.75;K.fence(b,-FX,FZ2,-.75,FZ2,'white');K.fence(b,.75,FZ2,FX,FZ2,'white');K.fence(b,-FX,1.0,-FX,FZ2,'white');K.fence(b,FX,1.0,FX,FZ2,'white');
-  K.stones(b,[[-.55,3.55,.26],[-.4,4.05,.24],[-.6,4.6,.27],[-.45,5.15,.25]]);
-  b.at(.95,0,4.75,0,()=>K.mailbox(b));
+  /* v259: 디딤돌은 집터 디딤돌(x=0, island-v2) 하나로 — 두 줄로 겹쳐 보이던 것 */
+  /* v259: 집 우체통은 집터 대문 옆 우편함(island-v2) 하나로 — 5단계 랜턴(1.0,4.35)과 겹치던 것 */
   const vx=3.0,vz=-1.5;b.boxB('plankD',1.0,.3,1.6,vx,0,vz);b.boxB('dirt',.9,.06,1.5,vx,.27,vz);for(let i=0;i<3;i++){b.ico('leafL',.18,vx-.22,.42,vz-.5+i*.5,1,.75,1,1);b.cone('orange',.07,.22,5,vx+.22,.38,vz-.5+i*.5,PI);b.cone('leaf',.08,.2,4,vx+.22,.52,vz-.5+i*.5);}}
  // 5단계: 전구 줄 · 랜턴 기둥 · 물고기 풍향계 · 나무 · 벤치 · 꽃밭
  if(s>=5){K.lights(b,[-DX+.15,2.02,DZ1-.05],[DX-.15,2.02,DZ1-.05],11,.28);
-  [-1.0,1.0].forEach(x=>b.at(x-.0,0,4.35,0,()=>{b.cylB('logD',.07,.08,1.15,6,0,0,0);b.at(0,1.15,0,0,()=>K.lantern(b,{c:'iron'}));}));
+  /* v259: 랜턴은 울타리 줄(4.35) 밖 대문 앞으로 */[-.98,.98].forEach(x=>b.at(x,0,4.62,0,()=>{b.cylB('logD',.07,.08,1.15,6,0,0,0);b.at(0,1.15,0,0,()=>K.lantern(b,{c:'iron'}));}));
   const vx=-1.3,vy=rf.yAt(0);b.cylB('iron',.03,.03,.95,4,vx,vy,0);b.box('iron',.5,.03,.03,vx,vy+.55,0);b.box('iron',.03,.03,.5,vx,vy+.55,0);K.fish(b,'gold',.6,vx,vy+.98,0,.6);
   K.tree(b,-3.6,-2.0,1.1);K.tree(b,3.7,-3.0,.8,'leafL');b.at(-2.55,0,3.55,.25,()=>K.bench(b));
-  K.flowers(b,-2.2,4.05,8,.3,1);K.flowers(b,2.2,4.05,8,.3,4);K.bush(b,.45,3.2,1.4,'leaf',6);K.bush(b,.4,-3.2,1.6,'leafD',5);}
+  K.flowers(b,-2.2,4.05,8,.3,1);K.flowers(b,2.2,4.05,8,.3,4);K.bush(b,.45,3.2,1.4,'leaf',6);K.bush(b,.4,-3.2,1.75,'leafD',5);/* v259: 장작 헛간 지붕 끝과 띄움 */}
 }
 
 // B · 둥근 지붕 운하 코티지 ─────────────────────
