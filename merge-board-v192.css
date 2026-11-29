@@ -97,7 +97,7 @@
 #mbd .mbdots i{width:6px;height:6px;border-radius:50%;background:#e0d0b6;display:block}
 #mbd .mbdots i.mon{background:#e8784a;width:14px;border-radius:4px}
 #mbd .mbbb{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px;padding:10px var(--mbpad,14px) calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(247,236,217,0),#f7ecd9 30%);z-index:5}
-#mbd .mbbb button{flex:1;border:0;border-radius:15px;font-weight:900;font-size:14px;padding:12px 4px;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mbd .mbbb button{flex:1;border:0;border-radius:15px;font-weight:900;font-size:var(--bfs,14px);height:41px;padding:0 var(--bpx,4px);display:flex;align-items:center;justify-content:center;min-width:0;line-height:1;font-family:inherit;box-sizing:border-box;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mbd .mbbb button:disabled{opacity:.55;cursor:default}
 #mbd .mbbb .mb1{background:#e0a35c}
 #mbd .mbbb .mb2{background:#b49cd6}
@@ -312,7 +312,7 @@ body.mb-open.mb-miniT #miniT .mt{white-space:nowrap;font-size:12px;padding:7px 1
  #mbd.mbcmp .mbdots i{width:5px;height:5px}
  #mbd.mbcmp .mbdots i.mon{width:12px}
  #mbd.mbcmp .mbbb{padding:6px var(--mbpad,10px) calc(8px + env(safe-area-inset-bottom,0px));gap:6px}
- #mbd.mbcmp .mbbb button{padding:10px 4px;font-size:13.5px;border-radius:13px}
+ #mbd.mbcmp .mbbb button{height:36px;padding:0 var(--bpx,4px);font-size:var(--bfs,13.5px);border-radius:13px}
 }
 /* v205: 🌈 합성판 무지개 완성 — 전체 서버 공지 띠 (초월 부적 띠 .txann 모양 위에 무지개 테두리) */
 .txann.mbrann{background:linear-gradient(160deg,#2d2350,#1d1a3c 60%,#2a2550) padding-box,linear-gradient(90deg,#ff6b6b,#ffb84d,#ffe94d,#6be07a,#4dc3ff,#7a6bff,#e06bff,#ff6b6b) border-box;background-size:100% 100%,200% 100%;box-shadow:0 6px 22px rgba(20,10,60,.45),0 0 18px rgba(255,160,220,.45)}
@@ -326,5 +326,5 @@ body.mb-open.mb-miniT #miniT .mt{white-space:nowrap;font-size:12px;padding:7px 1
 @container (max-width:44px){#mbd .mbgrid .mbit .mtb{display:none}#mbd .mbgrid .mbit .mvb{display:none}}/* 작은 칸(44px 이하 · 작은 폰 6×6·7×7): ★N 표·변이 이름표는 숨기고 색 테두리·바탕색·별 줄로만 — 물고기를 덮지 않게 */
 
 /* v257: PC 합성판 위 채팅창 (왼쪽 아래) — 합성판(z 40) 위, 확인 창(96)·교환소(95) 아래 */
-#chat.onMb{position:fixed!important;left:10px!important;bottom:10px!important;top:auto!important;right:auto!important;z-index:60;visibility:visible!important;pointer-events:auto}
+#chat.onMb{width:308px!important;max-width:308px!important;box-sizing:border-box;position:fixed!important;left:10px!important;bottom:10px!important;top:auto!important;right:auto!important;z-index:60;visibility:visible!important;pointer-events:auto}
 body:has(.modal.show:not(#mbd)) #chat.onMb{visibility:hidden!important}

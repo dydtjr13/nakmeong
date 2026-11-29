@@ -145,8 +145,8 @@ function build(){let m=$('mbd');if(m)return m;m=document.createElement('div');m.
  return m;}
 /* v258: 아래 버튼 줄 너비를 판(나무판) 너비에 맞춰요 — PC는 글자 크기까지 맞추고, 모바일은 양옆 여백만 판과 같게 */
 function fitRow(md,wd,pc){try{const bb=$('mbBB');if(!bb)return;const ww=Math.round(wd.getBoundingClientRect().width);if(ww<40)return;
- if(pc){const wr=fitBB(ww);if(wr!==!!ST.wrap){ST.wrap=wr;if(wr)ST.wrapH=bb.offsetHeight+12;if(!ST.reL){ST.reL=1;try{layout();}finally{ST.reL=0;}}}}
- else{bb.classList.remove('wrap');bb.style.setProperty('--mbpad',Math.max(0,(md.clientWidth-ww)/2).toFixed(1)+'px');}}catch(e){}}
+ if(pc){const wr=fitBB(ww,true);if(wr!==!!ST.wrap){ST.wrap=wr;if(wr)ST.wrapH=bb.offsetHeight+12;if(!ST.reL){ST.reL=1;try{layout();}finally{ST.reL=0;}}}}
+ else{bb.classList.remove('wrap');bb.style.setProperty('--mbpad',Math.max(0,(md.clientWidth-ww)/2).toFixed(1)+'px');fitBB(ww,false);}}catch(e){}}
 function layout(){const N=mbS().n,pc=PCL(),gap=pc?(N>=7?6:8):(N>=7?4:N>=6?5:6);let W;
  const md=$('mbd'),wd=$('mbWood');
  if(pc){md.classList.remove('mbcmp');ST.cmp=false;wd.style.margin='';$('mbMain').style.paddingBottom='';W=Math.min(640,innerWidth-300*2-18*4-16,innerHeight-36-84-12-(ST.wrap?Math.max(56,ST.wrapH|0):56)-20);}/* 84 = 위쪽 공지 띠 자리 · v205: 큰 화면은 640까지 */
@@ -365,20 +365,21 @@ function tipShow(){const btn=document.querySelector('#mbBB .mb4');if(!ST.open||!
  const title=!q.o?'진주 패키지가 필요해요':(!pl.all?'지금 합칠 짝이 없어요':'한 번에 합성하기');
  const note=!q.o?'진주 패키지를 사면 열려요. 지금은 잠겨 있어요.':(!pl.all?'같은 물고기·같은 단계 두 마리가 있으면 눌러 보세요.':`${adm?'관리자는 기본으로 쓸 수 있어요.<br>':''}${pl.n<pl.all?`${pl.why==='coin'?'골드가':'오늘 횟수가'} 모자라 <em>${pl.n}쌍</em>만 합쳐요 (전체 ${pl.all}쌍)<br>`:''}골드 <em>${cs}</em> · 횟수 <em>${pl.n}회</em>`);
  t.innerHTML=`<div class="mbT">${title}</div><p>판 위의 <b>같은 물고기 · 같은 단계</b> 짝을 가능한 만큼 모두 합쳐요.</p><div class="mbK">${note}</div>`;
- t.classList.add('show');t.classList.remove('dn');t.style.visibility='hidden';
- const r=btn.getBoundingClientRect(),W=innerWidth,H=innerHeight,tw=t.offsetWidth,th=t.offsetHeight,bx=e=>{if(!e)return null;const a=e.getBoundingClientRect();return a.width<8||a.height<8?null:a;},sl=bx($('mbSide2')),ll=bx($('mbSide'));
- let minX=8,maxR=W-8;if(sl)maxR=Math.min(maxR,sl.left-8);if(ll)minX=Math.max(minX,ll.right+8);
+ const bx=e=>{if(!e)return null;const a=e.getBoundingClientRect();return a.width<8||a.height<8?null:a;},sl=bx($('mbSide2')),ll=bx($('mbSide'));
+ let minX=8,maxR=innerWidth-8;if(sl)maxR=Math.min(maxR,sl.left-8);if(ll)minX=Math.max(minX,ll.right+8);
+ const av=Math.max(120,maxR-minX);t.style.maxWidth=Math.min(260,av)+'px';t.style.minWidth=Math.min(180,av)+'px';t.classList.add('show');t.classList.remove('dn');t.style.visibility='hidden';
+ const r=btn.getBoundingClientRect(),W=innerWidth,H=innerHeight,tw=t.offsetWidth,th=t.offsetHeight;
  let x=Math.max(minX,Math.min(maxR-tw,r.left+r.width/2-tw/2)),y=r.top-th-10,dn=false;if(y<8){y=r.bottom+10;dn=true;if(y+th>H-8)y=Math.max(8,H-th-8);}
  t.style.left=x+'px';t.style.top=y+'px';t.style.setProperty('--ax',Math.round(Math.max(14,Math.min(tw-14,r.left+r.width/2-x)))+'px');t.classList.toggle('dn',dn);t.style.visibility='visible';}
 /* 아래 버튼 줄 크기 맞추기 (PC) — 줄 너비 = 판 너비 · 4개가 안 들어가면 글자·간격을 같이 줄이고(14→11px), 그래도 안 되면 「한 번에 합성」을 윗줄 전체 폭으로 올려요(wrap)
    안 보이는 복사본에 가장 긴 글자(24쌍)를 넣어 재 보고, 결과를 진짜 줄에 적어요 — 글자가 잘리면 안 되니까요 */
-function fitBB(rowW){const bb=$('mbBB'),md=$('mbd');if(!bb||!md)return false;
- const steps=[[14,8,8],[13,7,7],[12.5,6,6],[12,6,5],[11.5,5,4],[11,4,3]],pr=document.createElement('div');pr.className='mbbb';pr.setAttribute('aria-hidden','true');
- pr.style.cssText='position:absolute!important;left:-9999px;top:0;visibility:hidden;pointer-events:none';pr.innerHTML=`<button type="button" class="mb1">🧺 정리</button><button type="button" class="mb2">↩ 모두 빼기</button><button type="button" class="mb3">💰 판매</button><button type="button" class="mb4">⚡ 한 번에 합성<b>24쌍</b></button>`;md.appendChild(pr);
- const put=(e,t)=>{e.style.setProperty('--mbw',rowW+'px');e.style.setProperty('--bfs',t[0]+'px');e.style.setProperty('--bgap',t[1]+'px');e.style.setProperty('--bpx',t[2]+'px');},cut=()=>[...pr.querySelectorAll('button')].some(b=>b.scrollWidth>b.clientWidth+.5);
+function fitBB(rowW,pc){const bb=$('mbBB'),md=$('mbd');if(!bb||!md)return false;
+ const steps=pc?[[14,8,8],[13,7,7],[12.5,6,6],[12,6,5],[11.5,5,4],[11,4,3]]:(ST.cmp?[[13.5,6,4],[13,6,3],[12.5,6,3],[12,6,2],[11.5,6,2],[11,6,2],[10.5,6,2]]:[[14,8,4],[13.5,8,4],[13,8,3],[12.5,8,3],[12,8,2],[11.5,8,2],[11,8,2],[10.5,8,2]]),pr=document.createElement('div');pr.className='mbbb';pr.setAttribute('aria-hidden','true');
+ pr.style.cssText='position:absolute!important;left:-9999px;right:auto;top:0;visibility:hidden;pointer-events:none;padding:0!important;'+(pc?'':`width:${rowW}px;`);pr.innerHTML=`<button type="button" class="mb1">🧺 정리</button><button type="button" class="mb2">↩ 모두 빼기</button><button type="button" class="mb3">💰 판매</button><button type="button" class="mb4">⚡ 한 번에 합성<b>24쌍</b></button>`;md.appendChild(pr);
+ const put=(e,t)=>{if(pc)e.style.setProperty('--mbw',rowW+'px');e.style.setProperty('--bfs',t[0]+'px');e.style.setProperty('--bgap',t[1]+'px');e.style.setProperty('--bpx',t[2]+'px');},cut=()=>[...pr.querySelectorAll('button')].some(b=>b.scrollWidth>b.clientWidth+.5);
  let wrap=false,pick=steps[steps.length-1];
  for(const t of steps){put(pr,t);if(!cut()){pick=t;break;}}
- if(cut()){wrap=true;pr.classList.add('wrap');for(const t of steps){put(pr,t);if(!cut()){pick=t;break;}}}
+ if(pc&&cut()){wrap=true;pr.classList.add('wrap');for(const t of steps){put(pr,t);if(!cut()){pick=t;break;}}}
  pr.remove();put(bb,pick);bb.classList.toggle('wrap',wrap);return wrap;}
 function mergeAll(opt){opt=opt||{};
  if(!allOpen()){bubble('🔒 진주 패키지로 열 수 있어요',1800);play('deny');return {done:0,why:'lock'};}
@@ -503,5 +504,5 @@ function measure(){if(!$('mbd'))return null;const bx=el=>{if(!el)return null;con
  const pc=PCL(),vw=innerWidth,vh=innerHeight,mid=vw/2,wood=bx($('mbWood')),bb=bx($('mbBB')),tray=bx((pc?$('mbQP'):$('mbQM')).closest('.mbsec')),cnt=bx(pc?$('mbCntP'):$('mbCntM')),info=ST.info?bx($('mbInfo')):null,toast=bx(document.querySelector('#mbd .mbtoast')),main=bx($('mbMain'));
  const ov=(a,b)=>!!(a&&b&&!(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y));const ins=a=>a&&({l:a.x,r:+(vw-a.x-a.w).toFixed(1),t:a.y,b:+(vh-a.y-a.h).toFixed(1)});
  return {vw,vh,pc,impact:IMPACT(),wood,bb,tray,cnt,info,toast,off:{wood:wood&&+(wood.cx-mid).toFixed(1),bb:bb&&+(bb.cx-mid).toFixed(1),tray:pc?null:tray&&+(tray.cx-mid).toFixed(1),cnt:pc?null:cnt&&+(cnt.cx-mid).toFixed(1),info:info&&+(info.cx-mid).toFixed(1),toast:toast&&+(toast.cx-mid).toFixed(1)},edge:{wood:ins(wood),bb:ins(bb),tray:ins(tray),cnt:ins(cnt),info:ins(info),toast:ins(toast)},ovl:{info_bb:ov(info,bb),wood_bb:ov(wood,bb),wood_tray:ov(wood,tray),tray_bb:ov(tray,bb),cnt_wood:ov(cnt,wood),toast_bb:ov(toast,bb),toast_tray:ov(toast,tray),toast_cnt:ov(toast,cnt)}};}
-window.NK_MB={mergeAll,allOpen,setAllOn,allPlan,lvl,tot,lvCfg,on,open,close,isOpen:()=>ST.open,badge,onCatch,adWatched,setSupporter,isSup,left,total,day:()=>Object.assign({},day()),cfg:MB_CFG,tierOf,measure,draw:()=>draw(),mergeCost,gradeW,costN,MB_GW,tableCost,mergeGain,resultGhost,MB_TX_GAIN};
+window.NK_MB={mergeAll,allOpen,setAllOn,allPlan,mergeOne:merge,lvl,tot,lvCfg,on,open,close,isOpen:()=>ST.open,badge,onCatch,adWatched,setSupporter,isSup,left,total,day:()=>Object.assign({},day()),cfg:MB_CFG,tierOf,measure,draw:()=>draw(),mergeCost,gradeW,costN,MB_GW,tableCost,mergeGain,resultGhost,MB_TX_GAIN};
 })();
