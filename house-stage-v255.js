@@ -225,7 +225,28 @@ function hudBtn(){let b=$('hsBtn');const st0=G('started'),am=G('anyModal');const
  const s=st();const t=s?`🏠 내 집 <i>${s}단계</i>`:'🏠 내 집';if(b._t!==t)b.innerHTML=b._t=t;b.style.display=show?'':'none';}
 // ── pose ex: 다른 사람에게 내 집 단계 (hh) ──
 function wrapEx(){try{const s=st();if(!s||!myLot())return;const cur=W.NK_POSE_EX;if(cur&&cur._hh)return;const f=()=>{const o=(cur&&cur())||{};try{const q=st();if(q&&myLot())o.hh=q;}catch(e){}return Object.keys(o).length?o:null;};f._hh=1;W.NK_POSE_EX=f;}catch(e){}}
-function boot(){H();syncMine(true);try{G('FHOOK').push(()=>{try{frame();}catch(e){}});}catch(e){}
+// v259 카메라가 집 몸통 안에 들어가거나, 집이 카메라와 내 캐릭터 사이를 가리면 그 집을 반투명하게 — 집 뒤·옆을 걸을 때 지붕·벽이 화면을 덮던 문제
+const HFD={t:0,fm:new Map(),v1:null,v2:null,ray:null,bx:null};
+function fdMat(m){let f=HFD.fm.get(m.uuid);if(!f){f=m.clone();f.transparent=true;f.opacity=.3;f.depthWrite=true;HFD.fm.set(m.uuid,f);}return f;}
+function fdSet(g,on){const k=on?1:0;if((g.userData.fd||0)===k)return;g.userData.fd=k;g.traverse(o=>{if(!o.isMesh||o.name==='hsHit'||!o.material||Array.isArray(o.material))return;if(on){if(!o.userData.m0)o.userData.m0=o.material;o.material=fdMat(o.userData.m0);}else if(o.userData.m0){o.material=o.userData.m0;}});}
+function fdHit(g,stage,cp,pp){if(!HFD.v1){HFD.v1=new T.Vector3();HFD.v2=new T.Vector3();HFD.ray=new T.Ray();HFD.bx=new T.Box3();}
+ const c=g.worldToLocal(HFD.v1.copy(cp)),t=g.worldToLocal(HFD.v2.copy(pp));const B=HFD.bx;B.min.set(stage>=3?-3.7:-2.5,0,-2.1);B.max.set(2.5,stage>=3?5.9:4.9,stage>=2?3.3:2.0);
+ if(B.containsPoint(c))return true;const d=t.clone().sub(c),L=d.length();if(L<.01)return false;HFD.ray.set(c,d.normalize());const h=HFD.ray.intersectBox(B,HFD.v1.clone());return !!h&&h.distanceTo(c)<L-.2;}
+// v259 카메라 당기기: 캐릭터 시선점→카메라 선분이 집 몸통 상자에 걸리면 그 앞까지 당기고, 풀릴 땐 천천히 되돌려요
+const HCC={d:1e9,t:0,v:null,o:null,b:null,r:null};
+function camClamp(cam,tx,ty,tz){if(!HCC.v){HCC.v=new T.Vector3();HCC.o=new T.Vector3();HCC.b=new T.Box3();HCC.r=new T.Ray();}
+ const now=performance.now(),dt=Math.min(.1,(now-(HCC.t||now))/1000);HCC.t=now;const L=[];if(MY.g)L.push([MY.g,st()]);for(const r of PH.values())if(r.g)L.push([r.g,r.st]);
+ const tw=HCC.o.set(tx,ty,tz),cw=cam.position.clone(),dir=cw.clone().sub(tw),Lw=dir.length();if(Lw<.05){HCC.d=1e9;return;}dir.normalize();let want=1e9;
+ for(const [g,s] of L){if(g.position.distanceTo(tw)>Lw+9)continue;const k=g.scale.x||1;const t=g.worldToLocal(tw.clone()),c=g.worldToLocal(cw.clone());const B=HCC.b;B.min.set((s>=3?-3.7:-2.5)-.3,-1,-2.1-.3);B.max.set(2.5+.3,(s>=3?5.9:4.9)+.3,(s>=2?3.3:2.0)+.3);
+  if(B.containsPoint(t))continue;const d=c.clone().sub(t),Ll=d.length();HCC.r.set(t,d.normalize());const h=HCC.r.intersectBox(B,HCC.v);if(!h)continue;const dl=h.distanceTo(t);if(dl<Ll)want=Math.min(want,dl*k);}
+ if(want<HCC.d)HCC.d=want;else HCC.d=HCC.d>=1e8?want:HCC.d+(Math.min(want,Lw+.5)-HCC.d)*Math.min(1,dt*5);
+ if(HCC.d<Lw){const D=Math.max(2.2,HCC.d-.15);cam.position.copy(tw).addScaledVector(dir,D);}if(want>=1e8&&HCC.d>Lw)HCC.d=1e9;}
+W.__nkCamClamp=(cam,x,y,z)=>{if(cam.position.x>-500){HCC.d=1e9;return;}camClamp(cam,x,y,z);};
+function houseFade(){const now=performance.now();if(now-HFD.t<100)return;HFD.t=now;const cam=G('cam'),me=G('me');
+ const L=[];if(MY.g)L.push([MY.g,st()]);for(const r of PH.values())if(r.g)L.push([r.g,r.st]);if(!L.length)return;
+ const ok=cam&&me&&me.o&&!G('camOv');const pp=ok?me.o.position.clone():null;if(pp)pp.y+=1.3;
+ for(const [g,s] of L){let on=false;if(ok&&g.position.distanceTo(cam.position)<16)on=fdHit(g,s,cam.position,pp);fdSet(g,on);}}
+function boot(){H();syncMine(true);try{G('FHOOK').push(()=>{try{frame();}catch(e){}try{houseFade();}catch(e){}});}catch(e){}
  setInterval(()=>{try{hudBtn();syncMine();wrapEx();peerTick();}catch(e){if(!boot._e){boot._e=1;console.warn('[house]',e);}}},700);}
 const iv=setInterval(()=>{try{if(!HB){clearInterval(iv);return;}if(!W.__nkHouseReady||!FU()||!FU().ready||!FU().ready())return;clearInterval(iv);boot();}catch(e){clearInterval(iv);console.warn('[house] boot',e);}},300);
 })();

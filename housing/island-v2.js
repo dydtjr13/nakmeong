@@ -19,7 +19,7 @@ const Q={
   b.box('white',.02,.2,.34,.19,1.16,0);if(mine){b.rod('yellow',.02,[.2,1.2,-.2],[.2,1.75,-.2],3);b.box('yellow',.02,.22,.3,.2,1.65,-.05);}else b.box('red',.02,.24,.08,.2,1.25,-.22);});},
  lot(b,s,p,hs,far){// far=true → 먼 집터: 꽃·울타리 살·벤치·우편함·데크 소품 생략(가벼운 버전)
   const k=K(),P=IP(),side=s.n%2?1:-1;
-  b.box('grass',LOT.w-.3,.03,6.2,0,.03,3.4);
+  b.box('grass',LOT.w-.3,.03,6.2,0,.05,3.4);/* v259: 섬 땅(윗면 .04)과 겹쳐 하늘에서 반짝이던 것 → 윗면 .065 */
   if(!far){for(let z=3.1;z<6.3;z+=.7)b.cyl(((z*10)|0)%2?'stoneW':'plankG',.42,.44,.06,8,0,.06,z);
    Q.picket(b,-LOT.w/2+.3,-1.1,6.1);Q.picket(b,1.1,LOT.w/2-.3,6.1);Q.mailbox(b,1.7,6.45,s.n,p.mine);
    k.flowers(b,-2.6,2.2,6,.3,s.n);k.flowers(b,2.6,2.2,6,.3,s.n+3);k.bush(b,.45,side*4.4,4.9,'leafD',4);}
@@ -27,7 +27,7 @@ const Q={
   if(!p.noTree)k.tree(b,side*-4.2,4.0,1.0+rnd(s.n)*.2,['leaf','leafL','leaf'][s.n%3]);
   if(s.back!=='park')k.tree(b,side*4.3,-11.0,.85,'leafD');
   if(!far)Q.hedge(b,LOT.w/2-.1,s.back==='park'?-7:-12,-3.5,s.n*7.1);else{const z0=s.back==='park'?-7:-12;for(let z=z0;z<=-3.5;z+=2.6)b.ico(((z*3)|0)%2?'leaf':'leafD',.75,LOT.w/2-.1,.55,z,1,.8,1.5,0);}
-  b.box('moss',LOT.w-.6,.025,6.6,0,.025,-8.9);
+  /* v259: 뒤뜰 이끼 판은 윗면 .0375로 땅(.04)과 거의 같은 높이라 하늘에서 사각 얼룩이 깜빡였어요 → 그리지 않아요(평소 보이던 모습 = 땅 잔디) */
   if(!far)b.at(side*-5.0,0,-6.6,side>0?.4:-.4,()=>k.bench(b,s.n%3?'shutT':'shutR'));
   const style=p.style||'A',stage=p.stage||3,roof=p.roof||'R';if(!p.vacant){const g=houseVar(b.T,style,stage,roof);hs.push({o:g,x:0,z:LOT.houseZ,ry:0,house:{style,stage,roof}});}
   else if(p.padOut){hs.push({pad:1,x:0,z:-2.0});}/* v255: 빈 집터 흙판을 따로(인스턴스) — 집이 올라가면 그 칸만 숨겨요 */
