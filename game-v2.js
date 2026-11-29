@@ -930,27 +930,29 @@ const MAPV=(()=>{
   st.anim.push(t=>{const a0=t*.03;cars.forEach((c,i)=>{if(!c)return;const a=a0-gap[i],[x,z]=pol(R,a);c.position.set(x,H(x,z)+.03,z);c.rotation.y=-a-Math.PI/2;});});}
  const TREEX=['tree-snow-a','tree-snow-b','tree-snow-c'];
  function buildX(morning){seed=morning?131:113;st.snowy=1;const used=[];const R0=LR+22;
+  /* v259 기찻길(중심 반지름 LR+17) 위·바로 옆에 놓이던 장식은 산 쪽(바깥)으로 밀어요 — k=선로 중심에서 물체 중심까지 최소 거리 */
+  const RT=LR+17,offT=(x,z,k)=>{let r=Math.hypot(x,z);if(Math.abs(r-RT)>=k||r<1)return [x,z];let r2=RT+k;for(let i=0;i<8&&used.some(q=>Math.hypot(q[0]-x*r2/r,q[1]-z*r2/r)<q[2]*.6);i++)r2+=.8;return [x*r2/r,z*r2/r];};
   // 광장 트리
-  const pa=Math.PI/2+Math.PI/DECKS+Math.PI*(morning?.62:.38),pr=LR+19,[tx,tz]=pol(pr,pa);used.push([tx,tz,6]);PX(morning?'tree-decorated':'tree-decorated-snow',tx,H(tx,tz),tz,rn()*6,morning?4:4.6);st.obs.push([tx,tz,2.5]);
+  const pa=Math.PI/2+Math.PI/DECKS+Math.PI*(morning?.62:.38),pr=LR+23.5,[tx,tz]=pol(pr,pa);used.push([tx,tz,6]);PX(morning?'tree-decorated':'tree-decorated-snow',tx,H(tx,tz),tz,rn()*6,morning?4:4.6);st.obs.push([tx,tz,2.5]);
   const hl=[[tx,H(tx,tz)+(morning?8.8:10.3),tz,'#ffe08a',6]];
-  ['present-a-cube','present-b-round','present-a-rectangle','present-b-cube','present-a-cube'].forEach((k,i)=>{const a=i*1.25+.3;PX(k,tx+Math.cos(a)*3.3,H(tx,tz),tz+Math.sin(a)*3.3,a,2);});
+  ['present-a-cube','present-b-round','present-a-rectangle','present-b-cube','present-a-cube'].forEach((k,i)=>{const a=i*1.25+.3;const [qx,qz]=offT(tx+Math.cos(a)*3.3,tz+Math.sin(a)*3.3,2.4);PX(k,qx,H(qx,qz),qz,a,2);});
   // 마을 (통나무집)
   const cs=spots(morning?4:6,R0+2,R0+14,5.5,used,(x,z,a)=>Math.abs(((a-pa+Math.PI*3)%(Math.PI*2))-Math.PI)<(morning?.9:1.6));
   cs.forEach(([x,z])=>{const c=cabin(x,z,faceIn(x,z)+(rn()-.5)*.4,2.7);puffs(c.chim.x,c.chim.y,c.chim.z,{col:morning?'#ffffff':'#d8deea',op:morning?.5:.42});c.win.forEach(w=>hl.push([w.x,w.y,w.z,'#ffb35a',3.2]));});
   // 숲
-  const tr=spots(150,LR+22,LR+78,1.2,used);[0,1,2].forEach(k=>IX(TREEX[k],tr.filter((_,i)=>i%3===k).map(([x,z])=>[x,H(x,z),z,rn()*6,rr(2.8,5.2)])));
-  if(morning)IX('tree',spots(30,LR+30,LR+70,1.5,used).map(([x,z])=>[x,H(x,z),z,rn()*6,rr(3,4.5)]));
+  const tr=spots(150,LR+22,LR+78,1.2,used);[0,1,2].forEach(k=>IX(TREEX[k],tr.filter((_,i)=>i%3===k).map(q=>{const ry=rn()*6,sc=rr(2.8,5.2);const [x,z]=offT(q[0],q[1],1.9+.62*sc);q[0]=x;q[1]=z;return [x,H(x,z),z,ry,sc];})));
+  if(morning)IX('tree',spots(30,LR+30,LR+70,1.5,used).map(([x0,z0])=>{const ry=rn()*6,sc=rr(3,4.5);const [x,z]=offT(x0,z0,1.9+.62*sc);return [x,H(x,z),z,ry,sc];}));
   tr.slice(0,40).forEach(([x,z,,r])=>{if(r<LR+40)st.obs.push([x,z,.9]);});
   // 가로등 (데크 사이 물가)
   const lp=[];for(let i=0;i<decks.length;i+=2){const d=decks[i],a=d.a+Math.PI/decks.length,[x,z]=pol(LR+4.2,a);if(nearKey(x,z,6))continue;lp.push([x,z]);}
   lp.forEach(([x,z])=>{PX('lantern',x,H(x,z),z,0,1.7);hl.push([x,H(x,z)+2.75,z,'#ffc070',3]);st.obs.push([x,z,.4]);});
   // 눈사람·순록·썰매·사탕 지팡이
   const sp=spots(morning?7:5,LR+8,LR+17,2.5,used);const props=morning?[['snowman-hat',2.2],['snowman',1.7],['snowman',1.2],['gingerbread-man',3.2],['nutcracker',2.4],['nutcracker',2.4],['reindeer',2.3]]:[['snowman-hat',2.2],['snowman',1.8],['reindeer',2.2],['sled-long',2.2],['bench',1.7]];
-  sp.forEach(([x,z],i)=>{const [k,s]=props[i%props.length];PX(k,x,H(x,z),z,faceIn(x,z)+Math.PI+rr(-.5,.5),s);st.obs.push([x,z,.6]);});
-  const cc=spots(morning?18:8,LR+5,LR+16,1,used);cc.forEach(([x,z],i)=>PX(i%2?'candy-cane-green':'candy-cane-red',x,H(x,z),z,rn()*6,2.2));
-  if(morning){const rd=spots(3,LR+24,LR+34,3,used);rd.forEach(([x,z],i)=>{PX(i?'reindeer':'sled',x,H(x,z),z,rn()*6,i?2:2.2);});}
-  IX('rocks-large',spots(8,LR+20,LR+60,3,used).map(([x,z])=>[x,H(x,z)-.2,z,rn()*6,rr(1.6,2.6)]));
-  IX('snow-pile',spots(40,LR+6,LR+60,1,[]).map(([x,z])=>[x,H(x,z)-.02,z,rn()*6,rr(1.6,3.2)]));
+  sp.forEach(([x0,z0],i)=>{const [k,s]=props[i%props.length];const [x,z]=offT(x0,z0,3.2);PX(k,x,H(x,z),z,faceIn(x,z)+Math.PI+rr(-.5,.5),s);st.obs.push([x,z,.6]);});
+  const cc=spots(morning?18:8,LR+5,LR+16,1,used);cc.forEach(([x0,z0],i)=>{const [x,z]=offT(x0,z0,2.3);PX(i%2?'candy-cane-green':'candy-cane-red',x,H(x,z),z,rn()*6,2.2);});
+  if(morning){const rd=spots(3,LR+24,LR+34,3,used);rd.forEach(([x0,z0],i)=>{const [x,z]=offT(x0,z0,3.2);PX(i?'reindeer':'sled',x,H(x,z),z,rn()*6,i?2:2.2);});}
+  IX('rocks-large',spots(8,LR+20,LR+60,3,used).map(([x0,z0])=>{const ry=rn()*6,sc=rr(1.6,2.6);const [x,z]=offT(x0,z0,1.9+.8*sc);return [x,H(x,z)-.2,z,ry,sc];}));
+  IX('snow-pile',spots(40,LR+6,LR+60,1,[]).map(([x0,z0])=>{const ry=rn()*6,sc=rr(1.6,3.2);const [x,z]=offT(x0,z0,1.9+.8*sc);return [x,H(x,z)-.02,z,ry,sc];}));
   // 물 위 나룻배
   {const a=rn()*6,[x,z]=pol(LR*.55,a);if(!angGap(a))PX('boat-row-small',x,-.1,z,a,1.2);}
   toyTrain(LR+(morning?30:44),3.4);
