@@ -22,7 +22,7 @@ const Q={
   b.box('grass',LOT.w-.3,.03,6.2,0,.05,3.4);/* v259: 섬 땅(윗면 .04)과 겹쳐 하늘에서 반짝이던 것 → 윗면 .065 */
   if(!far){for(let z=3.1;z<6.3;z+=.7)b.cyl(((z*10)|0)%2?'stoneW':'plankG',.42,.44,.06,8,0,.06,z);
    Q.picket(b,-LOT.w/2+.3,-1.1,6.1);Q.picket(b,1.1,LOT.w/2-.3,6.1);Q.mailbox(b,1.7,6.45,s.n,p.mine);
-   k.flowers(b,-2.6,2.2,6,.3,s.n);k.flowers(b,2.6,2.2,6,.3,s.n+3);k.bush(b,.45,side*4.4,4.9,'leafD',4);}
+   /* v259: 꽃은 집 5단계 벤치·마당 칸과 안 겹치게 대문 쪽 잔디로 */k.flowers(b,-2.7,5.3,6,.3,s.n);k.flowers(b,2.7,5.3,6,.3,s.n+3);k.bush(b,.45,side*4.4,4.9,'leafD',4);}
   else{b.box('stoneW',.9,.05,3.2,0,.06,4.7);[-1,1].forEach(sd=>b.box('white',LOT.w/2-1.4,.55,.08,sd*(LOT.w/4+.4),.3,6.1));}
   if(!p.noTree)k.tree(b,side*-4.2,4.0,1.0+rnd(s.n)*.2,['leaf','leafL','leaf'][s.n%3]);
   if(s.back!=='park')k.tree(b,side*4.3,-11.0,.85,'leafD');
