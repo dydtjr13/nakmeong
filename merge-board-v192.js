@@ -66,7 +66,7 @@ function total(){const d=day();if(!srvFresh())return MB_CFG.base;return MB_CFG.b
 function left(){if(infOn())return 9999;return Math.max(0,total()-day().used);}
 function offRec(n){const S=gS();if(!S)return;const d=kst();if(!S.mbOff||S.mbOff.d!==d)S.mbOff={d,n:0};S.mbOff.n+=n;}
 function srvSync(op){if(!RTon())return false;op=op||{};const S=gS();if(SRV.pf){op.fish=(op.fish|0)+SRV.pf;SRV.pf=0;}if(SRV.pa){op.ad=(op.ad|0)+SRV.pa;SRV.pa=0;}if(S&&S.mbOff&&S.mbOff.n>0){op.off={d:S.mbOff.d,n:S.mbOff.n};S.mbOff=null;}SRV.t=Date.now();op.rid=String(++SRV.rid);try{return NK_RT.mbSync(op);}catch(e){return false;}}
-addEventListener('nk-rt-mb',e=>{const m=e.detail||{};if(!m.d)return;SRV.st=m;const S=gS();if(!S)return;S.mbSrvD=m.d;S.mbd={d:m.d,used:m.used|0,fish:m.fish|0,ads:m.ads|0};S.mbSup=!!m.sup;try{save();}catch(_){}if(m.ok===false)bubble('오늘 합성 횟수를 다 썼어요');if(ST.open){try{drawCnt();}catch(_){}}});
+addEventListener('nk-rt-mb',e=>{const m=e.detail||{};if(!m.d)return;SRV.st=m;const S=gS();if(!S)return;S.mbSrvD=m.d;S.mbd={d:m.d,used:m.used|0,fish:m.fish|0,ads:m.ads|0};S.mbSup=!!m.sup;try{save();}catch(_){}if(m.ok===false)bubble('오늘 합성 횟수를 다 썼어요');if(ST.open){try{drawCnt();drawBB();}catch(_){}}});
 /* 접속하면 바로 한 번, 그 뒤로 1분마다 (보낼 게 있거나 합성판이 열려 있을 때) */
 setInterval(()=>{try{if(!RTon())return;const S=gS();const due=!SRV.st||SRV.st.d!==kst()||SRV.pf||SRV.pa||(S&&S.mbOff&&S.mbOff.n>0)||(ST.open&&Date.now()-SRV.t>60e3);if(due&&Date.now()-SRV.t>4000)srvSync();}catch(e){}},2000);
 // ── 물고기 ↔ 단계 ──
@@ -141,10 +141,15 @@ function build(){let m=$('mbd');if(m)return m;m=document.createElement('div');m.
  addEventListener('resize',()=>{if(ST.open){layout();draw();requestAnimationFrame(slots);}});
  new MutationObserver(()=>{const sh=m.classList.contains('show');if(!sh&&ST.open)closed();}).observe(m,{attributes:true,attributeFilter:['class']});
  new MutationObserver(ms=>{if(!ST.open)return;for(const x of ms)for(const n of x.addedNodes){if(n.classList&&n.classList.contains('boxget')){boxSlot(n);continue;}if(ANN.includes(n.id)||n.id==='tq'){requestAnimationFrame(slots);return;}}}).observe(document.body,{childList:true});
+   {const bb=m.querySelector('#mbBB'),on4=e=>e.target&&e.target.closest&&e.target.closest('.mb4');bb.addEventListener('mouseover',e=>{if(on4(e))tipShow();});bb.addEventListener('mouseout',e=>{const r=e.relatedTarget;if(!(r&&r.closest&&r.closest('.mb4')))tipHide();});bb.addEventListener('focusin',e=>{if(on4(e))tipShow();});bb.addEventListener('focusout',tipHide);addEventListener('resize',tipHide);}
  return m;}
+/* v258: 아래 버튼 줄 너비를 판(나무판) 너비에 맞춰요 — PC는 글자 크기까지 맞추고, 모바일은 양옆 여백만 판과 같게 */
+function fitRow(md,wd,pc){try{const bb=$('mbBB');if(!bb)return;const ww=Math.round(wd.getBoundingClientRect().width);if(ww<40)return;
+ if(pc){const wr=fitBB(ww);if(wr!==!!ST.wrap){ST.wrap=wr;if(wr)ST.wrapH=bb.offsetHeight+12;if(!ST.reL){ST.reL=1;try{layout();}finally{ST.reL=0;}}}}
+ else{bb.classList.remove('wrap');bb.style.setProperty('--mbpad',Math.max(0,(md.clientWidth-ww)/2).toFixed(1)+'px');}}catch(e){}}
 function layout(){const N=mbS().n,pc=PCL(),gap=pc?(N>=7?6:8):(N>=7?4:N>=6?5:6);let W;
  const md=$('mbd'),wd=$('mbWood');
- if(pc){md.classList.remove('mbcmp');ST.cmp=false;wd.style.margin='';$('mbMain').style.paddingBottom='';W=Math.min(640,innerWidth-300*2-18*4-16,innerHeight-36-84-12-56-20);}/* 84 = 위쪽 공지 띠 자리 · v205: 큰 화면은 640까지 */
+ if(pc){md.classList.remove('mbcmp');ST.cmp=false;wd.style.margin='';$('mbMain').style.paddingBottom='';W=Math.min(640,innerWidth-300*2-18*4-16,innerHeight-36-84-12-(ST.wrap?Math.max(56,ST.wrapH|0):56)-20);}/* 84 = 위쪽 공지 띠 자리 · v205: 큰 화면은 640까지 */
  else{/* v205: 모바일은 판이 화면을 꽉 채우게 — 먼저 보통 배치로 재 보고, 판이 화면 너비만큼 못 커지면 「작은 배치」(횟수 한 줄·목록 낮게·버튼 낮게)로 바꿔서 다시 재요
    판 = min(화면 너비 − 24, 남는 높이) · 남는 높이는 판 위아래로 나눠서 가운데에 · 스크롤이 생기지 않게 */
   const main=$('mbMain'),bb=$('mbBB'),oh=e=>{if(!e||!e.offsetParent)return 0;const c=getComputedStyle(e);return e.offsetHeight+parseFloat(c.marginTop)+parseFloat(c.marginBottom);};
@@ -154,7 +159,7 @@ function layout(){const N=mbS().n,pc=PCL(),gap=pc?(N>=7?6:8):(N>=7?4:N>=6?5:6);l
   H-=2;/* 반올림 여유 (목록이 아래 버튼에 0.x px 닿지 않게) */W=Math.min(want,H);const ex=Math.max(0,H-W);wd.style.margin=`${Math.round(16+ex/2)}px auto ${Math.floor(8+ex/2)}px`;main.style.paddingBottom=(bb?bb.offsetHeight:0)+'px';}
  /* v200: 판이 커지면(6×6·7×7) 칸을 작게 해서 화면 안에 들어가게 · 가장 작은 칸 28px */W=Math.max(N*28+12+gap*(N-1),W);const cs=Math.floor((W-12-gap*(N-1))/N);ST.cs=cs;const g=$('mbGrid');g.style.gridTemplateColumns=`repeat(${N},${cs}px)`;g.style.setProperty('--cs',cs+'px');g.style.setProperty('--mbBk',Math.max(.5,Math.min(.9,cs/100)).toFixed(3));g.style.gap=gap+'px';
  if(g.children.length!==N*N){g.innerHTML='';for(let i=0;i<N*N;i++){const d=document.createElement('div');d.className='mbcell';d.dataset.i=i;g.appendChild(d);}}
- [...g.children].forEach(d=>{d.style.width=d.style.height=cs+'px';});const fx=$('mbFx'),dp=Math.min(2,devicePixelRatio||1);fx.width=innerWidth*dp;fx.height=innerHeight*dp;}
+ [...g.children].forEach(d=>{d.style.width=d.style.height=cs+'px';});fitRow(md,wd,pc);const fx=$('mbFx'),dp=Math.min(2,devicePixelRatio||1);fx.width=innerWidth*dp;fx.height=innerHeight*dp;}
 /* 판이 열려 있는 동안 공지 띠(#stAnn)·알림(#tq)이 판·목록·버튼을 가리지 않게 빈 자리로 옮겨요
    PC: 판 위쪽 띠(작게) · 모바일: 목록과 아래 버튼 사이(작게). 자리가 너무 좁으면 원래 자리 그대로 */
 /* v197: 공지 띠(#stAnn) · ★5 띠(#s5ban) · 운영자 공지(#annBar) · 작은 알림(#tq) 모두 판·목록·버튼을 가리지 않는 자리로
@@ -166,7 +171,7 @@ function slots(){const B0=document.body,st=B0.style;const hs={};ANN.forEach(id=>
  if(!ST.open){fin();return;}
  let top=null,bot=null,room;
  if(PCL()){const w=$('mbWood').getBoundingClientRect();top=6;room=w.top-12;}
- else{const q=$('mbMain').querySelector('.mbq.mob').getBoundingClientRect(),bt=$('mbBB').querySelector('button'),bb=bt?bt.getBoundingClientRect().top:innerHeight-60,gap=bb-q.bottom;
+ else{const q=$('mbMain').querySelector('.mbq.mob').getBoundingClientRect(),bt=$('mbBB').querySelector('.mb4')||$('mbBB').querySelector('button'),bb=bt?bt.getBoundingClientRect().top:innerHeight-60,gap=bb-q.bottom;
   if(gap>=30){bot=Math.round(innerHeight-bb+4);room=gap-8;}else{const hd=$('mbMain').querySelector('.mbhd').getBoundingClientRect();top=Math.max(2,hd.top+2);room=Math.max(30,hd.height-4);}
   /* v201: 작은 알림(#miniT, 창이 열려 있을 때 낚은 물고기)도 아래 버튼을 가리지 않게 맨 위 제목 줄로 */{const hd=$('mbMain').querySelector('.mbhd').getBoundingClientRect();st.setProperty('--mbMiniT',Math.round(Math.max(2,hd.top+(hd.height-38)/2))+'px');want.add('mb-miniT');}
   if(gap>=44){st.setProperty('--mbTqB',Math.round(innerHeight-bb+4)+'px');want.add('mb-tqB');}else{st.setProperty('--mbTqT',Math.round(Math.max(2,$('mbMain').querySelector('.mbhd').getBoundingClientRect().top+2))+'px');want.add('mb-tqT');}}
@@ -180,7 +185,7 @@ function slots(){const B0=document.body,st=B0.style;const hs={};ANN.forEach(id=>
 function boxSlot(el){if(!ST.open||!el)return;const set=(k,v)=>el.style.setProperty(k,v,'important');el.classList.add('mbbx');
  if(PCL()){const sd=$('mbSide'),secs=[...sd.querySelectorAll('.mbsec')].filter(e=>e.offsetParent),r=sd.getBoundingClientRect(),lb=(secs[secs.length-1]||sd).getBoundingClientRect(),sc=Math.max(.6,Math.min(.9,(r.width-6)/Math.max(200,el.offsetWidth||330)));
   set('left',Math.round(r.left+r.width/2)+'px');set('top',Math.round(Math.min(lb.bottom+14,innerHeight-110))+'px');set('bottom','auto');set('scale',sc.toFixed(3));return;}
- el.classList.add('mbbxS');const q=$('mbMain').querySelector('.mbq.mob').getBoundingClientRect(),bt=$('mbBB').querySelector('button'),bb=bt?bt.getBoundingClientRect().top:innerHeight-60,gap=bb-q.bottom,h=el.offsetHeight||44;set('left','50%');
+ el.classList.add('mbbxS');const q=$('mbMain').querySelector('.mbq.mob').getBoundingClientRect(),bt=$('mbBB').querySelector('.mb4')||$('mbBB').querySelector('button'),bb=bt?bt.getBoundingClientRect().top:innerHeight-60,gap=bb-q.bottom,h=el.offsetHeight||44;set('left','50%');
  if(gap>=h+8){set('top','auto');set('bottom',Math.round(innerHeight-bb+4)+'px');}else{const hd=$('mbMain').querySelector('.mbhd').getBoundingClientRect();set('top',Math.round(hd.bottom+4)+'px');set('bottom','auto');}}
 function fxClear(){const fx=$('mbFx');if(fx){const g2=fx.getContext('2d');g2.setTransform(1,0,0,1,0,0);g2.clearRect(0,0,fx.width,fx.height);}}
 function cellEl(i){return $('mbGrid').children[i];}
@@ -231,8 +236,8 @@ function drawBB(){const bb=$('mbBB');let h;if(ST.sell){const n=ST.sel.size,P=ST.
   /* v215: 팔기 버튼은 잠기지 않은 물고기만 세요 (확인 창과 같은 숫자) · 팔 수 있는 게 0마리면 꺼져요 · 판에서 빼기는 잠긴 물고기도 그대로 */let ok=0,lk=0;ST.sel.forEach(id=>{const f=P.get(id);if(!f)return;if(f.lock)lk++;else ok++;});
   const sl=ok?`💰 ${ok}마리 팔기 · ${co.toLocaleString()}`:(lk?'🔒 팔 수 없어요':'💰 고르면 팔기');
   h=`<button type="button" class="mb1" data-bb="back">↩ 판에서 빼기${n?' '+n:''}</button><button type="button" class="mb3" data-bb="sellgo" ${ok?'':'disabled'}>${sl}</button><button type="button" class="mb0" data-bb="done">닫기</button>`;}
- else{/* v210: 「모두 빼기」 판의 물고기를 한 번에 보유 목록으로 (빈 판이면 꺼져요) */const any=mbS().cells.some(x=>x!=null);h=`${tidyOn()?'<button type="button" class="mb1" data-bb="tidy">🧺 정리</button>':''}<button type="button" class="mb2" data-bb="clear" ${any?'':'disabled'}>↩ 모두 빼기</button><button type="button" class="mb3" data-bb="sell">💰 판매</button>`;/* v212: 방생은 빼고 판매만 (버튼 이름 「💰 판매」) */}
- if(bb._h!==h){bb.innerHTML=h;bb._h=h;bb.querySelectorAll('[data-bb]').forEach(x=>x.onclick=()=>bbAct(x.dataset.bb));}bb.classList.toggle('sellm',ST.sell);}
+ else{/* v210: 「모두 빼기」 판의 물고기를 한 번에 보유 목록으로 (빈 판이면 꺼져요) */const any=mbS().cells.some(x=>x!=null);h=`${tidyOn()?'<button type="button" class="mb1" data-bb="tidy">🧺 정리</button>':''}<button type="button" class="mb2" data-bb="clear" ${any?'':'disabled'}>↩ 모두 빼기</button><button type="button" class="mb3" data-bb="sell">💰 판매</button>${allBtnHTML()}`;/* v212: 방생은 빼고 판매만 (버튼 이름 「💰 판매」) */}
+ if(bb._h!==h){bb.innerHTML=h;bb._h=h;bb.querySelectorAll('[data-bb]').forEach(x=>x.onclick=()=>bbAct(x.dataset.bb));const tp=$('mbTip');if(tp&&tp.classList.contains('show'))tipShow();}bb.classList.toggle('sellm',ST.sell);}
 // ── 정보 창 ──
 function adOk(){return opt('afPay','off')!=='off';}/* 광고는 아직 시험 화면이라, 자동 낚시 광고 창(afPay)을 켠 경우에만 보여요 */
 function infoBody(){const d=day(),fb=fishB(d.fish),ab=adB(d.ads),sp=isSup()?MB_CFG.supAmt:0,tt=total();
@@ -314,18 +319,84 @@ setInterval(()=>{try{if(!ST.open||ST.drag||ST.info||ST.sell||ST.flies.length||ST
 addEventListener('pointerdown',()=>{if(ST.open)poke();},true);
 /* v197: 알림이 새로 뜨거나 내용이 바뀌어도 자리를 다시 맞춰요 */setInterval(()=>{try{if(ST.open){slots();/* v200: 연출이 끝나면 판 크기 바꾸기 */if(mbS().n!==NN())draw();}}catch(e){}},400);addEventListener('keydown',()=>{if(ST.open)poke();},true);
 // ── 합성 (데이터는 바로 바꾸고, 그림만 0.1~0.3초 늦게 보여요) ──
-function merge(from,to){if(left()<=0){bubble('오늘 합성 횟수를 다 썼어요');play('deny');return false;}
- const b=mbS(),P=ST.P||pool(),a=P.get(b.cells[from]),c=P.get(b.cells[to]);if(!a||!c)return false;
- const cost=mergeCost(a,c),Spay=gS();if(cost>0&&(Spay.coins|0)<cost){bubble(`골드가 모자라요 · 🪙 ${cost.toLocaleString()} 필요`,1800);play('deny');return false;}
+/* v258: 합성 한 번의 「데이터 처리」만 따로 뗐어요 — 한 칸 합성(merge)과 「한 번에 합성」(mergeAll)이 똑같은 규칙(횟수·골드·계보·변이·보너스)을 쓰게 하려고요
+   bt(배치)가 있으면 저장·서버 횟수 전송은 끝에서 한 번에 해요 */
+function mergeCore(from,to,bt){if(left()<=0)return {ok:false,why:'left'};
+ const b=mbS(),P=ST.P||pool(),a=P.get(b.cells[from]),c=P.get(b.cells[to]);if(!a||!c)return {ok:false,why:'none'};
+ const cost=mergeCost(a,c),Spay=gS();if(cost>0&&(Spay.coins|0)<cost)return {ok:false,why:'coin',cost};
  const t0=tierOf(a);let r=t0+1;if(t0<=MB_CFG.luckMaxT&&r<9&&Math.random()<MB_CFG.luck)r++;
- const nf=makeFish(a,c,r);if(!nf)return false;if(cost>0){Spay.coins=(Spay.coins|0)-cost;try{B().ilog('synth','fish',{k:a.k,g1:a.g|0,g2:c.g|0,st:a.st|0},-cost,{note:'합성판 비용'});}catch(e){}}{const S0=gS();S0.mbTot=(S0.mbTot|0)+1;}if(!infOn()){day().used++;if(srvFresh())srvSync({use:1});else offRec(1);}b.cells[from]=null;b.cells[to]=nf.id;try{save();hud();}catch(e){}
- const now=performance.now(),I0=IMP[r],I=IMPACT()?I0:Object.assign({},I0,{sh:0,hs:0});if(now-ST.last<3000)ST.combo++;else ST.combo=1;ST.last=now;
+ const nf=makeFish(a,c,r);if(!nf)return {ok:false,why:'none'};if(cost>0){Spay.coins=(Spay.coins|0)-cost;try{B().ilog('synth','fish',{k:a.k,g1:a.g|0,g2:c.g|0,st:a.st|0},-cost,{note:'합성판 비용'});}catch(e){}}{const S0=gS();S0.mbTot=(S0.mbTot|0)+1;}if(!infOn()){day().used++;if(!bt){if(srvFresh())srvSync({use:1});else offRec(1);}}b.cells[from]=null;b.cells[to]=nf.id;if(!bt){try{save();hud();}catch(e){}}
+ const now=performance.now();if(now-ST.last<3000)ST.combo++;else ST.combo=1;ST.last=now;
  const S=gS();S.mbSeen=S.mbSeen||{};const isNew=!S.mbSeen[a.k+'|'+r];S.mbSeen[a.k+'|'+r]=1;ST.lad=a.k;
+ return {ok:true,a,c,nf,r,t0,cost,isNew,now};}
+function mergeFail(res){if(res.why==='left'){bubble('오늘 합성 횟수를 다 썼어요');play('deny');}else if(res.why==='coin'){bubble(`골드가 모자라요 · 🪙 ${res.cost.toLocaleString()} 필요`,1800);play('deny');}return false;}
+/* 합성 연출 한 건 (원래 merge 안에 있던 것 그대로) — opt: {at: 연출 시작 시각, quiet: 소리·흔들림 없이, combo} */
+function mergeFx(res,from,to,opt){opt=opt||{};const {a,r,t0,isNew}=res,now=opt.at||res.now,I0=IMP[r],I=(IMPACT()&&!opt.quiet)?I0:Object.assign({},I0,{sh:0,hs:0},opt.quiet?{fl:0,ray:0,rg:Math.min(1,I0.rg|0),pn:Math.min(10,I0.pn|0)}:{});
  const ce=cellEl(to).getBoundingClientRect(),x=ce.left+ce.width/2,y=ce.top+ce.height/2;let sd=to*97+r*13+1;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
  const parts=[...Array(I.pn)].map(()=>{const an=rnd()*Math.PI*2,sp=(140+rnd()*360)*(1+r*.08);return {an,sp,sz:3+rnd()*5+r*.4,c:COL[r][0]==='rb'?RB[Math.floor(rnd()*6)]:(rnd()<.6?COL[r][0]:COL[r][1]),star:rnd()<.5,rot:rnd()*6};});
- ST.ov[to]={k:a.k,t:t0};ST.ev.push({to,k:a.k,r,t0:now,tb:now+110+I.hs,x,y,I,parts,isNew,combo:ST.combo,done:false});play('squish',r);draw();kick();
+ ST.ov[to]={k:a.k,t:t0};ST.ev.push({to,k:a.k,r,t0:now,tb:now+110+I.hs,x,y,I,parts,isNew,combo:opt.combo!=null?opt.combo:ST.combo,done:false,batch:!!opt.quiet,lead:!!opt.lead});}
+function merge(from,to){const res=mergeCore(from,to);if(!res.ok)return mergeFail(res);
+ mergeFx(res,from,to);play('squish',res.r);draw();kick();
  B().ms('fuse',1);B().xbal(15,'합성');
  return true;}
+/* ── v258: 「한 번에 합성」 ──
+   판 위의 같은 물고기·같은 단계(★1~무지개 직전) 짝을 모두 한 쌍씩 합성해요 (한 번 누르면 한 단계, ★1이 가득이면 ★2로).
+   짝 만드는 방법: 같은 (물고기+단계) 묶음을 칸 번호 순서로 두 마리씩 → 뒤 칸 물고기를 앞 칸으로 합쳐요
+   횟수·골드가 모자라면 앞 칸 짝부터 가능한 만큼만 해요. 데이터 처리는 한 칸 합성(mergeCore)과 똑같고, 저장·서버 전송은 맨 끝에 한 번만 해요 */
+function allPlan(){const b=mbS(),P=ST.P||pool(),g={};
+ for(let i=0;i<b.cells.length;i++){const id=b.cells[i];if(id==null||ST.hold.has(i)||ST.ov[i])continue;const f=P.get(id);if(!f)continue;const t=tierOf(f);if(t<0||t>=9)continue;(g[f.k+'|'+t]=g[f.k+'|'+t]||[]).push(i);}
+ const pairs=[];Object.keys(g).forEach(k=>{const L=g[k];for(let q=0;q+1<L.length;q+=2)pairs.push({from:L[q+1],to:L[q]});});
+ pairs.sort((x,y)=>x.to-y.to);
+ let lf=left(),coins=(gS().coins|0),n=0,cost=0,why=null;
+ for(const pr of pairs){if(lf<=0){why='left';break;}const a=P.get(b.cells[pr.from]),c=P.get(b.cells[pr.to]),pc=mergeCost(a,c);if(pc>0&&coins<pc){why='coin';break;}lf--;coins-=Math.max(0,pc);cost+=Math.max(0,pc);n++;}
+ return {pairs,n,all:pairs.length,cost,why};}
+/* 잠금: 관리자는 기본으로 쓸 수 있어요 · 일반 유저는 잠겨 있고 S.mbAllOn(나중에 진주 패키지가 켜는 플래그)이 true 가 되면 풀려요 */
+function isAdm(){try{const r=window.NK_RT;return !!(r&&r.isAdmin&&r.isAdmin()&&r.status&&r.status()==='on');}catch(e){return false;}}
+function allOpen(){try{const S=gS();return isAdm()||!!(S&&S.mbAllOn===true);}catch(e){return false;}}
+function setAllOn(v){const S=gS();if(!S)return;S.mbAllOn=!!v;try{save();}catch(e){}if(ST.open)try{drawBB();}catch(e){}}
+/* 아래 줄 4번째 버튼 「⚡ 한 번에 합성」 — 잠금(🔒)·짝 없음(흐리게)·쓸 수 있음 세 가지 · 짝 수 칩은 지금 실제로 합칠 수 있는 쌍(횟수·골드 반영) */
+function allState(){const o=allOpen(),pl=allPlan();return {o,pl,cls:!o?'lock':(!pl.n?'off':'')};}
+function allBtnHTML(){const q=allState();return `<button type="button" class="mb4${q.cls?' '+q.cls:''}" data-bb="all"${q.cls?' aria-disabled="true"':''}>${q.o?'⚡':'🔒'} 한 번에 합성${q.o?`<b>${q.pl.n}쌍</b>`:''}</button>`;}
+/* 마우스를 올리면 뜨는 설명 말풍선 (PC만) — 옆 칸(왼쪽·오른쪽 패널)과 화면 밖으로 나가지 않게 가둬요 */
+function tipHide(){const t=$('mbTip');if(t)t.classList.remove('show','dn');}
+function tipShow(){const btn=document.querySelector('#mbBB .mb4');if(!ST.open||!PCL()||IMPACT()||!btn){tipHide();return;}
+ let t=$('mbTip');if(!t){t=document.createElement('div');t.id='mbTip';document.body.appendChild(t);}
+ const q=allState(),pl=q.pl,adm=isAdm(),cs=pl.cost?pl.cost.toLocaleString():'0';
+ const title=!q.o?'진주 패키지가 필요해요':(!pl.all?'지금 합칠 짝이 없어요':'한 번에 합성하기');
+ const note=!q.o?'진주 패키지를 사면 열려요. 지금은 잠겨 있어요.':(!pl.all?'같은 물고기·같은 단계 두 마리가 있으면 눌러 보세요.':`${adm?'관리자는 기본으로 쓸 수 있어요.<br>':''}${pl.n<pl.all?`${pl.why==='coin'?'골드가':'오늘 횟수가'} 모자라 <em>${pl.n}쌍</em>만 합쳐요 (전체 ${pl.all}쌍)<br>`:''}골드 <em>${cs}</em> · 횟수 <em>${pl.n}회</em>`);
+ t.innerHTML=`<div class="mbT">${title}</div><p>판 위의 <b>같은 물고기 · 같은 단계</b> 짝을 가능한 만큼 모두 합쳐요.</p><div class="mbK">${note}</div>`;
+ t.classList.add('show');t.classList.remove('dn');t.style.visibility='hidden';
+ const r=btn.getBoundingClientRect(),W=innerWidth,H=innerHeight,tw=t.offsetWidth,th=t.offsetHeight,bx=e=>{if(!e)return null;const a=e.getBoundingClientRect();return a.width<8||a.height<8?null:a;},sl=bx($('mbSide2')),ll=bx($('mbSide'));
+ let minX=8,maxR=W-8;if(sl)maxR=Math.min(maxR,sl.left-8);if(ll)minX=Math.max(minX,ll.right+8);
+ let x=Math.max(minX,Math.min(maxR-tw,r.left+r.width/2-tw/2)),y=r.top-th-10,dn=false;if(y<8){y=r.bottom+10;dn=true;if(y+th>H-8)y=Math.max(8,H-th-8);}
+ t.style.left=x+'px';t.style.top=y+'px';t.style.setProperty('--ax',Math.round(Math.max(14,Math.min(tw-14,r.left+r.width/2-x)))+'px');t.classList.toggle('dn',dn);t.style.visibility='visible';}
+/* 아래 버튼 줄 크기 맞추기 (PC) — 줄 너비 = 판 너비 · 4개가 안 들어가면 글자·간격을 같이 줄이고(14→11px), 그래도 안 되면 「한 번에 합성」을 윗줄 전체 폭으로 올려요(wrap)
+   안 보이는 복사본에 가장 긴 글자(24쌍)를 넣어 재 보고, 결과를 진짜 줄에 적어요 — 글자가 잘리면 안 되니까요 */
+function fitBB(rowW){const bb=$('mbBB'),md=$('mbd');if(!bb||!md)return false;
+ const steps=[[14,8,8],[13,7,7],[12.5,6,6],[12,6,5],[11.5,5,4],[11,4,3]],pr=document.createElement('div');pr.className='mbbb';pr.setAttribute('aria-hidden','true');
+ pr.style.cssText='position:absolute!important;left:-9999px;top:0;visibility:hidden;pointer-events:none';pr.innerHTML=`<button type="button" class="mb1">🧺 정리</button><button type="button" class="mb2">↩ 모두 빼기</button><button type="button" class="mb3">💰 판매</button><button type="button" class="mb4">⚡ 한 번에 합성<b>24쌍</b></button>`;md.appendChild(pr);
+ const put=(e,t)=>{e.style.setProperty('--mbw',rowW+'px');e.style.setProperty('--bfs',t[0]+'px');e.style.setProperty('--bgap',t[1]+'px');e.style.setProperty('--bpx',t[2]+'px');},cut=()=>[...pr.querySelectorAll('button')].some(b=>b.scrollWidth>b.clientWidth+.5);
+ let wrap=false,pick=steps[steps.length-1];
+ for(const t of steps){put(pr,t);if(!cut()){pick=t;break;}}
+ if(cut()){wrap=true;pr.classList.add('wrap');for(const t of steps){put(pr,t);if(!cut()){pick=t;break;}}}
+ pr.remove();put(bb,pick);bb.classList.toggle('wrap',wrap);return wrap;}
+function mergeAll(opt){opt=opt||{};
+ if(!allOpen()){bubble('🔒 진주 패키지로 열 수 있어요',1800);play('deny');return {done:0,why:'lock'};}
+ if(ST.sell)return {done:0,why:'sell'};
+ if(ST.flies.length||ST.drag||ST.hold.size||ST.ev.length||Object.keys(ST.ov).length){bubble('연출이 끝나면 다시 눌러 주세요',1400);return {done:0,why:'busy'};}
+ const pl=allPlan();
+ if(!pl.n){const w=pl.all?pl.why:'none';if(w==='left'){bubble('오늘 합성 횟수를 다 썼어요');play('deny');}else if(w==='coin'){bubble('골드가 모자라서 합성할 수 없어요',1800);play('deny');}else{bubble('합칠 짝이 없어요 (같은 물고기·같은 단계 두 마리가 필요해요)',1800);play('deny');}return {done:0,why:w};}
+ const res=[];let fail=null;
+ for(const pr of pl.pairs){const x=mergeCore(pr.from,pr.to,true);if(!x.ok){fail=x.why;break;}res.push({x,pr});}
+ const n=res.length;
+ if(n&&!infOn()){if(srvFresh())srvSync({use:n});else offRec(n);}
+ try{save();hud();}catch(e){}
+ const now=performance.now();let maxR=0;res.forEach((o,i)=>{maxR=Math.max(maxR,o.x.r);mergeFx(o.x,o.pr.from,o.pr.to,{at:now+i*(n>12?35:50),quiet:true,lead:i===0,combo:i===n-1?ST.combo:1});});
+ for(let i=0;i<n;i++){B().ms('fuse',1);B().xbal(15,'합성');}
+ play('squish',maxR);draw();kick();
+ const limited=fail||pl.why&&pl.n<pl.all;
+ bubble(`⚡ ${n}쌍을 한 번에 합성했어요${pl.cost?` · 🪙 ${pl.cost.toLocaleString()}`:''}${limited?`<br><small>${(fail||pl.why)==='coin'?'골드가':'오늘 횟수가'} 모자라서 ${n}쌍만 했어요 (남은 ${pl.all-n}쌍)</small>`:''}`,limited?2600:1800,!!limited);
+ return {done:n,all:pl.all,why:fail||(limited?pl.why:null)};}
 /* v205: 🌈 무지개 완성 — 모든 서버 공지 (초월 부적 공지와 같은 띠 자리 #stAnn · 실시간 서버 mbr 메시지) · 혼자 플레이면 내 화면에만 */
 const myRtId=()=>{try{return String(window.NK_RT&&NK_RT.id||'');}catch(e){return '';}};
 const myNick=()=>{try{const V=window.__nkInt;return (V&&V.NICK&&V.NICK())||(gS()&&gS().nick)||'나';}catch(e){return '나';}};
@@ -352,6 +423,7 @@ function makeFish(a,c,r){const F=FI(a.k);if(!F)return null;const cm=Math.max(+a.
  return nf;}
 // ── 아래 버튼 ──
 function bbAct(k){const b=mbS(),P=ST.P||pool();
+ if(k==='all'){tipHide();mergeAll();return;}
  if(k==='tidy'){if(!tidyOn())return;const ids=b.cells.filter(x=>x!=null&&P.get(x));if(!ids.length){bubble('정리할 물고기가 없어요');return;}
   const cnt={},top={};ids.forEach(id=>{const f=P.get(id);cnt[f.k]=(cnt[f.k]|0)+1;top[f.k]=Math.max(top[f.k]|0,tierOf(f));});
   ids.sort((x,y)=>{const a=P.get(x),c=P.get(y);return top[c.k]-top[a.k]||cnt[c.k]-cnt[a.k]||fnm(a.k).localeCompare(fnm(c.k),'ko')||tierOf(c)-tierOf(a);});
@@ -376,7 +448,7 @@ function clearAll(){if(ST.sell)return;const b=mbS();
  if(q)idx.forEach((i,n)=>{const f=P.get(b.cells[i]),c=cellEl(i);if(!f||!c)return;const r=c.getBoundingClientRect(),el=document.createElement('div');el.className='mbcell mbret';el.style.cssText=`position:fixed;left:0;top:0;width:${cs}px;height:${cs}px;--cs:${cs}px;z-index:60;pointer-events:none;transform:translate(${r.left}px,${r.top}px);transition:transform .34s cubic-bezier(.5,0,.6,1) ${n*gap}ms,opacity .34s ${n*gap}ms`;el.innerHTML=itemHTML(f.k,tierOf(f));$('mbd').appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transform=`translate(${q.left+q.width/2-cs/2}px,${q.top+q.height/2-cs/2}px) scale(.55)`;el.style.opacity='.2';}));setTimeout(()=>el.remove(),400+n*gap);});
  const n=idx.length;b.cells=b.cells.map(()=>null);poke();try{save();}catch(e){}play('whoosh');draw();bubble(`${n}마리를 모두 보유 목록으로 돌려놨어요`,1500);}
 // ── 연출 루프 ──
-function evDone(e){if(e.done)return;e.done=true;delete ST.ov[e.to];draw();try{spGone(e.k);}catch(_){}try{play('pop',e.r,Math.min(e.combo-1,7));}catch(_){}if(IMPACT()&&navigator.vibrate)try{navigator.vibrate(e.I.vib);}catch(_){}if(!IMPACT())pcHit(e);}
+function evDone(e){if(e.done)return;e.done=true;delete ST.ov[e.to];draw();try{spGone(e.k);}catch(_){}if(e.batch&&!e.lead)return;/* v258: 한 번에 합성은 소리·진동·판 흔들림을 첫 한 건만 */try{play('pop',e.r,Math.min(e.combo-1,7));}catch(_){}if(IMPACT()&&navigator.vibrate)try{navigator.vibrate(e.I.vib);}catch(_){}if(!IMPACT())pcHit(e);}
 /* v205: PC 타격감 — 화면 전체는 흔들지 않아요(예전 요청). 대신 ① 나무판만 짧게 흔들림 ② 둘레 8칸이 바깥으로 튕겼다 돌아옴 ③ 판 테두리 번쩍 ④ 낮은 「쿵」 소리 (단계가 높을수록 세게) */
 function pcHit(e){try{const r=e.r|0,N=mbS().n,row=Math.floor(e.to/N),col=e.to%N,cs=ST.cs,w=$('mbWood');
  const A=Math.min(7,2.2+r*.55),du=230+r*22;if(w&&w.animate){const k=[0,1,2,3,4,5].map(i=>{const q=1-i/5,sx=(i%2?-1:1)*A*q,sy=(i%3===1?1:-1)*A*.45*q;return {transform:`translate(${sx.toFixed(2)}px,${sy.toFixed(2)}px)`};});k.push({transform:'none'});w.animate(k,{duration:du,easing:'ease-out'});
@@ -422,7 +494,7 @@ function chatDock(on){try{const c=$('chat');if(!c)return;if(on){if(c.classList.c
 addEventListener('resize',()=>{try{const c=$('chat');if(ST.open&&innerWidth<900&&c&&c.classList.contains('onMb'))chatDock(false);else if(ST.open&&innerWidth>=900)chatDock(true);}catch(e){}});
 function open(){if(!on())return false;build();ST.open=true;ST.idle=performance.now();ST.hintP=null;ST.noneSig=null;ST.goneSig=null;try{srvSync();}catch(e){}ST.sell=false;ST.sel.clear();ST.ov={};ST.hold.clear();ST.ev=[];ST.flies=[];try{openM('mbd');}catch(e){$('mbd').classList.add('show');}document.body.classList.add('mb-open');chatDock(true);layout();draw();layout();draw();fxClear();requestAnimationFrame(()=>{if(ST.open){layout();draw();slots();}});kick();return true;}
 function close(){try{closeM('mbd');}catch(e){const m=$('mbd');if(m)m.classList.remove('show');}closed();}
-function closed(){if(!ST.open)return;try{const m=$('s5x');if(m)m.style.zIndex='';}catch(e){}ST.open=false;try{const n=$('mbNone');if(n)n.remove();}catch(e){}infoClose();ST.drag=null;ST.ov={};ST.hold.clear();ST.ev=[];ST.flies=[];document.querySelectorAll('#mbd .mbtoast').forEach(d=>{clearTimeout(d._tm);clearTimeout(d._tm2);d.remove();});ST.pops.forEach(d=>d.remove());ST.pops=[];document.body.classList.remove('mb-open');chatDock(false);slots();fxClear();const fl=$('mbFly');if(fl){fl.innerHTML='';fl._h='';}const s=$('mbShk');if(s)s.style.transform='';try{save();}catch(e){}}
+function closed(){if(!ST.open)return;tipHide();try{const m=$('s5x');if(m)m.style.zIndex='';}catch(e){}ST.open=false;try{const n=$('mbNone');if(n)n.remove();}catch(e){}infoClose();ST.drag=null;ST.ov={};ST.hold.clear();ST.ev=[];ST.flies=[];document.querySelectorAll('#mbd .mbtoast').forEach(d=>{clearTimeout(d._tm);clearTimeout(d._tm2);d.remove();});ST.pops.forEach(d=>d.remove());ST.pops=[];document.body.classList.remove('mb-open');chatDock(false);slots();fxClear();const fl=$('mbFly');if(fl){fl.innerHTML='';fl._h='';}const s=$('mbShk');if(s)s.style.transform='';try{save();}catch(e){}}
 function badge(){try{if(!on())return 0;const P=pool(),b=mbS(),seen={};let n=0;b.cells.forEach(id=>{const f=id!=null&&P.get(id);if(!f||tierOf(f)>=9)return;const k=f.k+'|'+tierOf(f);seen[k]=(seen[k]|0)+1;});for(const k in seen)n+=seen[k]>>1;return left()>0?n:0;}catch(e){return 0;}}
 function onCatch(){try{if(!on())return;SRV.pf++;const d=day();if(!srvFresh())d.fish++;if(ST.open)drawCnt();}catch(e){}}
 /* v193: 후원자는 관리자 › 지급 › 💝 후원에서 서버 명단에 올려요 (이 함수는 화면만 다시 그려요) */function setSupporter(v){if(ST.open)draw();}
@@ -431,5 +503,5 @@ function measure(){if(!$('mbd'))return null;const bx=el=>{if(!el)return null;con
  const pc=PCL(),vw=innerWidth,vh=innerHeight,mid=vw/2,wood=bx($('mbWood')),bb=bx($('mbBB')),tray=bx((pc?$('mbQP'):$('mbQM')).closest('.mbsec')),cnt=bx(pc?$('mbCntP'):$('mbCntM')),info=ST.info?bx($('mbInfo')):null,toast=bx(document.querySelector('#mbd .mbtoast')),main=bx($('mbMain'));
  const ov=(a,b)=>!!(a&&b&&!(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y));const ins=a=>a&&({l:a.x,r:+(vw-a.x-a.w).toFixed(1),t:a.y,b:+(vh-a.y-a.h).toFixed(1)});
  return {vw,vh,pc,impact:IMPACT(),wood,bb,tray,cnt,info,toast,off:{wood:wood&&+(wood.cx-mid).toFixed(1),bb:bb&&+(bb.cx-mid).toFixed(1),tray:pc?null:tray&&+(tray.cx-mid).toFixed(1),cnt:pc?null:cnt&&+(cnt.cx-mid).toFixed(1),info:info&&+(info.cx-mid).toFixed(1),toast:toast&&+(toast.cx-mid).toFixed(1)},edge:{wood:ins(wood),bb:ins(bb),tray:ins(tray),cnt:ins(cnt),info:ins(info),toast:ins(toast)},ovl:{info_bb:ov(info,bb),wood_bb:ov(wood,bb),wood_tray:ov(wood,tray),tray_bb:ov(tray,bb),cnt_wood:ov(cnt,wood),toast_bb:ov(toast,bb),toast_tray:ov(toast,tray),toast_cnt:ov(toast,cnt)}};}
-window.NK_MB={lvl,tot,lvCfg,on,open,close,isOpen:()=>ST.open,badge,onCatch,adWatched,setSupporter,isSup,left,total,day:()=>Object.assign({},day()),cfg:MB_CFG,tierOf,measure,draw:()=>draw(),mergeCost,gradeW,costN,MB_GW,tableCost,mergeGain,resultGhost,MB_TX_GAIN};
+window.NK_MB={mergeAll,allOpen,setAllOn,allPlan,lvl,tot,lvCfg,on,open,close,isOpen:()=>ST.open,badge,onCatch,adWatched,setSupporter,isSup,left,total,day:()=>Object.assign({},day()),cfg:MB_CFG,tierOf,measure,draw:()=>draw(),mergeCost,gradeW,costN,MB_GW,tableCost,mergeGain,resultGhost,MB_TX_GAIN};
 })();
