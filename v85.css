@@ -1314,7 +1314,9 @@ body.perf #dc{touch-action:none;-webkit-user-select:none;user-select:none;z-inde
 .ccw .cxc{flex:none;display:inline-flex;align-items:center;background:#efe7ff;color:#6b3fd0;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:900;white-space:nowrap;margin-left:2px;line-height:1.5}
 .ccw .cc.G{overflow:visible}
 .ccw .cc .cxb{position:absolute;left:-7px;top:-9px;background:#7a4fd0;color:#fff;border-radius:99px;padding:0 7px;font-size:10.5px;font-weight:900;white-space:nowrap;box-shadow:0 2px 6px #0003;border:2px solid #fff;line-height:1.55;max-width:150px;overflow:hidden;text-overflow:ellipsis}
-#toast:has(.cc.G .cxb:not(:empty)){margin-top:6px}
+/* v259: 펫 낚시 알림이 붙어도 카드는 늘 같은 자리(오른쪽 끝) — 알림 줄이 카드보다 넓으면 카드가 왼쪽으로 밀리던 문제 · 경험치 숫자가 늦게 채워져도 6px 튀지 않게 늘 같은 여백 */
+#toast:has(.cc.G){margin-top:6px}
+#toast:has(.cc.G) .ccw{display:flex;flex-direction:column;align-items:flex-end}
 .ccw .cxl{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#6a5a8a;white-space:nowrap;margin-top:7px}.ccw .cxl .lv{flex:none}.ccw .cxl b{flex:none;color:#6b3fd0}
 .ccw .cxl .tr{flex:1;min-width:40px;height:6px;border-radius:9px;background:#eee6f7;overflow:hidden;position:relative}.ccw .cxl .tr i{position:absolute;left:0;top:0;bottom:0;background:#c3b2ee}.ccw .cxl .tr u{position:absolute;top:0;bottom:0;background:#7a4fd0;transition:width .6s ease}
 .ccw .ccdm{visibility:hidden}
