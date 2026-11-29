@@ -1,0 +1,4 @@
+const fs=require('fs');const D='/workspace/work-t48/shots/ma/eq/';
+function diff(a,b,p,out){if(p==='.fz.g5')return;if(JSON.stringify(a)===JSON.stringify(b))return;if(a&&b&&typeof a==='object'&&typeof b==='object'){const ks=new Set([...Object.keys(a),...Object.keys(b)]);for(const k of ks)diff(a[k],b[k],p+'.'+k,out);}else out.push(p+': seq='+JSON.stringify(a)+' all='+JSON.stringify(b));}
+for(const sc of process.argv.slice(2)){try{const s=JSON.parse(fs.readFileSync(D+sc+'-seq.json')),a=JSON.parse(fs.readFileSync(D+sc+'-all.json'));const o=[];diff(s.dump,a.dump,'',o);
+ console.log(sc,o.length?'DIFF '+o.length:'SAME', 'done seq/all',s.info.done,a.info.done,'pairs',a.info.planAll,'planN',a.info.planN,'cost',a.info.planCost,'savesSync(all)',a.info.savesSync,'(seq)',s.info.savesSync,'ops all',a.info.ops&&a.info.ops.length,'seq',s.info.ops&&s.info.ops.length);o.slice(0,6).forEach(x=>console.log('   ',x.slice(0,300)));}catch(e){console.log(sc,'ERR',e.message);}}
