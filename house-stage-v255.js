@@ -80,13 +80,13 @@ function placeAt(g,lot){const s=FU().slot(lot);if(!s)return false;const [x,z]=FU
 function padSet(lot,on){try{const P=FU().pads();if(P&&lot)P.set(lot,on);}catch(e){}}
 // v259 🪧 집 이름 팻말 — 집터 대문 왼쪽(우편함 반대편, 집터 좌표 -1.9, 6.45)에 집주인 닉네임. 내 집·다른 사람 집 모두
 function signTex(nick){const c=document.createElement('canvas');c.width=320;c.height=112;const x=c.getContext('2d');x.fillStyle='#7a4e2a';x.fillRect(0,0,320,112);x.fillStyle='#c48f58';x.fillRect(8,8,304,96);x.strokeStyle='#5a3618';x.lineWidth=4;x.strokeRect(10,10,300,92);
- const t=String(nick||'낚시꾼').slice(0,10);x.fillStyle='#2e1a0a';x.textAlign='center';x.textBaseline='middle';let fs=46;x.font=`900 ${fs}px sans-serif`;while(fs>18&&x.measureText(t).width>270){fs-=2;x.font=`900 ${fs}px sans-serif`;}x.fillText(t,160,48);x.font='700 22px sans-serif';x.fillStyle='#4a2c12';x.fillText('의 집',160,86);
+ const t=String(nick||'낚시꾼').slice(0,10);x.fillStyle='#2e1a0a';x.textAlign='center';x.textBaseline='middle';let fs=46;x.font=`900 ${fs}px sans-serif`;while(fs>18&&x.measureText(t).width>270){fs-=2;x.font=`900 ${fs}px sans-serif`;}x.fillText(t,160,46);x.font='800 26px sans-serif';x.fillStyle='#3a2210';x.fillText('의 집',160,86);
  const tx=new T.CanvasTexture(c);tx.anisotropy=4;return tx;}
 let SGG=null;
 function mkSign(g,nick,stage){const k=SCL[stage]||1;if(!SGG){SGG={post:new T.CylinderGeometry(.05,.06,1.25,6),board:new T.PlaneGeometry(.96,.34),back:new T.BoxGeometry(1.02,.4,.05),pm:new T.MeshStandardMaterial({color:0x6b4423,roughness:.9,flatShading:true})};SGG.post.translate(0,.625,0);}
  const o=new T.Group();o.name='hsSign';o.userData.nick=nick;const tx=signTex(nick);const fm=new T.MeshStandardMaterial({map:tx,roughness:.85});o.userData.sgn=[tx,fm];
- const post=new T.Mesh(SGG.post,SGG.pm);const bk=new T.Mesh(SGG.back,SGG.pm);bk.position.set(0,1.12,0);const f1=new T.Mesh(SGG.board,fm);f1.position.set(0,1.12,.027);const f2=new T.Mesh(SGG.board,fm);f2.position.set(0,1.12,-.027);f2.rotation.y=Math.PI;
- [post,bk,f1,f2].forEach(m=>{m.name='hsSignM';o.add(m);});o.position.set(-1.9/k,0,(6.45-HZ)/k);o.scale.setScalar(1/k);g.add(o);return o;}
+ const post=new T.Mesh(SGG.post,SGG.pm);post.position.x=-.55;const post2=new T.Mesh(SGG.post,SGG.pm);post2.position.x=.55;const bk=new T.Mesh(SGG.back,SGG.pm);bk.position.set(0,1.12,0);const f1=new T.Mesh(SGG.board,fm);f1.position.set(0,1.12,.027);const f2=new T.Mesh(SGG.board,fm);f2.position.set(0,1.12,-.027);f2.rotation.y=Math.PI;
+ [post,post2,bk,f1,f2].forEach(m=>{m.name='hsSignM';o.add(m);});o.position.set(-1.9/k,0,(6.45-HZ)/k);o.scale.setScalar(1/k);g.add(o);return o;}
 function signSync(g,nick,stage){if(!g)return;let o=g.getObjectByName('hsSign');if(o&&o.userData.nick===nick)return;if(o){g.remove(o);try{o.userData.sgn[0].dispose();o.userData.sgn[1].dispose();}catch(e){}}mkSign(g,nick,stage);}
 const myNick=()=>{const S=G('S');return String((S&&S.nick)||'나').slice(0,10);};
 function syncMine(force){const fu=FU();if(!fu||!fu.ready||!fu.ready())return;const h=H(),lot=myLot();const s=h?h.st:0;
