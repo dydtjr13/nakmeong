@@ -331,7 +331,7 @@ function mergeCore(from,to,bt){if(left()<=0)return {ok:false,why:'left'};
  return {ok:true,a,c,nf,r,t0,cost,isNew,now};}
 function mergeFail(res){if(res.why==='left'){bubble('오늘 합성 횟수를 다 썼어요');play('deny');}else if(res.why==='coin'){bubble(`골드가 모자라요 · 🪙 ${res.cost.toLocaleString()} 필요`,1800);play('deny');}return false;}
 /* 합성 연출 한 건 (원래 merge 안에 있던 것 그대로) — opt: {at: 연출 시작 시각, quiet: 소리·흔들림 없이, combo} */
-function mergeFx(res,from,to,opt){opt=opt||{};const {a,r,t0,isNew}=res,now=opt.at||res.now,I0=IMP[r],I=(IMPACT()&&!opt.quiet)?I0:Object.assign({},I0,{sh:0,hs:0},opt.quiet?{fl:0,ray:0,rg:Math.min(1,I0.rg|0),pn:Math.min(10,I0.pn|0)}:{});
+function mergeFx(res,from,to,opt){opt=opt||{};const {a,r,t0,isNew}=res,now=opt.at||res.now,I0=IMP[r],I=(IMPACT()&&!opt.quiet)?I0:Object.assign({},I0,{sh:0,hs:0},opt.quiet?{fl:0,ray:0,rg:0,pn:Math.min(8,I0.pn|0)}:{});
  const ce=cellEl(to).getBoundingClientRect(),x=ce.left+ce.width/2,y=ce.top+ce.height/2;let sd=to*97+r*13+1;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
  const parts=[...Array(I.pn)].map(()=>{const an=rnd()*Math.PI*2,sp=(140+rnd()*360)*(1+r*.08);return {an,sp,sz:3+rnd()*5+r*.4,c:COL[r][0]==='rb'?RB[Math.floor(rnd()*6)]:(rnd()<.6?COL[r][0]:COL[r][1]),star:rnd()<.5,rot:rnd()*6};});
  ST.ov[to]={k:a.k,t:t0};ST.ev.push({to,k:a.k,r,t0:now,tb:now+110+I.hs,x,y,I,parts,isNew,combo:opt.combo!=null?opt.combo:ST.combo,done:false,batch:!!opt.quiet,lead:!!opt.lead});}
