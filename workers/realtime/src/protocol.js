@@ -1,3 +1,4 @@
+import { publicCat as vehPublicCat, quote as vehQuote, byK as vehByK, VER as VEH_CAT_VER } from './veh-catalog.mjs';
 /** 피쉬코지 실시간 프로토콜. Durable Object와 단위 테스트가 같이 씁니다. */
 
 /** v184: 👑 슈퍼 초월급 물고기 + v213 부산 부캉이 */
@@ -1213,21 +1214,31 @@ export function sanitizePlay(input, prev, opt) {
   if ("vehCfg" in input) {
     const v = input.vehCfg;
     if (v && typeof v === "object" && !Array.isArray(v)) {
-      // v110: 탈것마다 (기본 5종 + 상점 탈것 + 새로 만든 탈것) 확률·속도·얻는 방법·상자 등급·가격
+      // v266: 공식 카탈로그 기본값 + 상점/상자/진주/제외. 옛 라이브 덮어쓰기는 ver>=266일 때만 클라이언트가 받아요
       const n = (x, lo, hi, d) => Math.round(Math.max(lo, Math.min(hi, finite(x, d))) * 100) / 100;
       const KEY = /^[a-z][a-zA-Z0-9]{1,15}$/;
-      const map = (o, f) => { const r = {}; if (o && typeof o === "object" && !Array.isArray(o)) for (const [k, x] of Object.entries(o).slice(0, 60)) { if (!KEY.test(k)) continue; const y = f(x); if (y !== undefined) r[k] = y; } return r; };
+      const map = (o, f) => { const r = {}; if (o && typeof o === "object" && !Array.isArray(o)) for (const [k, x] of Object.entries(o).slice(0, 80)) { if (!KEY.test(k)) continue; const y = f(x); if (y !== undefined) r[k] = y; } return r; };
       const ok = (x) => x !== null && x !== "" && Number.isFinite(Number(x));
       const p = map(v.p, (x) => (ok(x) ? n(x, 0, 100, 0) : undefined)), sp = map(v.s, (x) => (ok(x) ? n(x, 0, 300, 0) : undefined));
-      const dp = { sled: 0.4, rudolph: 0.3, dog: 0.3, santa: 0.25, car: 0.25 }, ds = { sled: 20, rudolph: 30, dog: 30, santa: 40, car: 40, carRb: 70 };
+      const dp = {}, ds = { carRb: 125 };
+      for (const [k, e] of Object.entries(vehByK)) {
+        if (e.how === 'box') dp[k] = e.p || 0;
+        else dp[k] = 0;
+        if (e.spd != null) ds[k] = e.spd;
+        if (e.spdFly != null) ds.taxif = e.spdFly;
+        if (e.spdRb != null) ds.carRb = e.spdRb;
+      }
       for (const k in dp) if (p[k] == null) p[k] = dp[k];
       for (const k in ds) if (sp[k] == null) sp[k] = ds[k];
+      const verN = Math.round(Number(v.ver));
       out.vehCfg = {
+        ver: Number.isFinite(verN) && verN > 0 ? verN : VEH_CAT_VER,
         p, s: sp,
-        cc: (() => { const d = { mint: 55, red: 25, black: 19, rainbow: 1 }, r = {}; for (const k in d) r[k] = n(v.cc && typeof v.cc === "object" ? v.cc[k] : undefined, 0, 1000, d[k]); return r; })(),
-        how: map(v.how, (x) => (x === "shop" || x === "box" ? x : undefined)),
+        cc: (() => { const d = { mint: 50, red: 20, black: 10, rainbow: 1 }, r = {}; for (const k in d) r[k] = n(v.cc && typeof v.cc === "object" ? v.cc[k] : undefined, 0, 1000, d[k]); return r; })(),
+        how: map(v.how, (x) => (x === "shop" || x === "box" || x === "pearl" || x === "off" ? x : undefined)),
         g: map(v.g, (x) => { const y = Math.round(Number(x)); return Number.isFinite(y) ? Math.max(1, Math.min(5, y)) : undefined; }),
         pr: map(v.pr, (x) => { const y = Number(x); return Number.isFinite(y) ? Math.max(0, Math.min(1e10, Math.round(y))) : undefined; }),
+        pearl: map(v.pearl, (x) => { const y = Number(x); return Number.isFinite(y) ? Math.max(0, Math.min(1e7, Math.round(y))) : undefined; }),
       };
     } else delete out.vehCfg;
   }
@@ -1889,3 +1900,5 @@ export function spamStep(rec, text, now) {
   if (flag) r.flagAt = t;
   return { rec: r, hit: true, n, ms, flag };
 }
+
+export { vehQuote, vehPublicCat, VEH_CAT_VER, vehByK };

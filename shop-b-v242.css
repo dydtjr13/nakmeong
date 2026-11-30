@@ -144,7 +144,7 @@
 
 /* v250: 진주(캐시 재화) C안 */
 #shop .nkb .pill.pearl{gap:5px}
-#shop .nkb .pill .pearl-ico,#shop .nkb .pr.pearl .pearl-ico,#shop .nkb .dpr .pearl-ico{width:16px;height:16px;object-fit:contain;flex:none;display:block;vertical-align:middle}
+#shop .nkb .pill .pearl-ico,#shop .nkb .pr.pearl .pearl-ico,#shop .nkb .pr.pearlpay .pearl-ico,#shop .nkb .dpr .pearl-ico{width:16px;height:16px;object-fit:contain;flex:none;display:block;vertical-align:middle}
 #shop .nkb .dpr .pearl-ico{width:18px;height:18px}
 #shop .nkb .pr.pearl,#shop .nkb .dpr{display:inline-flex;align-items:center;gap:5px}
 #shop .nkb .sn .e .pearl-ico{width:18px;height:18px;display:block}
@@ -155,3 +155,6 @@
 /* v251: 진주 충전은 원화 가격 */
 #shop .nkb .pr.won,#shop .nkb .dpr .won{font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #shop .nkb .bd.bonus{background:#f7e7c8;color:#8a5a18;font-weight:800}
+
+/* v266: 진주 탈것 가격(충전 원화와 구분) */
+#shop .nkb .pr.pearlpay{color:#2a6a8a;font-weight:900;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
