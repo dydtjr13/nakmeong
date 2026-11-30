@@ -102,13 +102,12 @@ body.hsOpen #hsBtn,body.hsOpen #houseBack,body.hsOpen #hfBag,body.hsOpen #hfAct,
 }
 @media (max-width:380px){#hsWin .hsFx table{font-size:11.5px}#hsWin .hsFx td.b{width:84px}#hsWin .hsSt b{font-size:10px}#hsWin .hsSt small{font-size:9px}}
 /* v260 집 안 = 정해진 배치 · 순서대로 채우기 */
-.hsSl img.g{filter:grayscale(1) opacity(.45)}
-.hsSl.nx{border-style:solid;border-color:#f0b04a;background:#fff8ea;color:#8a4a22;animation:hsNx 1.6s ease-in-out infinite}
-.hsSl.nx small{font-weight:800}
-@keyframes hsNx{50%{box-shadow:0 0 0 3px #f0b04a44}}
-.hsSl.lk img{width:38px;height:38px}
-.hsPick .gr.one{grid-template-columns:1fr 1.4fr;align-items:center}
-.hsPick .gr.one .hsIt{cursor:default}
-.hsPick .go{border:0;background:#a3562e;color:#fff;font:800 13px/1.2 system-ui,sans-serif;padding:12px 8px;border-radius:12px;cursor:pointer}
-.hsSlots{grid-template-columns:repeat(5,1fr)}
-@media (max-width:520px){.hsSlots{grid-template-columns:repeat(5,1fr);gap:4px}.hsSl{min-height:70px}.hsSl img{width:36px;height:36px}}
+#hsWin .hsSl img.g{filter:grayscale(1) opacity(.45)}
+#hsWin .hsSl.nx{border-style:solid;border-color:#f0b04a;background:#fff4dc;color:#8a4a22;animation:hsNx 1.6s ease-in-out infinite}
+#hsWin .hsSl.nx small{font-weight:800}
+#hsWin .hsSl.nx img.g{filter:grayscale(.3) opacity(.8)}
+@keyframes hsNx{50%{box-shadow:0 0 0 3px #f0b04a55}}
+#hsWin .hsSl.lk img{width:38px;height:38px}
+#hsWin .hsPick .gr.one{grid-template-columns:1fr 1.4fr;align-items:center}
+#hsWin .hsPick .gr.one .hsIt{cursor:default}
+#hsWin .hsPick .go{border:0;background:#a3562e;color:#fff;font:800 13px/1.2 system-ui,sans-serif;padding:12px 8px;border-radius:12px;cursor:pointer}
