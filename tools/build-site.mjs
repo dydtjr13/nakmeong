@@ -82,7 +82,7 @@ html = html.replace(linkRe, () => { if (first) { first = false; return `<link re
 await writeFile(htmlPath, html);
 // v88: 주소 끝의 /nakmeong 없애기 — fishcozy.com/ 에서 바로 게임이 열리고, 예전 주소(/nakmeong.html · /nakmeong)는 / 로 넘어가요 (?뒤 값·#은 그대로)
 await writeFile(path.join(OUT, "index.html"), html);
-await writeFile(htmlPath, `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>피쉬코지 FISH COZY</title><meta http-equiv="refresh" content="0; url=/"><script>location.replace('/'+location.search+location.hash);</script></head><body><p>피쉬코지로 이동 중… <a href="/">바로 가기</a></p></body></html>`);
+await writeFile(htmlPath, `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>피쉬코지 | 설치없는 낚시게임</title><meta name="robots" content="noindex"><link rel="canonical" href="https://fishcozy.com/"><meta http-equiv="refresh" content="0; url=/"><script>location.replace('/'+location.search+location.hash);</script></head><body><p>피쉬코지로 이동 중… <a href="/">바로 가기</a></p></body></html>`);
 
 // ── 캐시 규칙
 await writeFile(path.join(OUT, "_headers"), [
