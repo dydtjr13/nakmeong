@@ -53,6 +53,39 @@ const Q={
  // 내 집 표시 핀 (떠 있는 금색 집 아이콘)
  pin(b,x,z,h){b.at(x,h||8.5,z,0,()=>{b.cone('gold',.55,1.05,14,0,0,0,Math.PI,0,0);b.sph('gold',.64,0,.78,0,1,1,1,14,10);b.sph('white',.3,0,.82,0,1.12,1.12,1.12,12,8);b.sph('red',.2,0,.82,0,1.35,1.35,1.35,10,6);b.glow(0,.6,0,6,'#ffd86a');});},
  lamp(b,x,z){b.at(x,0,z,0,()=>K().lampPost(b,3.0,'black'));},
+ // v260 분수 광장 새로 — 높이 층을 1cm 이상씩 떼어(길 윗면 .085/.1/.115/.125 · 광장 .14/.155/.17) 겹침 깜빡임이 없게. glb = 켄니 모델 자리 [키,x,y,z,크기,회전]
+ plaza2(b,x,z,r,v,glb){const K_=K(),TAU=Math.PI*2;const G=(k,px,py,pz,sc,ry)=>glb.push([k,px,py,pz,sc,ry||0]);
+  if(v==='garden'){/* 광장 없이 정원: 연못·돌 징검다리·꽃·나무 */const px=x-1.5,pz=z+2.2;
+   b.cyl('stone',5.6,5.6,.05,40,px,.055,pz);b.cyl('waterD',5.2,5.2,.05,40,px,.07,pz);b.cyl('water',4.4,4.4,.05,40,px,.085,pz);
+   for(let i=0;i<22;i++){const a=i/22*TAU+.13,rr=5.45+((i*37)%5)*.06;G(i%3?'rock_smallA':'stone_largeA',px+Math.cos(a)*rr,.06,pz+Math.sin(a)*rr,i%3?2.2+((i*13)%4)*.25:1.3,a*1.7);}
+   [[1.2,.8,1],[-1.6,1.4,0],[.4,-1.9,1],[-2.4,-.6,0],[2.6,-.9,0],[-.6,2.6,1]].forEach(([dx,dz,l],i)=>G(l?'lily_large':'lily_small',px+dx,.11,pz+dz,3.2,i*1.3));
+   const path=[];for(let t=0;t<=1.0001;t+=1/16){const a=-.15-t*(Math.PI-.3);path.push([px+Math.cos(a)*8.3,pz+Math.sin(a)*8.3-.6]);}path.unshift([x+10.6,z+.2],[x+9.6,z-.4]);path.push([x-10.4,z-.3],[x-11.4,z]);
+   path.forEach(([qx,qz],i)=>G('path_stone',qx,.1,qz,2.0+((i*7)%3)*.15,i*.9));
+   [[-6.5,-6.8,'tree_oak',3.6],[5.8,-7.4,'tree_default',3.0],[7.6,5.6,'tree_fat',3.8],[-8.4,6.0,'tree_detailed',3.4],[-2.0,9.2,'tree_oak',3.2],[3.2,8.6,'tree_default',2.8]].forEach(([dx,dz,k,sc],i)=>G(k,x+dx,.04,z+dz,sc,i*1.1));
+   const fl=['flower_redA','flower_purpleA','flower_yellowA','flower_redB','flower_purpleB','flower_yellowB'];
+   [[-4.8,-3.6],[4.2,4.4],[7.4,-2.6],[-7.8,1.6],[1.0,7.2],[-3.4,7.0],[6.2,1.4]].forEach(([dx,dz],j)=>{for(let q=0;q<9;q++){const a=q*2.4+j,rr=.25+(q%3)*.45;G(fl[(q+j)%6],x+dx+Math.cos(a)*rr,.04,z+dz+Math.sin(a)*rr,3.0,a);}});
+   [[3.2,-4.0],[-3.0,-4.4],[5.6,-.8],[-6.0,3.6],[2.6,6.4]].forEach(([dx,dz],i)=>{G(i%2?'plant_bushLarge':'plant_bush',x+dx,.04,z+dz,4.2,i);G('grass_large',x+dx+.7,.04,z+dz+.3,3,i*2);});
+   [[-.2,-7.2,0],[ -5.2,-6.0,.5]].forEach(([dx,dz,ry])=>G('bench',x+dx,.04,z+dz,2.3,Math.PI+ry));
+   [[8.0,-1.8],[-8.6,-2.6],[0,-9.0]].forEach(([dx,dz])=>G('ft-lantern',x+dx,.04,z+dz,2.0,0));
+   return;}
+  // 광장 다듬기: 테두리 .14 · 바닥 .155 · 무늬 .17 (길·풀과 1.5cm 이상)
+  b.cyl('stoneD',r+.35,r+.35,.06,48,x,.11,z);b.cyl('stoneW',r,r,.06,48,x,.125,z);
+  for(let i=0;i<36;i++){const a=i/36*TAU;b.box(i%2?'stone':'sand',1.0,.03,.55,x+Math.cos(a)*r*.7,.155,z+Math.sin(a)*r*.7,0,-a,0);}
+  for(let i=0;i<24;i++){const a=i/24*TAU+.13;b.box('stone',.9,.03,.45,x+Math.cos(a)*4.1,.155,z+Math.sin(a)*4.1,0,-a,0);}
+  // 분수 (3단)
+  b.cylB('stone',2.7,2.85,.6,28,x,.12,z);b.cylB('stoneW',2.9,2.9,.08,28,x,.68,z);b.cylB('waterD',2.5,2.5,.03,28,x,.66,z);b.cylB('water',2.45,2.45,.03,28,x,.7,z);
+  b.cylB('stoneW',.38,.5,1.5,10,x,.66,z);b.cylB('stone',1.35,.9,.26,16,x,2.06,z);b.cylB('water',1.2,1.2,.03,16,x,2.28,z);b.cylB('stoneW',.18,.24,.75,8,x,2.26,z);b.cylB('stone',.62,.42,.16,12,x,2.96,z);b.cylB('sea',.52,.52,.03,12,x,3.09,z);
+  for(let i=0;i<12;i++){const a=i/12*TAU;let pv=null;for(let t=0;t<=8;t++){const u=t/8,rr=1.2+u*1.15,yy=2.31+Math.sin(u*Math.PI)*.5-u*1.55;const q=[x+Math.cos(a)*rr,yy,z+Math.sin(a)*rr];if(pv)b.rod(t%3?'water':'fwhite',.045,pv,q,4);pv=q;}}
+  for(let t=0;t<6;t++)b.ico(t%2?'fwhite':'water',.09,x,3.21+t*.22,z,1,1,1,0);b.at(x,4.51,z,.6,()=>K_.fish(b,'gold',.9,0,0,0,0));
+  // 화단 4개 (대각선) — 돌 테두리 + 흙, 켄니 나무·덤불·꽃
+  const fl=['flower_redA','flower_purpleA','flower_yellowA','flower_redB','flower_purpleB','flower_yellowB'];
+  for(let i=0;i<4;i++){const a=i/4*TAU+TAU/8,bx=x+Math.cos(a)*r*.68,bz=z+Math.sin(a)*r*.68;b.cylB('stone',1.75,1.85,.36,20,bx,.12,bz);b.cylB('dirt',1.6,1.6,.06,20,bx,.42,bz);
+   G(['tree_oak','tree_default','tree_fat','tree_detailed'][i],bx,.46,bz,3.0,a);for(let q=0;q<10;q++){const aa=q/10*TAU,rr=q%2?1.25:.95;G(q%4===0?'plant_bush':fl[(q+i)%6],bx+Math.cos(aa)*rr,.46,bz+Math.sin(aa)*rr,q%4===0?3.0:2.6,aa);}}
+  // 벤치 4개: 입구(동·서) 사이 남·북에 2개씩, 분수 쪽을 봐요 · 가로등은 입구 양옆(화단과 떨어지게)
+  [Math.PI/2,-Math.PI/2].forEach(a=>{[-.32,.32].forEach(o=>{const aa=a+o,bx=x+Math.cos(aa)*6.4,bz=z+Math.sin(aa)*6.4;G('bench',bx,.155,bz,2.2,Math.atan2(x-bx,z-bz));});});
+  [0,Math.PI].forEach(a=>{[-.2,.2].forEach(o=>{const aa=a+o;b.at(x+Math.cos(aa)*(r-.5),.155,z+Math.sin(aa)*(r-.5),0,()=>K_.lampPost(b,2.6,'black'));});});
+  // 게시판 (예전 자리)
+  b.at(x+Math.cos(-2.2)*(r+1.4),0,z+Math.sin(-2.2)*(r+1.4),Math.atan2(Math.cos(-2.2),Math.sin(-2.2))+Math.PI,()=>{b.cylB('logD',.08,.09,2.1,6,-1,0,0);b.cylB('logD',.08,.09,2.1,6,1,0,0);b.box('plankD',2.3,1.3,.1,0,1.45,0);b.box('paper',.6,.7,.02,-.55,1.45,.06);b.box('pink',.5,.45,.02,.15,1.55,.06);b.box('mint',.45,.55,.02,.72,1.4,.06);b.cone('roofR',1.6,.5,4,0,2.35,0,0,Math.PI/4,0);});},
  streetTree(b,x,z,i,c){b.cyl('dirt',.7,.7,.07,8,x,.12,z);if(!c){K().tree(b,x,z,1.25,['leaf','leafL','leaf'][i%3]);return;}const s=1.25;b.cylB('logD',.12*s,.18*s,1.4*s,6,x,0,z);b.ico(c[0],.95*s,x,2.05*s,z,1,.9,1,1);b.ico(c[1],.65*s,x+.55*s,1.75*s,z+.2*s,1,.9,1,1);b.ico(c[0],.55*s,x-.45*s,2.45*s,z+.25*s,1,.9,1,1);},
 };
 
@@ -75,7 +108,7 @@ const LAYOUTS={
  street:{name:'안1 미국 주택가 (메이플길·파인길)',build(){const L={lands:[roundRect(-117,-55,106,55,15,4,.8)],roads:[],walks:[],slots:[],plaza:[-100,0,11],piers:[{x:-111,z:0,ry:-Math.PI/2,L:12}],fac:[],streetTrees:[],lamps:[]};
   const XS=[];for(let i=0;i<13;i++)XS.push(-72+i*12);const ZA=-26,ZB=26;
   /* v260 바깥 고리길 = 모퉁이 반지름 11 둥근 고리 (예전: 직각 4개) */const rrp=(x0,z0,x1,z1,r,n)=>{const o=[];[[x1-r,z0+r,-90],[x1-r,z1-r,0],[x0+r,z1-r,90],[x0+r,z0+r,180]].forEach(([cx,cz,a0])=>{for(let i=0;i<=n;i++){const a=(a0+i*90/n)*Math.PI/180;o.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r]);}});return o;};
-  L.roads.push({pts:rrp(-85,ZA,85,ZB,11,7),closed:true,round:true},{pts:[[0,ZA],[0,ZB]]},{pts:[[-89,0],[-85,0]],dash:false,w:3.6,walk:false});
+  L.roads.push({pts:rrp(-85,ZA,85,ZB,11,7),closed:true,round:true},{pts:[[0,ZA],[0,ZB]]},{pts:[[-89,0],[-85,0]],dash:false,w:3.6,walk:false,conn:1});
   const add=(x,z,ry,back,street,n)=>L.slots.push({x,z,ry,back,street,n});
   // 메이플길(북쪽 길 ZA): 북쪽 줄 홀수 1~25(13), 남쪽 줄 짝수 2~24(12)
   let o=1,e=2;XS.forEach(x=>{add(x,ZA-OFF,0,'lake','메이플길',o);o+=2;});XS.filter(x=>x!==0).forEach(x=>{add(x,ZA+OFF,Math.PI,'yard','메이플길',e);e+=2;});
@@ -147,9 +180,9 @@ const NK_ISLAND50={LAYOUTS,Q,LOT,bake4,field4,houseVar,ROOFS,
   const S=NK_HOUSE.Builder(T),items=[],poi=[];const t0=performance.now();
   S.cyl('waterD',420,420,.06,48,0,-.11,0);
   L.lands.forEach(pts=>P.land(S,pts,{sea:6}));
-  if(L.plaza){P.plaza(S,...L.plaza);poi.push({type:'plaza',x:L.plaza[0],z:L.plaza[1],r:L.plaza[2]});}
+  const glb=[];const PV=o.plazaV||'dev';if(L.plaza){if(PV==='old'||key!=='street')P.plaza(S,...L.plaza);else{Q.plaza2(S,...L.plaza,PV,glb);/* 광장 입구: 길 풀띠를 건너는 판 (윗면 .11 · 풀띠 .1·연석 .115와 겹치지 않게 연석 앞에서 끝) */S.box('sand',1.5,.05,4.0,L.plaza[0]+L.plaza[2]+.05+(PV==='garden'?-.4:0)+.0,.085,L.plaza[1]);}poi.push({type:'plaza',x:L.plaza[0],z:L.plaza[1],r:L.plaza[2]});}
   L.walks.forEach(p=>P.path(S,p,2.4,'sand'));
-  L.roads.forEach(r=>{Q.road(S,r.pts,r.closed,{w:r.w,dash:r.dash,walk:r.walk,round:r.round});if(r.bulb){S.cyl('grass',3.6,3.6,.06,20,r.bulb[0],.13,r.bulb[1]);k.tree(S,r.bulb[0],r.bulb[1],1.2,'leafL');k.flowers(S,r.bulb[0]-1.4,r.bulb[1]+2.2,4,.35,3);}});
+  L.roads.forEach(r=>{if(r.conn&&PV!=='old')return;Q.road(S,r.pts,r.closed,{w:r.w,dash:r.dash,walk:r.walk,round:r.round});if(r.bulb){S.cyl('grass',3.6,3.6,.06,20,r.bulb[0],.13,r.bulb[1]);k.tree(S,r.bulb[0],r.bulb[1],1.2,'leafL');k.flowers(S,r.bulb[0]-1.4,r.bulb[1]+2.2,4,.35,3);}});
   L.piers.forEach(p=>{P.pier(S,p.x,p.z,p.ry,p.L);const ex=p.x+Math.sin(p.ry)*p.L,ez=p.z+Math.cos(p.ry)*p.L;poi.push({type:'pier',x:ex,z:ez,x0:p.x,z0:p.z});});
   const tintAt=(x,z)=>{if(!L.tint)return null;const t=L.tint.find(q=>Math.hypot(q[0]-x,q[1]-z)<.5);return t?t[2]:null;};
   L.streetTrees.forEach(([x,z],i)=>{const t=tintAt(x,z);Q.streetTree(S,x,z,i,t);});L.lamps.forEach(([x,z])=>Q.lamp(S,x,z));
@@ -200,7 +233,7 @@ const NK_ISLAND50={LAYOUTS,Q,LOT,bake4,field4,houseVar,ROOFS,
   let pads=null;if(padL.length){const PB=NK_HOUSE.Builder(T);P.vacant(PB,0,0,0);const pg=PB.done().geo;const im=new T.InstancedMesh(pg,A.mat,padL.length);im.name='lotPads';im.receiveShadow=true;im.castShadow=false;const O=new T.Object3D(),byN={};
    const put=(i,on)=>{const h=padL[i];O.position.set(h.wx,0,h.wz);O.rotation.set(0,h.ry,0);O.scale.setScalar(on?1:0);O.updateMatrix();im.setMatrixAt(i,O.matrix);};padL.forEach((h,i)=>{byN[L.slots[h.slot].n]=i;put(i,true);});im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere&&im.computeBoundingSphere();im.frustumCulled=false;root.add(im);
    const hid=new Set();pads={mesh:im,set(n,on){const i=byN[n];if(i==null)return;if(on===!hid.has(n))return;if(on)hid.delete(n);else hid.add(n);put(i,on);im.instanceMatrix.needsUpdate=true;},hidden:()=>[...hid]};}
-  return {group:root,layout:L,slots:slotInfo,poi,impostor,pads,info:{layout:key,name:LAYOUTS[key].name,slots:L.slots.length,houses:items.filter(h=>h.house).length,nearHouses:nNearH,impostors:nImp,nearFarms:nNearF,liteFarms:nLiteF,mode,farLots:nFarLot,chunks:nChunks,staticTris:Math.round(st.geo.attributes.position.count/3),msBuild:+tBuild.toFixed(0),msMerge:+tMerge.toFixed(0)}};},
+  return {group:root,layout:L,slots:slotInfo,poi,glb,impostor,pads,info:{layout:key,name:LAYOUTS[key].name,slots:L.slots.length,houses:items.filter(h=>h.house).length,nearHouses:nNearH,impostors:nImp,nearFarms:nNearF,liteFarms:nLiteF,mode,farLots:nFarLot,chunks:nChunks,staticTris:Math.round(st.geo.attributes.position.count/3),msBuild:+tBuild.toFixed(0),msMerge:+tMerge.toFixed(0)}};},
 };
 (typeof window!=='undefined'?window:globalThis).NK_ISLAND50=NK_ISLAND50;
 })();
