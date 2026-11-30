@@ -111,3 +111,27 @@ body.hsOpen #hsBtn,body.hsOpen #houseBack,body.hsOpen #hfBag,body.hsOpen #hfAct,
 #hsWin .hsPick .gr.one{grid-template-columns:1fr 1.4fr;align-items:center}
 #hsWin .hsPick .gr.one .hsIt{cursor:default}
 #hsWin .hsPick .go{border:0;background:#a3562e;color:#fff;font:800 13px/1.2 system-ui,sans-serif;padding:12px 8px;border-radius:12px;cursor:pointer}
+/* v261 꾸미기 = 가격 단계 (싼 장식부터 · 앞 단계를 모두 사면 다음 단계) · 사면 제자리에 */
+#hsWin .hsZone button i{font-style:normal;font-weight:700;opacity:.75;font-size:11px}
+#hsWin .hsTier{background:#fff;border:1.5px solid #f0dfbd;border-radius:14px;padding:8px}
+#hsWin .hsTier .th{display:flex;align-items:baseline;gap:6px;margin:0 2px 6px}
+#hsWin .hsTier .th b{font-size:13px;color:#7a4a22}
+#hsWin .hsTier .th small{font-size:11px;color:#a07a50;font-weight:700}
+#hsWin .hsTier .th em{margin-left:auto;font-style:normal;font-size:11px;font-weight:800;color:#b0622e;white-space:nowrap}
+#hsWin .hsTier.done{border-color:#cfe6bd;background:#fbfef8}
+#hsWin .hsTier.done .th em{color:#4f9a38}
+#hsWin .hsTier.lk{background:#f7f2e9;border-style:dashed}
+#hsWin .hsTier.lk .th em{color:#9a8a70}
+#hsWin .hsTier .gr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#hsWin .hsIt2{border:1.5px solid #ecdcc0;background:#fffdf8;border-radius:12px;padding:5px 3px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;color:#3b2a1a}
+#hsWin .hsIt2>img{width:50px;height:50px;object-fit:contain}
+#hsWin .hsIt2>img.g{filter:grayscale(1) opacity(.45)}
+#hsWin .hsIt2 b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#hsWin .hsIt2 small{font-size:10.5px;color:#8a7458;white-space:nowrap;font-weight:700;line-height:24px}
+#hsWin .hsIt2 small.ok{color:#4f9a38}
+#hsWin .hsIt2.own{border-color:#cfe6bd;background:#f6fcf1}
+#hsWin .hsIt2.lk{background:#f4efe6;border-color:#e6dccb}
+#hsWin .hsIt2 .buy{border:0;background:#a3562e;color:#fff;font:800 12px/1 system-ui,sans-serif;padding:6px 8px;border-radius:9px;cursor:pointer;white-space:nowrap;min-height:24px;box-shadow:0 2px 0 #7a3c1c}
+#hsWin .hsIt2 .buy.poor{background:#c9b49a;box-shadow:0 2px 0 #a8937a}
+#hsWin .hsIt2 .buy:active{transform:translateY(1px);box-shadow:none}
+#hsWin .hsIt2 .buy .hsC{filter:drop-shadow(0 0 1px #0004)}

@@ -90,6 +90,14 @@ const inPoly=(x,z,pts)=>{let ins=false;for(let i=0,j=pts.length-1;i<pts.length;j
 const segD=(px,pz,a,c)=>{const dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((px-a[0])*dx+(pz-a[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(px-a[0]-dx*t,pz-a[1]-dz*t);};
 const edgeD=(x,z,pts)=>{let m=1e9;for(let i=0;i<pts.length;i++)m=Math.min(m,segD(x,z,pts[i],pts[(i+1)%pts.length]));return m;};
 let PIER=null;
+function islBlocked(x,z){if(farmG&&F()){const lp=farmLocal(x,z),h=farmHalf()+.35;if(Math.abs(lp[0])<h&&Math.abs(lp[1])<h)return true;}if(rfBlock(x,z))return true;try{if(W.NK_HSTAGE&&W.NK_HSTAGE.block(x,z))return true;}catch(e){}try{if(W.NK_COOK2&&W.NK_COOK2.block(x,z))return true;}catch(e){}return false;}
+// v261 섬 안전망: 어떤 이유로든 섬 땅 밖(바다·섬 밖 빈 맵·숫자 오류)에 서 있으면 마지막으로 서 있던 땅으로 돌려놓고, 집·텃밭 안에 갇히면 가장 가까운 빈 땅으로 빼내요
+const ISF={lg:null,n:0,un:0,log:[]};
+function islSafe(){const me=G('me');if(!me||!me.o||!LAND)return;const p=me.o.position;const ok=isFinite(p.x)&&isFinite(p.z)&&p.x<-600&&onLand(p.x,p.z);
+ if(ok&&!islBlocked(p.x,p.z)){ISF.lg=[p.x,p.z];return;}
+ if(ok){/* 집·텃밭 안: 가까운 빈 땅 찾기 */for(let r=.4;r<=8;r+=.4)for(let a=0;a<24;a++){const x=p.x+Math.cos(a/24*6.283)*r,z=p.z+Math.sin(a/24*6.283)*r;if(onLand(x,z)&&!islBlocked(x,z)){p.x=x;p.z=z;ISF.un++;if(ISF.log.length<20)ISF.log.push(['out',+x.toFixed(1),+z.toFixed(1)]);return;}}return;}
+ const to=ISF.lg||null;if(ISF.log.length<20)ISF.log.push(['back',+(+p.x).toFixed(1),+(+p.z).toFixed(1)]);ISF.n++;if(to){p.x=to[0];p.z=to[1];p.y=.1;}else{try{spawn();}catch(e){}}}
+W.__nkIslSafe=ISF;
 function onLand(wx,wz){if(!LAND)return false;const x=wx-OX,z=wz;if(PIER&&x<PIER.x1&&x>PIER.x0&&Math.abs(z-PIER.z)<1.1)return true;return inPoly(x,z,LAND)&&edgeD(x,z,LAND)>1.2;}
 function groundY(wx,wz){if(!onLand(wx,wz))return -.2;if(PLZ&&Math.hypot(wx-OX-PLZ[0],wz-PLZ[1])<PLZ[2]+.3)return .17;return .1;}
 let PLZ=null;
@@ -119,7 +127,11 @@ function buildIsland(){
  buildMarkers();
  W.__nkHouseY=groundY;
  // 걷기: 섬 땅 위에서만 · 내 텃밭 울타리는 못 들어가요
- try{W.__nkHF.wrapWalk(_w=>function(x,z){if(x<-600){if(!onLand(x,z))return false;if(farmG){const lp=farmLocal(x,z),h=farmHalf()+.35;if(Math.abs(lp[0])<h&&Math.abs(lp[1])<h)return false;}if(rfBlock(x,z))return false;try{if(W.NK_HSTAGE&&W.NK_HSTAGE.block(x,z))return false;}catch(e){}try{if(W.NK_COOK2&&W.NK_COOK2.block(x,z))return false;}catch(e){}return true;}return _w.apply(this,arguments);});}catch(e){console.warn('[farm] walk',e);}
+ /* v261 섬 밖으로 사라지던 문제: 게임 이동은 '지금 자리가 막혀 있으면(갇힘) 다음 자리를 검사하지 않고' 움직여요.
+    섬에서는 내 집 창이 열려 있거나, 이웃이 들어와 그 집·텃밭이 내 발밑에 생기면 지금 자리가 막힘 → 땅 검사 없이 집 벽을 뚫고 바다·빈 맵까지 걸어 나갔어요.
+    → 지금 서 있는 자리는 땅 위면 늘 '서 있을 수 있음'(갇힘 없음) · 막힌 칸 안에 있을 때는 땅 위로만 빠져나가요 · 집 창이 열린 동안은 안 움직여요 */
+ try{W.__nkHF.wrapWalk(_w=>function(x,z){if(x<-600){if(!onLand(x,z))return false;const me=G('me'),c=me&&me.o&&me.o.position;if(c&&x===c.x&&z===c.z)return true;
+  try{if(W.NK_HSTAGE&&W.NK_HSTAGE.open_)return false;}catch(e){}if(islBlocked(x,z)&&!(c&&islBlocked(c.x,c.z)))return false;return true;}return _w.apply(this,arguments);});}catch(e){console.warn('[farm] walk',e);}
  try{const cam=G('cam');cam.far=Math.max(cam.far,700);cam.updateProjectionMatrix();}catch(e){}
  LOG('island',JSON.stringify(I.info));}
 function farmLocal(x,z){const s=SLOTS[(F().lot|0)-1];const [fx,fz]=lw(s,0,-9.0);const dx=x-fx,dz=z-fz,c=Math.cos(s.ry),sn=Math.sin(s.ry);return [dx*c-dz*sn,dx*sn+dz*c];}
@@ -409,16 +421,24 @@ function plantCost(k){const c=CR[k],e=emptyIdx().length;if(!c||!e)return {n:0,co
 function barRender(force){if(!bar)return;const f=F();if(!f)return;if(!barSel||!seedOk(CR[barSel]))barSel=(f.last&&seedOk(CR[f.last]))?f.last:'onion';
  const r=readyIdx().length,e=emptyIdx().length,c=CR[barSel],pc=plantCost(barSel),coins=S_().coins|0,lvN=lv(),sb=f.seeds.strawberry|0;
  const key=[barSel,r,e,pc.n,pc.cost,lvN,sb,innerWidth<700].join('|');if(!force&&key===barKey)return;barKey=key;
- const mob=innerWidth<700;
+ const mob=innerWidth<700;{const sc0=bar.querySelector('.sc');if(sc0&&bar._scrolled)bar._sl=sc0.scrollLeft;}/* v261 휠·끌기로 넘긴 자리도 다시 그릴 때 그대로 */
  const pTxt=!e?'빈 칸이 없어요':pc.n?(c.box?`${pc.n}칸 · 씨앗 ${pc.n}개`:`${pc.n}칸 · ${coinI}${num(pc.cost)}`):(c.box?'씨앗이 없어요':'골드가 모자라요');
  bar.innerHTML=`<div class="hd"><b>🌱 씨앗 고르기</b><span>→ 빈 칸을 쓱 그어요</span></div><button type="button" class="x" data-a="x" aria-label="크게 보기 닫기">✕</button>
- <div class="sc">${CROPS.map(barCard).join('')}</div>
+ <div class="scW"><div class="sc">${CROPS.map(barCard).join('')}</div><button type="button" class="scA l" data-a="sl" aria-label="앞 작물">‹</button><button type="button" class="scA r" data-a="sr" aria-label="다음 작물">›</button></div>
  <button type="button" class="ha" data-a="ha" ${r?'':'disabled'}><span>🧺 모두 수확</span><i>${r}칸</i></button>
  <button type="button" class="pa" data-a="pa" ${e&&pc.n?'':'disabled'}><span>🌱 빈 칸 모두 심기</span><i>${pTxt}</i></button>`;
  if(!bar._scrolled){const on=bar.querySelector('.sd.on');if(on){const sc=bar.querySelector('.sc');sc.scrollLeft=Math.max(0,on.offsetLeft-sc.clientWidth/2+on.offsetWidth/2);}bar._scrolled=1;}
- else if(bar._sl!=null){bar.querySelector('.sc').scrollLeft=bar._sl;}}
+ else if(bar._sl!=null){bar.querySelector('.sc').scrollLeft=bar._sl;}scEdge();}
+// v261 PC 작물 바: 화면이 좁으면 옆으로 넘겨요 — 마우스 휠(세로 휠도 가로로)·누른 채 끌기·양끝 ‹ › 버튼 (휴대폰은 손가락으로 밀기 그대로)
+function scEdge(){if(!bar)return;const w=bar.querySelector('.scW'),sc=w&&w.querySelector('.sc');if(!sc)return;const mx=sc.scrollWidth-sc.clientWidth;w.classList.toggle('cl',sc.scrollLeft>2);w.classList.toggle('cr',sc.scrollLeft<mx-2);}
+function scBind(){if(bar._scB)return;bar._scB=1;bar.addEventListener('scroll',()=>scEdge(),true);addEventListener('resize',()=>scEdge());
+ bar.addEventListener('wheel',e=>{const sc=e.target.closest&&e.target.closest('.sc');if(!sc||sc.scrollWidth<=sc.clientWidth+1)return;let d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(!d)return;if(e.deltaMode===1)d*=32;else if(e.deltaMode===2)d*=sc.clientWidth;e.preventDefault();sc.scrollLeft+=d;},{passive:false});
+ let D=null;bar.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const sc=e.target.closest('.sc');if(!sc)return;D={x:e.clientX,sl:sc.scrollLeft,sc,mv:0};});
+ addEventListener('pointermove',e=>{if(!D)return;const dx=e.clientX-D.x;if(!D.mv&&Math.abs(dx)>6){D.mv=1;D.sc.classList.add('drag');}if(D.mv)D.sc.scrollLeft=D.sl-dx;});
+ addEventListener('pointerup',()=>{if(!D)return;if(D.mv){D.sc.classList.remove('drag');bar._noClick=performance.now();}D=null;});
+ bar.addEventListener('click',e=>{if(bar._noClick&&performance.now()-bar._noClick<250){e.stopPropagation();e.preventDefault();}},true);}
 function onBar(ev){const b=ev.target.closest('button');if(!b)return;const a=b.dataset.a;bar._sl=bar.querySelector('.sc').scrollLeft;
- if(a==='x'){zoomSet(false);return;}if(a==='ha'){harvestAll();return;}if(a==='pa'){plantAll(barSel);return;}if(b.dataset.k)barPick(b.dataset.k);}
+ if(a==='x'){zoomSet(false);return;}if(a==='sl'||a==='sr'){const sc=bar.querySelector('.sc');sc.scrollBy({left:(a==='sl'?-1:1)*Math.max(120,sc.clientWidth*.8),behavior:'smooth'});return;}if(a==='ha'){harvestAll();return;}if(a==='pa'){plantAll(barSel);return;}if(b.dataset.k)barPick(b.dataset.k);}
 function plantAll(k){if(pAllBusy)return;const f=F(),S=S_(),c=CR[k];if(!f||!c||!seedOk(c))return;const em=emptyIdx();if(!em.length){hint('빈 칸이 없어요',1400);return;}
  const pc=plantCost(k);if(!pc.n){hint(c.box?'🍓 딸기 씨앗이 없어요':`🪙 골드가 모자라요 · ${c.n} 씨앗은 ${num(c.seed)}골드예요`,1800);return;}
  pAllBusy=true;BATCH++;let n=0;const t=now();
@@ -427,7 +447,7 @@ function plantAll(k){if(pAllBusy)return;const f=F(),S=S_(),c=CR[k];if(!f||!c||!s
  f.last=k;BATCH_D=1;batchEnd();pAllBusy=false;sfx('coin');barRender(1);
  hint(`<img class="hfti" src="${ICO(k)}" alt=""> <b>${c.n} ${n}칸</b> 심었어요${c.box?'':` · ${coinI}${num(n*c.seed)}`}${n<em.length?` <small>(${c.box?'씨앗':'골드'}이 모자라 ${em.length-n}칸은 비워 뒀어요)</small>`:''}`,2600);}
 function barTick(){const f=F();const am=G('anyModal');const want=!!(f&&farmG&&FC.req&&FC.k>.45&&!panelOpen()&&!(am&&am())&&G('started'));
- if(!bar&&want){bar=document.createElement('div');bar.id='hfBar';document.body.appendChild(bar);bar.addEventListener('click',onBar);bar.addEventListener('pointerdown',e=>e.stopPropagation());bar.querySelector;barRender(1);}
+ if(!bar&&want){bar=document.createElement('div');bar.id='hfBar';document.body.appendChild(bar);bar.addEventListener('click',onBar);bar.addEventListener('pointerdown',e=>e.stopPropagation());scBind();bar.querySelector;barRender(1);}
  if(!bar)return;const was=barOn();if(want!==was){bar.classList.toggle('on',want);document.body.classList.toggle('hfBarOn',want);if(want){bar._scrolled=0;barRender(1);if(!barTick._h){barTick._h=1;hint(innerWidth<700?'씨앗을 고른 채로 빈 칸을 <b>쓱 그으면</b><br>지나간 칸에 모두 심어요 · 다 자란 칸(✓)을<br>그으면 <b>한 번에 수확</b>해요':'씨앗을 고른 채로 빈 칸을 <b>쓱 그으면</b> 지나간 칸에 모두 심어요 · 다 자란 칸(✓)을 그으면 <b>한 번에 수확</b> · 마우스는 누른 채로 끌기',4600);}}else if(SW)swEnd(null);}
  if(want){barRender(0);const r=bar.getBoundingClientRect();BARG.on=true;BARG.bot=innerHeight-r.top+8;BARG.top=innerWidth<700?150:96;}else BARG.on=false;}
 // ── 긋기 ──
@@ -506,6 +526,7 @@ function spawn(){const me=G('me');const f=F();let x,z,a;
  me.o.position.set(x,.1,z);me.dir=a;me.o.rotation.y=a;/* 선착장 도착: 광장 가로등이 캐릭터를 가리지 않게 카메라를 살짝 비스듬히 */try{W.__nkHF.setYaw(a+Math.PI+(f&&lotOf(f.lot)?0:.5));}catch(e){}if(f&&lotOf(f.lot)&&hs)try{const mob=innerWidth<760||innerHeight>innerWidth;W.__nkHF.setCam(.3,mob?(innerHeight<720?18:16):14);}catch(e){}}
 function boot(){GC.cam=G('cam');GC.scene=G('scene');mkTex();PG=new T.PlaneGeometry(1,1);PG.translate(0,.5,0);buildIsland();mkParts();if(F()){sanitize();buildFarmObj(false);}hideLake();setInterval(()=>{try{hideLake();}catch(e){}},1000);
  spawn();try{const S=S_();S.vehRide=0;}catch(e){}
+ try{G('FHOOK').push(()=>{try{islSafe();}catch(e){}});}catch(e){}
  const cv=G('R')&&G('R').domElement||$('world');(cv||document).addEventListener('pointerdown',onDown,{passive:true});(cv||document).addEventListener('pointerup',onUp,{passive:true});
  try{G('FHOOK').push(()=>{try{frame();}catch(e){if(!frame._e){frame._e=1;console.warn('[farm] frame',e);}}});}catch(e){setInterval(frame,33);}
  /* v259: 섬 반짝임(깊이 겹침) — 카메라가 높을수록 앞 자르기 면(near)을 멀리 둬서 깊이 정밀도를 올려요. 걸을 때 0.3 안팎, 하늘 탈것 45m에서 2.3 (0.1이면 먼 바닥 층이 서로 번갈아 보였어요) */

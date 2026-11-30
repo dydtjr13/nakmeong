@@ -191,3 +191,17 @@ body.hfBarOn #mMain,body.hfBarOn #bMenu51{visibility:hidden!important}
 #hfChips .hfc i.rg::after{content:'';position:absolute;inset:4px;border-radius:50%;background:#fffaf0}
 #hfChips .hfc.g.c{padding:3px;border-radius:50%}
 #hfChips .hfc.g.c i.rg{width:16px;height:16px;margin:0}
+
+/* v261 작물 바 옆으로 넘기기: PC(700~1599)는 작물 줄을 한 줄 통째로 쓰고 버튼은 아래 줄 · 양끝 ‹ › · 넘길 게 남은 쪽은 흐리게 */
+#hfBar .scW{grid-area:sc;position:relative;min-width:0}
+#hfBar .sc{cursor:grab}#hfBar .sc.drag{cursor:grabbing;scroll-snap-type:none}#hfBar .sc.drag .sd{pointer-events:none}
+#hfBar .scA{display:none;position:absolute;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:#5a4632e6;color:#fff;font:900 22px/1 system-ui,sans-serif;padding:0 0 3px;cursor:pointer;box-shadow:0 3px 10px #0004;z-index:2}
+#hfBar .scA.l{left:-6px}#hfBar .scA.r{right:-6px}
+#hfBar .scW::before,#hfBar .scW::after{content:'';position:absolute;top:0;bottom:0;width:28px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:1}
+#hfBar .scW::before{left:0;background:linear-gradient(90deg,#fffaf0,#fffaf000)}#hfBar .scW::after{right:0;background:linear-gradient(-90deg,#fffaf0,#fffaf000)}
+#hfBar .scW.cl::before,#hfBar .scW.cr::after{opacity:1}
+@media (min-width:700px){#hfBar .scW.cl .scA.l,#hfBar .scW.cr .scA.r{display:block}}
+@media (min-width:700px) and (max-width:1599px){
+ #hfBar{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 30px;grid-template-areas:"sc sc x" "ha pa pa";row-gap:8px}
+ #hfBar .x{align-self:start}
+}
