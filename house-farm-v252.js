@@ -104,7 +104,7 @@ let PGL=null;function plazaGLB(list,tries){if(!list.length)return;const GL=G('GL
 function buildIsland(){
  const mine=(F()||{}).lot|0;
  const plots=[];for(let i=0;i<50;i++)plots.push({vacant:true,padOut:true});/* v255: 빈 집터 흙판은 따로 — 집이 올라간 집터만 숨겨요 */
- const PV=W.NK_PLAZA_V||(/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&localStorage.getItem('nkPlazaV'))||'dev';/* v260 분수 광장: 'dev' 다듬은 광장 · 'garden' 정원 · 'old' 예전 */
+ const PV=W.NK_PLAZA_V||'dev';/* v260 분수 광장: 'dev' 다듬은 광장 · 'garden' 정원 · 'old' 예전 */
  I=W.NK_ISLAND50.build(T,{layout:'street',plots,mode:'merged',chunk:28,treeGrid:3.6,plazaV:PV});if(PV==='dev'&&I.layout.plaza)PLZ=I.layout.plaza.slice(0,2).concat([I.layout.plaza[2]+.35]);
  try{plazaGLB(I.glb||[]);}catch(e){console.warn('[farm] plaza glb',e);}
  ISL=I.group;ISL.position.x=OX;ISL.userData.noMerge=1;ISL.name='houseIsland';
