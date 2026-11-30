@@ -90,6 +90,14 @@ const inPoly=(x,z,pts)=>{let ins=false;for(let i=0,j=pts.length-1;i<pts.length;j
 const segD=(px,pz,a,c)=>{const dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((px-a[0])*dx+(pz-a[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(px-a[0]-dx*t,pz-a[1]-dz*t);};
 const edgeD=(x,z,pts)=>{let m=1e9;for(let i=0;i<pts.length;i++)m=Math.min(m,segD(x,z,pts[i],pts[(i+1)%pts.length]));return m;};
 let PIER=null;
+function islBlocked(x,z){if(farmG&&F()){const lp=farmLocal(x,z),h=farmHalf()+.35;if(Math.abs(lp[0])<h&&Math.abs(lp[1])<h)return true;}if(rfBlock(x,z))return true;try{if(W.NK_HSTAGE&&W.NK_HSTAGE.block(x,z))return true;}catch(e){}try{if(W.NK_COOK2&&W.NK_COOK2.block(x,z))return true;}catch(e){}return false;}
+// v261 섬 안전망: 어떤 이유로든 섬 땅 밖(바다·섬 밖 빈 맵·숫자 오류)에 서 있으면 마지막으로 서 있던 땅으로 돌려놓고, 집·텃밭 안에 갇히면 가장 가까운 빈 땅으로 빼내요
+const ISF={lg:null,n:0,un:0,log:[]};
+function islSafe(){const me=G('me');if(!me||!me.o||!LAND)return;const p=me.o.position;const ok=isFinite(p.x)&&isFinite(p.z)&&p.x<-600&&onLand(p.x,p.z);
+ if(ok&&!islBlocked(p.x,p.z)){ISF.lg=[p.x,p.z];return;}
+ if(ok){/* 집·텃밭 안: 가까운 빈 땅 찾기 */for(let r=.4;r<=8;r+=.4)for(let a=0;a<24;a++){const x=p.x+Math.cos(a/24*6.283)*r,z=p.z+Math.sin(a/24*6.283)*r;if(onLand(x,z)&&!islBlocked(x,z)){p.x=x;p.z=z;ISF.un++;if(ISF.log.length<20)ISF.log.push(['out',+x.toFixed(1),+z.toFixed(1)]);return;}}return;}
+ const to=ISF.lg||null;if(ISF.log.length<20)ISF.log.push(['back',+(+p.x).toFixed(1),+(+p.z).toFixed(1)]);ISF.n++;if(to){p.x=to[0];p.z=to[1];p.y=.1;}else{try{spawn();}catch(e){}}}
+W.__nkIslSafe=ISF;
 function onLand(wx,wz){if(!LAND)return false;const x=wx-OX,z=wz;if(PIER&&x<PIER.x1&&x>PIER.x0&&Math.abs(z-PIER.z)<1.1)return true;return inPoly(x,z,LAND)&&edgeD(x,z,LAND)>1.2;}
 function groundY(wx,wz){if(!onLand(wx,wz))return -.2;if(PLZ&&Math.hypot(wx-OX-PLZ[0],wz-PLZ[1])<PLZ[2]+.3)return .17;return .1;}
 let PLZ=null;
@@ -119,7 +127,11 @@ function buildIsland(){
  buildMarkers();
  W.__nkHouseY=groundY;
  // 걷기: 섬 땅 위에서만 · 내 텃밭 울타리는 못 들어가요
- try{W.__nkHF.wrapWalk(_w=>function(x,z){if(x<-600){if(!onLand(x,z))return false;if(farmG){const lp=farmLocal(x,z),h=farmHalf()+.35;if(Math.abs(lp[0])<h&&Math.abs(lp[1])<h)return false;}if(rfBlock(x,z))return false;try{if(W.NK_HSTAGE&&W.NK_HSTAGE.block(x,z))return false;}catch(e){}try{if(W.NK_COOK2&&W.NK_COOK2.block(x,z))return false;}catch(e){}return true;}return _w.apply(this,arguments);});}catch(e){console.warn('[farm] walk',e);}
+ /* v261 섬 밖으로 사라지던 문제: 게임 이동은 '지금 자리가 막혀 있으면(갇힘) 다음 자리를 검사하지 않고' 움직여요.
+    섬에서는 내 집 창이 열려 있거나, 이웃이 들어와 그 집·텃밭이 내 발밑에 생기면 지금 자리가 막힘 → 땅 검사 없이 집 벽을 뚫고 바다·빈 맵까지 걸어 나갔어요.
+    → 지금 서 있는 자리는 땅 위면 늘 '서 있을 수 있음'(갇힘 없음) · 막힌 칸 안에 있을 때는 땅 위로만 빠져나가요 · 집 창이 열린 동안은 안 움직여요 */
+ try{W.__nkHF.wrapWalk(_w=>function(x,z){if(x<-600){if(!onLand(x,z))return false;const me=G('me'),c=me&&me.o&&me.o.position;if(c&&x===c.x&&z===c.z)return true;
+  try{if(W.NK_HSTAGE&&W.NK_HSTAGE.open_)return false;}catch(e){}if(islBlocked(x,z)&&!(c&&islBlocked(c.x,c.z)))return false;return true;}return _w.apply(this,arguments);});}catch(e){console.warn('[farm] walk',e);}
  try{const cam=G('cam');cam.far=Math.max(cam.far,700);cam.updateProjectionMatrix();}catch(e){}
  LOG('island',JSON.stringify(I.info));}
 function farmLocal(x,z){const s=SLOTS[(F().lot|0)-1];const [fx,fz]=lw(s,0,-9.0);const dx=x-fx,dz=z-fz,c=Math.cos(s.ry),sn=Math.sin(s.ry);return [dx*c-dz*sn,dx*sn+dz*c];}
@@ -514,6 +526,7 @@ function spawn(){const me=G('me');const f=F();let x,z,a;
  me.o.position.set(x,.1,z);me.dir=a;me.o.rotation.y=a;/* 선착장 도착: 광장 가로등이 캐릭터를 가리지 않게 카메라를 살짝 비스듬히 */try{W.__nkHF.setYaw(a+Math.PI+(f&&lotOf(f.lot)?0:.5));}catch(e){}if(f&&lotOf(f.lot)&&hs)try{const mob=innerWidth<760||innerHeight>innerWidth;W.__nkHF.setCam(.3,mob?(innerHeight<720?18:16):14);}catch(e){}}
 function boot(){GC.cam=G('cam');GC.scene=G('scene');mkTex();PG=new T.PlaneGeometry(1,1);PG.translate(0,.5,0);buildIsland();mkParts();if(F()){sanitize();buildFarmObj(false);}hideLake();setInterval(()=>{try{hideLake();}catch(e){}},1000);
  spawn();try{const S=S_();S.vehRide=0;}catch(e){}
+ try{G('FHOOK').push(()=>{try{islSafe();}catch(e){}});}catch(e){}
  const cv=G('R')&&G('R').domElement||$('world');(cv||document).addEventListener('pointerdown',onDown,{passive:true});(cv||document).addEventListener('pointerup',onUp,{passive:true});
  try{G('FHOOK').push(()=>{try{frame();}catch(e){if(!frame._e){frame._e=1;console.warn('[farm] frame',e);}}});}catch(e){setInterval(frame,33);}
  /* v259: 섬 반짝임(깊이 겹침) — 카메라가 높을수록 앞 자르기 면(near)을 멀리 둬서 깊이 정밀도를 올려요. 걸을 때 0.3 안팎, 하늘 탈것 45m에서 2.3 (0.1이면 먼 바닥 층이 서로 번갈아 보였어요) */

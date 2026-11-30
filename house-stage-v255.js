@@ -143,7 +143,7 @@ function inHouse(g,stage,x,z){const dx=x-g.position.x,dz=z-g.position.z,c=Math.c
 // ── 다른 스크립트가 부르는 곳 ──
 let OPEN=false;
 const API={
- block(x,z){if(OPEN)return true;if(MY.g&&inHouse(MY.g,st(),x,z))return true;for(const r of PH.values())if(r.g&&inHouse(r.g,r.st,x,z))return true;return false;},
+ block(x,z){/* v261: 창이 열려 있을 때 멈추는 건 섬 걷기(house-farm)에서 해요 — 예전엔 여기서 모든 자리를 막아 '갇힘'→자유 이동이 됐어요 */if(MY.g&&inHouse(MY.g,st(),x,z))return true;for(const r of PH.values())if(r.g&&inHouse(r.g,r.st,x,z))return true;return false;},
  tap(RC){if(MY.hit&&RC.intersectObject(MY.hit,false).length){open('house');return true;}for(const r of PH.values()){if(r.hit&&RC.intersectObject(r.hit,false).length){mini(`🏠 <b>${esc(r.nick)}</b>님의 집 · ${r.st}단계 ${STG[r.st].n}`,1800);return true;}}return false;},
  act(p){const lot=myLot();if(!lot)return null;const s=FU().slot(lot);if(!s)return null;const [x,z]=FU().lw(s,0,HZ+2.5);if(Math.hypot(p.x-x,p.z-z)>8.5)return null;const n=st();
   if(n)return `🏠 내 집 <i>${n}단계</i>`;if(lv()>=LV_MIN)return `🏠 집 짓기 <i>${coinI}${num(costOf(1))}</i>`;return null;},
