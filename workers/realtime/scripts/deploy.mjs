@@ -2,6 +2,7 @@
 // 이 워커는 v45 때 `exports` 메타데이터로 올라가서, wrangler 의 `migrations` 방식으로는 덮어쓸 수 없다.
 // 사용: CLOUDFLARE_API_TOKEN=... node scripts/deploy.mjs
 import { readFile } from "node:fs/promises";
+import { collectModules } from "./modules.mjs";
 
 const ACCOUNT = "0dd46e415e6622db15aec7a31865b350";
 const SCRIPT = "fishcozy-realtime";
@@ -30,7 +31,11 @@ if (PW) {
 } else console.log("ADMIN_PASSWORD 없음 → 기존 워커 시크릿 유지");
 const form = new FormData();
 form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
-for (const name of ["index.js", "protocol.js", "game.js"]) {
+// v267: 올릴 모듈을 손으로 적지 않고 index.js 에서 시작해 상대 경로 import 를 따라가며 모아요.
+//       (v266 때 새 파일 veh-catalog.mjs 를 목록에 안 적어서 배포가 400 으로 실패했어요)
+const modules = await collectModules(dir, "index.js");
+console.log("올릴 모듈:", modules.join(", "));
+for (const name of modules) {
   const code = await readFile(new URL(name, dir));
   form.append(name, new Blob([code], { type: "application/javascript+module" }), name);
 }
