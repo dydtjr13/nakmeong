@@ -83,7 +83,7 @@ const Q={
    b.at(bx,.51,bz,0,()=>{if(i%2)K_.tree(b,0,0,1.05,['leaf','leafL'][i>>1]);else{b.cylB('logD',.1,.15,1.5,6,0,0,0);for(let q=0;q<3;q++)b.cone(q%2?'leafD':'leaf',(.95-q*.24)*1.15,1.1,7,0,1.7+q*.62,0);}for(let q=0;q<6;q++){const aa=q/6*TAU+.3;K_.bush(b,.34,Math.cos(aa)*1.15,Math.sin(aa)*1.15,q%2?'leafD':'leaf',0);}});
    for(let q=0;q<12;q++){const aa=q/12*TAU,rr=q%2?.75:1.3;G(fl[(q+i)%6],bx+Math.cos(aa)*rr,.51,bz+Math.sin(aa)*rr,2.6,aa);}}
   // 벤치 4개: 입구(동·서) 사이 남·북에 2개씩, 분수 쪽을 봐요 · 가로등은 입구 양옆(화단과 떨어지게)
-  [Math.PI/2,-Math.PI/2].forEach(a=>{[-.32,.32].forEach(o=>{const aa=a+o,bx=x+Math.cos(aa)*6.4,bz=z+Math.sin(aa)*6.4;G('bench',bx,.155,bz,2.2,Math.atan2(x-bx,z-bz));});});
+  [Math.PI/2,-Math.PI/2].forEach(a=>{[-.27,.27].forEach(o=>{const aa=a+o,bx=x+Math.cos(aa)*5.7,bz=z+Math.sin(aa)*5.7;/* 화단(7.5m·반지름 1.85)과 2m 이상 */G('bench',bx,.175,bz,2.2,Math.atan2(x-bx,z-bz));});});
   [0,Math.PI].forEach(a=>{[-.2,.2].forEach(o=>{const aa=a+o;b.at(x+Math.cos(aa)*(r-.5),.155,z+Math.sin(aa)*(r-.5),0,()=>K_.lampPost(b,2.6,'black'));});});
   // 게시판 (예전 자리)
   b.at(x+Math.cos(-2.2)*(r+1.4),0,z+Math.sin(-2.2)*(r+1.4),Math.atan2(Math.cos(-2.2),Math.sin(-2.2))+Math.PI,()=>{b.cylB('logD',.08,.09,2.1,6,-1,0,0);b.cylB('logD',.08,.09,2.1,6,1,0,0);b.box('plankD',2.3,1.3,.1,0,1.45,0);b.box('paper',.6,.7,.02,-.55,1.45,.06);b.box('pink',.5,.45,.02,.15,1.55,.06);b.box('mint',.45,.55,.02,.72,1.4,.06);b.cone('roofR',1.6,.5,4,0,2.35,0,0,Math.PI/4,0);});},
