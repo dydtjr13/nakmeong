@@ -11,7 +11,8 @@ const Q={
   for(let i=0;i<n;i++){if(!closed&&(i===0||i===n-1))continue;b.cyl(c,w/2,w/2,.05,14,pts[i][0],y,pts[i][1]);}},
  dashes(b,pts,closed,c){const n=pts.length,m=closed?n:n-1;let acc=0;for(let i=0;i<m;i++){const [x0,z0]=pts[i],[x1,z1]=pts[(i+1)%n],dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz);for(let t=acc;t<L;t+=3.2){const k=t/L;b.box(c||'stoneW',1.4,.02,.18,x0+dx*k,.135,z0+dz*k,0,Math.atan2(-dz,dx),0);}acc=(acc+3.2-(L%3.2))%3.2;}},
  // 길 = 인도(넓은 밝은 띠) + 차도(가운데) + 점선
- road(b,pts,closed,o){o=o||{};const w=o.w||5.6;if(o.walk!==false)Q.band(b,pts,11.6,'sand',.06,closed);Q.band(b,pts,o.walk===false?w+1.2:8.8,o.walk===false?'stoneW':'grassD',.075,closed);Q.band(b,pts,w+.5,'stoneW',.09,closed);Q.band(b,pts,w,'stoneD',.1,closed);if(o.dash!==false)Q.dashes(b,pts,closed,'butter');},
+ road(b,pts,closed,o){o=o||{};const w=o.w||5.6;/* v260 꺾이는 점마다 원판으로 이음새를 채워요 (둥근 모퉁이 고리길) */if(o.round){const disc=(ww,c,y)=>pts.forEach((q,i)=>{if(!closed&&(i===0||i===pts.length-1))return;b.cyl(c,ww/2,ww/2,.05,20,q[0],y,q[1]);});if(o.walk!==false)disc(11.6,'sand',.06);disc(o.walk===false?w+1.2:8.8,o.walk===false?'stoneW':'grassD',.075);disc(w+.5,'stoneW',.09);disc(w,'stoneD',.1);}
+  if(o.walk!==false)Q.band(b,pts,11.6,'sand',.06,closed);Q.band(b,pts,o.walk===false?w+1.2:8.8,o.walk===false?'stoneW':'grassD',.075,closed);Q.band(b,pts,w+.5,'stoneW',.09,closed);Q.band(b,pts,w,'stoneD',.1,closed);if(o.dash!==false)Q.dashes(b,pts,closed,'butter');},
  picket(b,x0,x1,z,h){h=h||.75;const L=x1-x0;for(let x=x0;x<=x1+1e-3;x+=.42)b.box('white',.12,h,.06,x,h/2,z);b.box('white',L,.07,.05,(x0+x1)/2,h*.72,z+.04);b.box('white',L,.07,.05,(x0+x1)/2,h*.32,z+.04);},
  hedge(b,x,z0,z1,seed){for(let z=z0;z<=z1;z+=1.25){const r=.55+rnd(seed+z)*.2;b.ico(rnd(seed+z*3)<.5?'leafD':'leaf',r,x,r*.75,z,1.0,.8,1.15,1);}},
  // 집 번호 우편함 (빨간 깃발: mine이면 올림)
@@ -73,7 +74,8 @@ const LAYOUTS={
  // 안1 미국 주택가: 길 2개(메이플길·파인길) 양쪽으로 집이 쭉. 가운데 가로길, 서쪽 광장+선착장, 동쪽 공원
  street:{name:'안1 미국 주택가 (메이플길·파인길)',build(){const L={lands:[roundRect(-117,-55,106,55,15,4,.8)],roads:[],walks:[],slots:[],plaza:[-100,0,11],piers:[{x:-111,z:0,ry:-Math.PI/2,L:12}],fac:[],streetTrees:[],lamps:[]};
   const XS=[];for(let i=0;i<13;i++)XS.push(-72+i*12);const ZA=-26,ZB=26;
-  L.roads.push({pts:[[-85,ZA],[85,ZA]]},{pts:[[-85,ZB],[85,ZB]]},{pts:[[-85,ZA],[-85,ZB]]},{pts:[[85,ZA],[85,ZB]]},{pts:[[0,ZA],[0,ZB]]},{pts:[[-89,0],[-85,0]],dash:false,w:3.6,walk:false});
+  /* v260 바깥 고리길 = 모퉁이 반지름 11 둥근 고리 (예전: 직각 4개) */const rrp=(x0,z0,x1,z1,r,n)=>{const o=[];[[x1-r,z0+r,-90],[x1-r,z1-r,0],[x0+r,z1-r,90],[x0+r,z0+r,180]].forEach(([cx,cz,a0])=>{for(let i=0;i<=n;i++){const a=(a0+i*90/n)*Math.PI/180;o.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r]);}});return o;};
+  L.roads.push({pts:rrp(-85,ZA,85,ZB,11,7),closed:true,round:true},{pts:[[0,ZA],[0,ZB]]},{pts:[[-89,0],[-85,0]],dash:false,w:3.6,walk:false});
   const add=(x,z,ry,back,street,n)=>L.slots.push({x,z,ry,back,street,n});
   // 메이플길(북쪽 길 ZA): 북쪽 줄 홀수 1~25(13), 남쪽 줄 짝수 2~24(12)
   let o=1,e=2;XS.forEach(x=>{add(x,ZA-OFF,0,'lake','메이플길',o);o+=2;});XS.filter(x=>x!==0).forEach(x=>{add(x,ZA+OFF,Math.PI,'yard','메이플길',e);e+=2;});
@@ -147,7 +149,7 @@ const NK_ISLAND50={LAYOUTS,Q,LOT,bake4,field4,houseVar,ROOFS,
   L.lands.forEach(pts=>P.land(S,pts,{sea:6}));
   if(L.plaza){P.plaza(S,...L.plaza);poi.push({type:'plaza',x:L.plaza[0],z:L.plaza[1],r:L.plaza[2]});}
   L.walks.forEach(p=>P.path(S,p,2.4,'sand'));
-  L.roads.forEach(r=>{Q.road(S,r.pts,r.closed,{w:r.w,dash:r.dash,walk:r.walk});if(r.bulb){S.cyl('grass',3.6,3.6,.06,20,r.bulb[0],.13,r.bulb[1]);k.tree(S,r.bulb[0],r.bulb[1],1.2,'leafL');k.flowers(S,r.bulb[0]-1.4,r.bulb[1]+2.2,4,.35,3);}});
+  L.roads.forEach(r=>{Q.road(S,r.pts,r.closed,{w:r.w,dash:r.dash,walk:r.walk,round:r.round});if(r.bulb){S.cyl('grass',3.6,3.6,.06,20,r.bulb[0],.13,r.bulb[1]);k.tree(S,r.bulb[0],r.bulb[1],1.2,'leafL');k.flowers(S,r.bulb[0]-1.4,r.bulb[1]+2.2,4,.35,3);}});
   L.piers.forEach(p=>{P.pier(S,p.x,p.z,p.ry,p.L);const ex=p.x+Math.sin(p.ry)*p.L,ez=p.z+Math.cos(p.ry)*p.L;poi.push({type:'pier',x:ex,z:ez,x0:p.x,z0:p.z});});
   const tintAt=(x,z)=>{if(!L.tint)return null;const t=L.tint.find(q=>Math.hypot(q[0]-x,q[1]-z)<.5);return t?t[2]:null;};
   L.streetTrees.forEach(([x,z],i)=>{const t=tintAt(x,z);Q.streetTree(S,x,z,i,t);});L.lamps.forEach(([x,z])=>Q.lamp(S,x,z));
