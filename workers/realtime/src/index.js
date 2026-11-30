@@ -51,6 +51,8 @@ import {
   mergeReports,
   spamStep,
   sanitizeSched,
+  vehQuote,
+  vehPublicCat,
 } from "./protocol.js";
 
 function hostOf(request) {
@@ -1588,9 +1590,18 @@ export default {
           return { id: s.id, name: s.name, n: occ.n + moon + sea + isl, lake: occ.n, moon, sea, isl, cap: occ.cap || CAP, stage: occ.stage || null, play: occ.play || null };
         }));
         // v73: 관리자 설정(맵 등)을 접속 전에 미리 알려 줘서 첫 화면부터 맞는 맵이 보이게
-        const play = (servers.find((r) => r.play) || {}).play || null;
+        const play0 = (servers.find((r) => r.play) || {}).play || null;
         servers.forEach((r) => { delete r.play; });
-        return json({ ok: true, servers, play }, 200, origin);
+        // v264: 탈것 공식 가격표는 저장된 play가 아니라 워커 카탈로그 값으로 내려요
+        const play = Object.assign({}, play0 || {}, { vehCat: vehPublicCat() });
+        return json({ ok: true, servers, play, vehCat: play.vehCat }, 200, origin);
+      }
+      if (path === "/veh-quote" && request.method === "GET") {
+        const k = url.searchParams.get("k") || "";
+        const c = url.searchParams.get("c") || "";
+        const pay = url.searchParams.get("pay") || "";
+        const q = vehQuote(k, c || undefined, pay || undefined);
+        return json(q, q.ok ? 200 : 400, origin);
       }
       const room = path.match(/^\/ws\/([1-4]|7|8|9|20|21)$/);
       if (room && request.method === "GET") {
