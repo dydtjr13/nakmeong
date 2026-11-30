@@ -65,7 +65,7 @@ const FX=[
  {k:'mail',i:'📬',n:'우체통 하루 선물',f:v=>['','행운 상자 1','행운 상자 1','행운 상자 1','고급↑ 상자 1','희귀↑ 상자 1'][v]||'–'},
  {k:'slot',i:'🪑',n:'꾸미기 칸',f:v=>`${v}칸`}];
 const MAILBOX=[null,null,null,null,'lv1','lv2'];// 1~3단계: 낚시 상자와 같은 행운 상자 · 4단계: 고급 이상 · 5단계: 희귀 이상
-function fxVal(k,st){if(!st)return 0;if(k==='mail')return st;if(k==='slot')return SLOTN[st];try{const t=W.NK_HX.table()[k];return t?t[st]||0:0;}catch(e){return 0;}}
+function fxVal(k,st){if(!st)return 0;if(k==='mail')return st;if(k==='slot')return capOf('room',st)+capOf('yard',st);try{const t=W.NK_HX.table()[k];return t?t[st]||0:0;}catch(e){return 0;}}
 
 // ── 상태 ──
 const S_=()=>G('S');
@@ -210,7 +210,7 @@ function render(){if(!win)return;const card=win.querySelector('.hsCard');const h
   const strip=`<div class="hsStrip">${[1,2,3,4,5].map(i=>{const lk=L<STG[i].lv;return `<button type="button" class="hsSt${i===s?' cur':''}${i<s?' done':''}${i===nx?' nx':''}${lk&&i>s?' lk':''}" data-a="peek" data-s="${i}"><img src="${PV.dataURL('st:'+i)}" alt=""><b>${i}단계</b><small>${i<=s?(i===s?'지금':'완료'):lk?`🔒 Lv.${STG[i].lv}`:`Lv.${STG[i].lv}`}</small></button>`;}).join('')}</div>`;
   let act='';
   if(!lot)act=`<div class="hsNote">🌱 집터가 아직 없어요. 섬의 빈 집터(점선)에서 <b>농사 땅</b>을 사면 그 자리가 내 집터로 예약돼요. 집도 그 자리에 지어요.</div>`;
-  else if(!nx)act=`<div class="hsNote ok">✨ 5단계까지 모두 지었어요! 꾸미기 칸 23칸을 채워 보세요.</div>`;
+  else if(!nx)act=`<div class="hsNote ok">✨ 5단계까지 모두 지었어요! 꾸미기 장식 ${capOf('room',5)+capOf('yard',5)}개를 모아 보세요.</div>`;
   else{const c=costOf(nx),okL=L>=STG[nx].lv,okC=(S_().coins||0)>=c;act=`<div class="hsUp"><div class="t"><b>${s?`⬆ ${nx}단계 · ${esc(STG[nx].n)}`:'🔨 1단계 · 통나무 오두막 짓기'}</b><small>${esc(STG[nx].d)}</small></div><button type="button" class="go" data-a="up"${okL&&okC?'':' disabled'}>${s?'업그레이드':'집 짓기'} · ${coinI}${num(c)}</button>${!okL?`<small class="why">🔒 Lv.${STG[nx].lv}부터 (지금 Lv.${L})</small>`:!okC?`<small class="why">🪙 ${num(c-(S_().coins||0))} 골드가 더 필요해요</small>`:''}</div>`;}
   const md=h&&s?(h.md===kday()):true;const mailB=s?`<button type="button" class="hsMail${md?' done':''}" data-a="mail"${md?' disabled':''}>📬 ${md?'오늘 우체통 선물을 받았어요':'오늘의 우체통 선물 받기'} <small>${FX[7].f(s)}</small></button>`:'';
   body=`<div class="hsBody house"><div class="hsPv" data-v="house"><span class="hsBadge">${s?`${s}단계 · ${esc(STG[s].n)}`:'짓기 전 · 1단계 모습'}</span><small class="hsHint">↔ 끌어서 돌려 보기</small></div>
@@ -247,14 +247,14 @@ function onClick(e){const sl=e.target.closest('.hsLbl [data-slot]');if(sl){SEL=s
 // ── 짓기·업그레이드 (서버 저장 · 비용 차감 · 레벨 제한 · 두 번 눌러도 한 번만) ──
 let BUSY=false;
 function canUp(){const h=H(true);const s=h.st,nx=s+1;if(nx>5)return {ok:false,why:'이미 5단계예요'};if(!myLot())return {ok:false,why:'집터(농사 땅)가 먼저 있어야 해요'};if(lv()<STG[nx].lv)return {ok:false,why:`Lv.${STG[nx].lv}부터 지을 수 있어요`};const c=costOf(nx);if((S_().coins||0)<c)return {ok:false,why:'골드가 모자라요'};return {ok:true,nx,c,from:s};}
-function askUp(){if(BUSY)return;const q=canUp();if(!q.ok){mini('🏠 '+q.why,1800);return;}BUSY=true;const cb=G('confirmBox');const msg=`<h3>${q.from?`⬆ ${q.nx}단계로 업그레이드`:'🔨 집 짓기'}</h3><p><b>${esc(STG[q.nx].n)}</b><br><small>${esc(STG[q.nx].d)}</small></p><p>${coinI} <b>${num(q.c)}</b> 골드를 쓸까요?</p><p><small>꾸미기 칸 ${SLOTN[q.from]}→<b>${SLOTN[q.nx]}</b> · 골드 주머니 +${fxVal('pouch',q.from)}%→<b>+${fxVal('pouch',q.nx)}%</b></small></p>`;
+function askUp(){if(BUSY)return;const q=canUp();if(!q.ok){mini('🏠 '+q.why,1800);return;}BUSY=true;const cb=G('confirmBox');const msg=`<h3>${q.from?`⬆ ${q.nx}단계로 업그레이드`:'🔨 집 짓기'}</h3><p><b>${esc(STG[q.nx].n)}</b><br><small>${esc(STG[q.nx].d)}</small></p><p>${coinI} <b>${num(q.c)}</b> 골드를 쓸까요?</p><p><small>꾸미기 칸 ${fxVal('slot',q.from)}→<b>${fxVal('slot',q.nx)}</b> · 골드 주머니 +${fxVal('pouch',q.from)}%→<b>+${fxVal('pouch',q.nx)}%</b></small></p>`;
  const done=()=>{BUSY=false;};const ok=()=>{try{doUp(q);}finally{done();}};if(cb){Promise.resolve(cb(msg,ok,done)).then(done,done);}else ok();}
 function doUp(q){const h=H(true),S=S_();if(h.st!==q.from)return false;// 이미 처리됨 (두 번 확인 눌림·다른 창)
  const c=costOf(q.nx);if(lv()<STG[q.nx].lv||(S.coins||0)<c||!myLot())return false;
  S.coins-=c;h.st=q.nx;h.hist.push({st:q.nx,t:Date.now(),c});if(h.hist.length>10)h.hist=h.hist.slice(-10);S.savedAt=Date.now();
  try{G('save')(1);}catch(e){saveG();}cloudG();hudG();try{G('coin')();}catch(e){}
  syncMine(true);MY.rise=performance.now();PEEK=0;if(OPEN)render();
- setTimeout(()=>toastG(`🏠 <b>${q.nx}단계 ${esc(STG[q.nx].n)}</b>${q.from?' 로 업그레이드했어요!':' 을 지었어요!'}<br><small>꾸미기 칸 ${SLOTN[q.nx]}칸 · 골드 주머니 +${fxVal('pouch',q.nx)}% · 어항 +${fxVal('tank',q.nx)}칸</small>`,3200),250);
+ setTimeout(()=>toastG(`🏠 <b>${q.nx}단계 ${esc(STG[q.nx].n)}</b>${q.from?' 로 업그레이드했어요!':' 을 지었어요!'}<br><small>꾸미기 칸 ${fxVal('slot',q.nx)}칸 · 골드 주머니 +${fxVal('pouch',q.nx)}% · 어항 +${fxVal('tank',q.nx)}칸</small>`,3200),250);
  try{burst();}catch(e){}return true;}
 // ── 꾸미기 ──
 // v261 사기: 고를 자리 없이, 사면 알아서 제자리에 놓여요 (place는 예전 호출과 맞추려고 남겨 둬요)
