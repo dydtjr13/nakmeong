@@ -86,6 +86,12 @@ await writeFile(htmlPath, `<!doctype html><html lang="ko"><head><meta charset="u
 
 // ── 캐시 규칙
 await writeFile(path.join(OUT, "_headers"), [
+  // v261: 보안 머리글 — 파일 종류 속이기 막기 · 다른 사이트가 게임을 몰래 틀 안에 넣지 못하게(가이드 사이트만 허용) · 카메라/마이크/위치 안 씀
+  "/*",
+  "  X-Content-Type-Options: nosniff",
+  "  Referrer-Policy: strict-origin-when-cross-origin",
+  "  Content-Security-Policy: frame-ancestors 'self' https://fishcozy.com https://*.fishcozy.com",
+  "  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()",
   "/app-*",
   "  Cache-Control: public, max-age=31536000, immutable",
   "/vendor-*",

@@ -70,13 +70,20 @@ async function tokenOk(token, secret) {
   return d === 0;
 }
 
+function safeEq(a, b) {
+  a = String(a); b = String(b); let d = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i % (a.length || 1)) || 0) ^ (b.charCodeAt(i % (b.length || 1)) || 0);
+  return d === 0;
+}
+
 function cleanText(s, max) {
   return String(s || '').replace(/\0/g, '').trim().slice(0, max);
 }
 
 async function isAdmin(req, env) {
   const key = env.ADMIN_KEY;
-  if (key && req.headers.get('X-Admin-Key') === key) return true;
+  // v261: 비교 시간이 글자 수에 따라 달라지지 않게
+  if (key && safeEq(req.headers.get('X-Admin-Key') || '', key)) return true;
   return tokenOk(req.headers.get('X-Admin-Token'), env.ADMIN_PASSWORD);
 }
 
@@ -122,6 +129,12 @@ async function ensureSchema(db) {
     // v235: 🔒 닉네임 고정 — 처음 정한 닉네임을 기기(owner 해시)·저장 코드와 묶어 둬요 (다른 사람이 같은 닉네임으로 시작하지 못하게)
     // v235: 마지막으로 저장한 기기(owner 해시) — 다른 기기가 그 뒤에 저장했으면 옛 창이 덮어쓰지 못하게
     'ALTER TABLE saves ADD COLUMN wr TEXT',
+    // v261: 비밀번호 맞추기 막기 — 잠금이 반복되면 점점 길게(locks) · 같은 인터넷 주소에서 틀린 횟수(rl)
+    'ALTER TABLE accounts ADD COLUMN locks INTEGER DEFAULT 0',
+    'CREATE TABLE IF NOT EXISTS rl (k TEXT PRIMARY KEY, n INTEGER NOT NULL, t0 INTEGER NOT NULL)',
+    // v261: 저장 한 번에 진주·골드·경험치가 크게 뛰면 기록 (조작 의심 확인용 · 관리자 지급도 같이 기록돼요)
+    'CREATE TABLE IF NOT EXISTS flags (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL, nick TEXT NOT NULL, k TEXT NOT NULL, a REAL NOT NULL, b REAL NOT NULL, at INTEGER NOT NULL)',
+    'CREATE INDEX IF NOT EXISTS idx_flags_code ON flags(code, at)',
     "CREATE TABLE IF NOT EXISTS nicks (nk TEXT PRIMARY KEY, nick TEXT NOT NULL, code TEXT NOT NULL DEFAULT '', owner TEXT NOT NULL, at INTEGER NOT NULL)",
   ];
   for (const sql of tries) { try { await db.prepare(sql).run(); } catch (e) { /* 이미 있음 */ } }
@@ -250,10 +263,25 @@ async function findUserCodes(db, nick) {
   const nk = nickKey(nick), out = [], seen = new Set();
   const acc = nk ? await db.prepare('SELECT nick, code FROM accounts WHERE nk=?').bind(nk).first() : null;
   if (acc) { out.push({ code: acc.code, acct: acc.nick }); seen.add(acc.code); }
+  // v261: 고정 닉네임(nicks)에 묶인 저장 코드도 찾아요
+  const cl = nk ? await db.prepare('SELECT code FROM nicks WHERE nk=?').bind(nk).first().catch(() => null) : null;
+  if (cl && cl.code && !seen.has(cl.code)) { seen.add(cl.code); out.push({ code: cl.code, acct: '' }); }
   const like = '%"nick":' + JSON.stringify(cleanNick(nick)) + '%';
   const rows = (await db.prepare('SELECT code FROM saves WHERE data LIKE ? ORDER BY updated_at DESC LIMIT 8').bind(like).all()).results || [];
   for (const r of rows) if (!seen.has(r.code)) { seen.add(r.code); out.push({ code: r.code, acct: '' }); }
   return out;
+}
+// v261: 저장 한 번에 크게 뛴 값 기록 (진주 +30 · 골드 +500만 · 경험치 +300만 넘게)
+const JUMP = { pearls: 30, coins: 5e6, xp: 3e6 };
+async function flagJump(db, code, before, after, now) {
+  try {
+    if (!before || !after) return;
+    const num = (t, k) => { const m = new RegExp('"' + k + '":(-?\\d+(?:\\.\\d+)?)').exec(t); return m ? +m[1] : 0; };
+    const nk = /"nick":"((?:[^"\\]|\\.){0,40})"/.exec(after); const nick = nk ? nk[1].slice(0, 20) : '';
+    const st = [];
+    for (const k in JUMP) { const a = num(before, k), b = num(after, k); if (b - a > JUMP[k]) st.push(db.prepare('INSERT INTO flags (code,nick,k,a,b,at) VALUES (?,?,?,?,?,?)').bind(code, nick, k, a, b, now)); }
+    if (st.length) { if (Math.random() < 0.05) st.push(db.prepare('DELETE FROM flags WHERE at<?').bind(now - 60 * 864e5)); await db.batch(st); }
+  } catch { /* 기록 실패는 저장에 영향 없어요 */ }
 }
 const IMG_MAX = 620 * 1024; // base64 글자 수 (실제 약 460KB)
 
@@ -293,13 +321,16 @@ export default {
             if (base && row.updated_at > base + 1500 && !row.wr && sa(row.data) > sa(data) + 2000) return json({ ok: false, error: 'newer', code: xc, updated_at: row.updated_at }, 409, origin);
             await db.prepare('UPDATE saves SET data=?, size=?, updated_at=?, wr=? WHERE code=?').bind(data, data.length, now, me, xc).run();
             await snapSave(db, xc, data, now);
+            await flagJump(db, xc, row.data, data, now);
             return json({ ok: true, code: xc, updated_at: now }, 200, origin);
           }
         }
         const mine = await db.prepare('SELECT code FROM saves WHERE owner=? ORDER BY updated_at DESC LIMIT 1').bind(me).first();
         if (mine) {
+          const prevRow = await db.prepare('SELECT data FROM saves WHERE code=?').bind(mine.code).first();
           await db.prepare('UPDATE saves SET data=?, size=?, updated_at=?, wr=? WHERE code=?').bind(data, data.length, now, me, mine.code).run();
           await snapSave(db, mine.code, data, now);
+          await flagJump(db, mine.code, prevRow && prevRow.data, data, now);
           return json({ ok: true, code: mine.code, updated_at: now }, 200, origin);
         }
         let code = '';
@@ -369,7 +400,55 @@ export default {
         const hist = want ? ((await db.prepare('SELECT slot, at, length(data) AS size FROM save_hist WHERE code=? ORDER BY at DESC LIMIT 40').bind(want).all()).results || []) : [];
         const lg = (await db.prepare('SELECT row FROM ilog WHERE nk=? ORDER BY t DESC LIMIT 400').bind(nickKey(nick)).all()).results || [];
         const ilog = []; for (const r of lg) { try { ilog.push(JSON.parse(r.row)); } catch { /* skip */ } }
-        return json({ ok: true, nick, codes, code: row ? row.code : '', data: row ? row.data : '', updated_at: row ? row.updated_at : 0, hist, ilog }, 200, origin);
+        // v261: 계정 복구용 정보 (처음 저장한 날 · 연결된 간편 로그인 · 닉네임+비밀번호 계정)
+        const info = row ? {
+          created_at: ((await db.prepare('SELECT created_at FROM saves WHERE code=?').bind(row.code).first()) || {}).created_at || 0,
+          provs: (((await db.prepare('SELECT group_concat(DISTINCT prov) AS p FROM social WHERE code=?').bind(row.code).first()) || {}).p) || '',
+          acct: (((await db.prepare('SELECT nick FROM accounts WHERE code=?').bind(row.code).first()) || {}).nick) || '',
+        } : null;
+        const flags = row ? ((await db.prepare('SELECT k, a, b, at FROM flags WHERE code=? ORDER BY at DESC LIMIT 30').bind(row.code).all().catch(() => ({}))).results || []) : [];
+        return json({ ok: true, nick, codes, code: row ? row.code : '', data: row ? row.data : '', updated_at: row ? row.updated_at : 0, hist, ilog, info, flags }, 200, origin);
+      }
+      if (path === '/admin/flags' && request.method === 'GET') {
+        if (!admin) return bad('admin only', 401, origin);
+        const rows = (await db.prepare('SELECT code, nick, k, a, b, at FROM flags ORDER BY at DESC LIMIT 200').all().catch(() => ({}))).results || [];
+        return json({ ok: true, rows }, 200, origin);
+      }
+      // v261: 🔑 관리자 계정 복구 — 저장 코드를 잃어버린 유저
+      //   act=pin    : 그 저장의 닉네임으로 「닉네임 + 임시 비밀번호(6자리)」 계정을 만들거나 비밀번호를 새로 정해요 → 유저는 이어하기 › 닉네임+비밀번호로 들어가요
+      //   act=rotate : 저장 코드를 새 코드로 바꿔요 (예전 코드는 더 이상 못 써요) — 코드가 남에게 알려졌을 때. 계정·간편 로그인·고정 닉네임·예전 저장 기록도 새 코드로 옮겨요
+      if (path === '/admin/recover' && request.method === 'POST') {
+        if (!admin) return bad('admin only', 401, origin);
+        const body = await request.json().catch(() => ({}));
+        const code = cleanCode(body.code), act = String(body.act || '');
+        const row = code ? await db.prepare('SELECT code, owner, data, size, created_at, updated_at FROM saves WHERE code=?').bind(code).first() : null;
+        if (!row) return bad('not found', 404, origin);
+        const now = Date.now();
+        if (act === 'pin') {
+          const m = /"nick":"((?:[^"\\]|\\.){0,40})"/.exec(row.data); const nick = cleanNick(m ? JSON.parse('"' + m[1] + '"') : ''), nk = nickKey(nick);
+          if (!nk || nick === '낚시꾼') return bad('nick', 400, origin);
+          const had = await db.prepare('SELECT code FROM accounts WHERE nk=?').bind(nk).first();
+          if (had && had.code !== row.code) return json({ ok: false, error: 'acct-other', code: had.code }, 409, origin);
+          const r = new Uint32Array(1); crypto.getRandomValues(r); const pin = String(100000 + (r[0] % 900000));
+          const salt = crypto.randomUUID();
+          await db.prepare('INSERT INTO accounts (nk,nick,salt,ph,code,created_at,updated_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(nk) DO UPDATE SET salt=excluded.salt, ph=excluded.ph, code=excluded.code, updated_at=excluded.updated_at, fails=0, lock_until=0')
+            .bind(nk, nick, salt, await pinHash(pin, salt), row.code, now, now).run();
+          return json({ ok: true, nick, pin, code: row.code }, 200, origin);
+        }
+        if (act === 'rotate') {
+          let nc = newCode(); for (let i = 0; i < 5 && await db.prepare('SELECT 1 FROM saves WHERE code=?').bind(nc).first(); i++) nc = newCode();
+          await db.batch([
+            db.prepare('INSERT INTO saves (code,owner,data,size,created_at,updated_at) VALUES (?,?,?,?,?,?)').bind(nc, row.owner, row.data, row.size, row.created_at, now),
+            db.prepare('UPDATE accounts SET code=?, updated_at=? WHERE code=?').bind(nc, now, row.code),
+            db.prepare('UPDATE social SET code=?, updated_at=? WHERE code=?').bind(nc, now, row.code),
+            db.prepare('UPDATE nicks SET code=? WHERE code=?').bind(nc, row.code),
+            db.prepare('UPDATE save_hist SET code=? WHERE code=?').bind(nc, row.code),
+            db.prepare('UPDATE flags SET code=? WHERE code=?').bind(nc, row.code),
+            db.prepare('DELETE FROM saves WHERE code=?').bind(row.code),
+          ]);
+          return json({ ok: true, code: nc, old: row.code }, 200, origin);
+        }
+        return bad('act', 400, origin);
       }
       if (path === '/admin/hist' && request.method === 'GET') {
         if (!admin) return bad('admin only', 401, origin);
@@ -402,13 +481,21 @@ export default {
         if (!me) return bad('owner required', 400, origin);
         const body = await request.json().catch(() => ({}));
         const nk = nickKey(body.nick), now = Date.now();
-        if (!nk || !pinOk(body.pin)) return bad('wrong', 401, origin);
+        // v261: 같은 인터넷 주소에서 1시간에 30번 넘게 틀리면 잠깐 막아요 (여러 닉네임에 흔한 비밀번호를 넣어 보는 것 막기)
+        const ipk = 'login:' + (request.headers.get('CF-Connecting-IP') || 'x');
+        const rl = await db.prepare('SELECT n, t0 FROM rl WHERE k=?').bind(ipk).first().catch(() => null);
+        if (rl && now - rl.t0 < 3600e3 && rl.n >= 30) return json({ ok: false, error: 'locked', until: rl.t0 + 3600e3 }, 429, origin);
+        const ipFail = () => db.prepare('INSERT INTO rl (k,n,t0) VALUES (?,1,?) ON CONFLICT(k) DO UPDATE SET n=CASE WHEN ?-rl.t0>3600000 THEN 1 ELSE rl.n+1 END, t0=CASE WHEN ?-rl.t0>3600000 THEN ? ELSE rl.t0 END').bind(ipk, now, now, now, now).run().catch(() => {});
+        if (!nk || !pinOk(body.pin)) { await ipFail(); return bad('wrong', 401, origin); }
         const a = await db.prepare('SELECT * FROM accounts WHERE nk=?').bind(nk).first();
-        if (!a) return bad('wrong', 401, origin);
+        if (!a) { await ipFail(); return bad('wrong', 401, origin); }
         if (a.lock_until > now) return json({ ok: false, error: 'locked', until: a.lock_until }, 429, origin);
         if ((await pinHash(String(body.pin), a.salt)) !== a.ph) {
-          const fails = (a.fails | 0) + 1;
-          await db.prepare('UPDATE accounts SET fails=?, lock_until=? WHERE nk=?').bind(fails >= 5 ? 0 : fails, fails >= 5 ? now + 10 * 60e3 : 0, nk).run();
+          await ipFail();
+          const fails = (a.fails | 0) + 1, lk = (a.locks | 0) + (fails >= 5 ? 1 : 0);
+          // 5번 틀리면 잠금: 10분 → 30분 → 1시간 30분 → … 최대 24시간 (맞게 들어오면 처음으로)
+          const dur = Math.min(24 * 3600e3, 10 * 60e3 * Math.pow(3, Math.max(0, lk - 1)));
+          await db.prepare('UPDATE accounts SET fails=?, lock_until=?, locks=? WHERE nk=?').bind(fails >= 5 ? 0 : fails, fails >= 5 ? now + dur : 0, lk, nk).run();
           return bad(fails >= 5 ? 'locked' : 'wrong', fails >= 5 ? 429 : 401, origin);
         }
         const row = await db.prepare('SELECT data, updated_at FROM saves WHERE code=?').bind(a.code).first();
@@ -417,7 +504,7 @@ export default {
         await db.batch([
           db.prepare("UPDATE saves SET owner=owner||':old' WHERE owner=? AND code<>?").bind(me, a.code),
           db.prepare('UPDATE saves SET owner=?, updated_at=? WHERE code=?').bind(me, now, a.code),
-          db.prepare('UPDATE accounts SET fails=0, lock_until=0, updated_at=? WHERE nk=?').bind(now, nk),
+          db.prepare('UPDATE accounts SET fails=0, lock_until=0, locks=0, updated_at=? WHERE nk=?').bind(now, nk),
         ]);
         return json({ ok: true, nick: a.nick, code: a.code, data: row.data, updated_at: now }, 200, origin);
       }

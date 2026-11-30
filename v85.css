@@ -1598,3 +1598,9 @@ body:has(.modal.show) #toast:has(.cc){z-index:auto}
 #rtPop .rpR span{flex:1}#rtPop .rpR b{font-weight:900;min-width:36px;text-align:right}
 #rtPop .rpR em{font-style:normal;font-size:10px;font-weight:800;color:#2a2140;background:#ffe08a;border-radius:999px;padding:1px 6px;margin-left:3px}
 #rtPop .rpS{display:flex;justify-content:space-between;margin-top:5px;padding-top:5px;border-top:1px solid #fff3}#rtPop .rpS b{font-weight:900}
+/* v261: 🔑 계정 복구 상자 */
+.ufbox .ufrec{border:1.5px solid #f2c26b;background:#fff9ec;border-radius:12px;padding:8px 10px;margin:6px 0 10px}
+.ufbox .ufrec .adrow{flex-wrap:wrap;gap:6px}.ufbox .ufrec .ufok{background:#eaf8ef;border-radius:8px;padding:6px 8px;margin:6px 0}
+.adm.dk .ufbox .ufrec{background:#2c2618;border-color:#6b5520}.adm.dk .ufbox .ufrec .ufok{background:#1d3326}
+#stV2 .sx2lost{margin:8px 0 0;text-align:center;font-size:12px;color:#8a7c70;white-space:nowrap}
+@media (max-width:380px){#stV2 .sx2lost{font-size:11px}}
