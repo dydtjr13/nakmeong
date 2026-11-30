@@ -892,6 +892,7 @@ export class LakeRoom extends DurableObject {
       lastChat: 0,
       server,
       born: Date.now(),
+      ip: String(request.headers.get("CF-Connecting-IP") || "").slice(0, 64),
     });
     const alarm = await this.ctx.storage.getAlarm();
     if (!alarm || alarm > Date.now() + HELLO_MS) this.ctx.waitUntil(this.ctx.storage.setAlarm(Date.now() + HELLO_MS));
@@ -1062,7 +1063,18 @@ export class LakeRoom extends DurableObject {
     if (msg.t === "auth") {
       const tries = (prev.authN | 0) + 1;
       const byTok = typeof msg.tok === "string" && msg.tok;
+      // v261: 관리자 비밀번호 맞추기 막기 — 같은 인터넷 주소에서 15분에 8번 넘게 틀리면, 다시 접속해도 15분 동안 확인하지 않아요
+      const ipk = prev.ip || "";
+      const AF = this.authFail || (this.authFail = new Map());
+      const af = ipk ? AF.get(ipk) : null;
+      if (af && Date.now() - af.t0 < 15 * 60e3 && af.n >= 8) {
+        try { ws.send(JSON.stringify({ t: "auth", ok: false, wait: Math.ceil((af.t0 + 15 * 60e3 - Date.now()) / 60e3) })); } catch { /* ignore */ }
+        try { ws.close(4006, "auth"); } catch { /* ignore */ }
+        return;
+      }
       const ok = byTok ? await adminKeepOk(this.env.ADMIN_PASSWORD, msg.tok) : await this.adminCheck(msg.id, msg.pw);
+      if (ipk && !ok) { const cur = af && Date.now() - af.t0 < 15 * 60e3 ? af : { n: 0, t0: Date.now() }; cur.n++; AF.set(ipk, cur); if (AF.size > 2000) AF.clear(); }
+      if (ipk && ok) AF.delete(ipk);
       const att = this.attachment(ws) || prev;
       att.authN = ok ? 0 : tries;
       if (ok) att.admin = 1;
@@ -1192,8 +1204,12 @@ export class LakeRoom extends DurableObject {
       if (play.t === "hello" || named) {
         const want = sanitizeNick(named ? play.nick : (prev.nick || ""));
         if (play.t === "hello" && play.adm && !prev.admin) {
-          if (play.adm.tok ? await adminKeepOk(this.env.ADMIN_PASSWORD, play.adm.tok) : await this.adminCheck(play.adm.id, play.adm.pw)) helloAdmin = true;
+          // v261: 접속 인사로 관리자 비밀번호를 넣는 길도 같은 잠금 (같은 인터넷 주소에서 15분에 8번)
+          const AF = this.authFail || (this.authFail = new Map()), ipk = prev.ip || "", af = ipk ? AF.get(ipk) : null;
+          const blocked = !!(af && Date.now() - af.t0 < 15 * 60e3 && af.n >= 8);
+          if (!blocked && (play.adm.tok ? await adminKeepOk(this.env.ADMIN_PASSWORD, play.adm.tok) : await this.adminCheck(play.adm.id, play.adm.pw))) { helloAdmin = true; if (ipk) AF.delete(ipk); }
           else {
+            if (ipk && !blocked) { const cur = af && Date.now() - af.t0 < 15 * 60e3 ? af : { n: 0, t0: Date.now() }; cur.n++; AF.set(ipk, cur); }
             try { ws.send(JSON.stringify({ t: "nick", ok: false, reason: "admin" })); } catch { /* ignore */ }
             if (!prev.ready) { try { ws.close(4004, "admin"); } catch { /* ignore */ } return; }
           }
