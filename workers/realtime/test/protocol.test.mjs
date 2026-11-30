@@ -983,3 +983,11 @@ test("v245: stale guideV2/guideMe are forced off until guideGen>=245", () => {
   assert.equal(staleNew.guideMe, "on");
   assert.equal(staleNew.guideGen, 245);
 });
+
+// v267: 배포 모듈 목록이 실제 import 를 빠짐없이 담는지 (v266 veh-catalog.mjs 누락 재발 방지)
+import { collectModules as _v267collect } from "../scripts/modules.mjs";
+test("v267 배포 모듈 목록에 veh-catalog.mjs 등 모든 상대 import 가 들어가요", async () => {
+  const dir = new URL("../src/", import.meta.url);
+  const mods = await _v267collect(dir, "index.js");
+  for (const m of ["index.js", "protocol.js", "game.js", "veh-catalog.mjs"]) assert.ok(mods.includes(m), m + " 누락");
+});
