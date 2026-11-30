@@ -91,14 +91,14 @@ const segD=(px,pz,a,c)=>{const dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1
 const edgeD=(x,z,pts)=>{let m=1e9;for(let i=0;i<pts.length;i++)m=Math.min(m,segD(x,z,pts[i],pts[(i+1)%pts.length]));return m;};
 let PIER=null;
 function onLand(wx,wz){if(!LAND)return false;const x=wx-OX,z=wz;if(PIER&&x<PIER.x1&&x>PIER.x0&&Math.abs(z-PIER.z)<1.1)return true;return inPoly(x,z,LAND)&&edgeD(x,z,LAND)>1.2;}
-function groundY(wx,wz){if(!onLand(wx,wz))return -.2;if(PLZ&&Math.hypot(wx-OX-PLZ[0],wz-PLZ[1])<PLZ[2]+.3)return .16;return .1;}
+function groundY(wx,wz){if(!onLand(wx,wz))return -.2;if(PLZ&&Math.hypot(wx-OX-PLZ[0],wz-PLZ[1])<PLZ[2]+.3)return .17;return .1;}
 let PLZ=null;
 // v260 광장·정원 켄니 모델: 모델(+부분 메시)마다 InstancedMesh 1개 (모델 데이터가 아직이면 잠깐 뒤 다시)
 let PGL=null;function plazaGLB(list,tries){if(!list.length)return;const GL=G('GLB');const need=[...new Set(list.map(q=>q[0]))];if(!GL||need.some(k=>!GL[k])){if((tries|0)<40)setTimeout(()=>plazaGLB(list,(tries|0)+1),500);else console.warn('[farm] glb missing',need.filter(k=>!GL||!GL[k]));if(!GL||need.every(k=>!GL[k]))return;}
- if(PGL){G('scene').remove(PGL);}const grp=new T.Group();grp.name='plazaGLB';const by={};list.forEach(q=>{if(GL[q[0]])(by[q[0]]=by[q[0]]||[]).push(q);});
+ if(PGL){G('scene').remove(PGL);}const grp=new T.Group();grp.name='plazaGLB';grp.position.x=OX;grp.userData.noMerge=1;/* 섬 자리(x -760)에 둬야 큰 맵 숨기기에 안 걸려요 */const by={};list.forEach(q=>{if(GL[q[0]])(by[q[0]]=by[q[0]]||[]).push(q);});
  const M=new T.Matrix4(),Q=new T.Quaternion(),P=new T.Vector3(),Sv=new T.Vector3(),Y=new T.Vector3(0,1,0),M2=new T.Matrix4();
  for(const k in by){const sc=GL[k].scene;sc.updateMatrixWorld(true);sc.traverse(m=>{if(!m.isMesh)return;const im=new T.InstancedMesh(m.geometry,m.material,by[k].length);im.receiveShadow=true;im.castShadow=false;
-   by[k].forEach((q,i)=>{P.set(OX+q[1],q[2],q[3]);Q.setFromAxisAngle(Y,q[5]||0);Sv.setScalar(q[4]);M.compose(P,Q,Sv).multiply(M2.copy(m.matrixWorld));im.setMatrixAt(i,M);});im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere&&im.computeBoundingSphere();im.frustumCulled=false;grp.add(im);});}
+   by[k].forEach((q,i)=>{P.set(q[1],q[2],q[3]);Q.setFromAxisAngle(Y,q[5]||0);Sv.setScalar(q[4]);M.compose(P,Q,Sv).multiply(M2.copy(m.matrixWorld));im.setMatrixAt(i,M);});im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere&&im.computeBoundingSphere();im.frustumCulled=false;grp.add(im);});}
  G('scene').add(grp);PGL=grp;}
 // ── 섬 만들기 ──
 function buildIsland(){

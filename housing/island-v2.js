@@ -56,22 +56,22 @@ const Q={
  // v260 분수 광장 새로 — 높이 층을 1cm 이상씩 떼어(길 윗면 .085/.1/.115/.125 · 광장 .14/.155/.17) 겹침 깜빡임이 없게. glb = 켄니 모델 자리 [키,x,y,z,크기,회전]
  plaza2(b,x,z,r,v,glb){const K_=K(),TAU=Math.PI*2;const G=(k,px,py,pz,sc,ry)=>glb.push([k,px,py,pz,sc,ry||0]);
   if(v==='garden'){/* 광장 없이 정원: 연못·돌 징검다리·꽃·나무 */const px=x-1.5,pz=z+2.2;
-   b.cyl('stone',5.6,5.6,.05,40,px,.055,pz);b.cyl('waterD',5.2,5.2,.05,40,px,.07,pz);b.cyl('water',4.4,4.4,.05,40,px,.085,pz);
-   for(let i=0;i<22;i++){const a=i/22*TAU+.13,rr=5.45+((i*37)%5)*.06;G(i%3?'rock_smallA':'stone_largeA',px+Math.cos(a)*rr,.06,pz+Math.sin(a)*rr,i%3?2.2+((i*13)%4)*.25:1.3,a*1.7);}
-   [[1.2,.8,1],[-1.6,1.4,0],[.4,-1.9,1],[-2.4,-.6,0],[2.6,-.9,0],[-.6,2.6,1]].forEach(([dx,dz,l],i)=>G(l?'lily_large':'lily_small',px+dx,.11,pz+dz,3.2,i*1.3));
+   const PD=[[0,0,4.6],[2.6,-1.4,3.2],[-2.8,1.0,3.4]];/* 연못 = 원 3개 합친 모양 · 테두리 .08 · 깊은 물 .095 · 물 .11 */
+   PD.forEach(([dx,dz,rr])=>b.cyl('stone',rr+.55,rr+.55,.05,36,px+dx,.055,pz+dz));PD.forEach(([dx,dz,rr])=>b.cyl('waterD',rr+.15,rr+.15,.05,36,px+dx,.07,pz+dz));PD.forEach(([dx,dz,rr])=>b.cyl('water',rr-.55,rr-.55,.05,36,px+dx,.085,pz+dz));
+   for(let i=0;i<30;i++){const pd=PD[i%3],a=i/10*TAU+.37*i,rr=pd[2]+.45;const qx=px+pd[0]+Math.cos(a)*rr,qz=pz+pd[1]+Math.sin(a)*rr;if(PD.some(([dx,dz,r2])=>Math.hypot(qx-px-dx,qz-pz-dz)<r2+.2))continue;b.ico(i%3?'stone':'stoneW',.32+((i*13)%4)*.08,qx,.1,qz,1.3,.6,1.1,0);}
+   [[1.2,.8,1],[-1.6,1.4,0],[.4,-1.9,1],[-2.4,-.6,0],[2.6,-.9,0],[-.6,2.6,1]].forEach(([dx,dz,l],i)=>G(l?'lily_large':'lily_small',px+dx,l?-.03:.15,pz+dz,3.2,i*1.3));
    const path=[];for(let t=0;t<=1.0001;t+=1/16){const a=-.15-t*(Math.PI-.3);path.push([px+Math.cos(a)*8.3,pz+Math.sin(a)*8.3-.6]);}path.unshift([x+10.6,z+.2],[x+9.6,z-.4]);path.push([x-10.4,z-.3],[x-11.4,z]);
-   path.forEach(([qx,qz],i)=>G('path_stone',qx,.1,qz,2.0+((i*7)%3)*.15,i*.9));
-   [[-6.5,-6.8,'tree_oak',3.6],[5.8,-7.4,'tree_default',3.0],[7.6,5.6,'tree_fat',3.8],[-8.4,6.0,'tree_detailed',3.4],[-2.0,9.2,'tree_oak',3.2],[3.2,8.6,'tree_default',2.8]].forEach(([dx,dz,k,sc],i)=>G(k,x+dx,.04,z+dz,sc,i*1.1));
+   path.forEach(([qx,qz],i)=>b.cyl(i%2?'stoneW':'stone',.42+((i*7)%3)*.05,.46,.04,7,qx,.075,qz,0,i*.9,0));
+   [[-6.5,-6.8,'leaf',1.25],[5.8,-7.4,'leafL',1.05],[7.6,5.6,'leafD',1.3],[-8.4,6.0,'leaf',1.15],[-2.0,9.2,'leafL',1.1],[3.2,8.6,'leaf',1.0]].forEach(([dx,dz,c,sc])=>K_.tree(b,x+dx,z+dz,sc,c));
    const fl=['flower_redA','flower_purpleA','flower_yellowA','flower_redB','flower_purpleB','flower_yellowB'];
    [[-4.8,-3.6],[4.2,4.4],[7.4,-2.6],[-7.8,1.6],[1.0,7.2],[-3.4,7.0],[6.2,1.4]].forEach(([dx,dz],j)=>{for(let q=0;q<9;q++){const a=q*2.4+j,rr=.25+(q%3)*.45;G(fl[(q+j)%6],x+dx+Math.cos(a)*rr,.04,z+dz+Math.sin(a)*rr,3.0,a);}});
-   [[3.2,-4.0],[-3.0,-4.4],[5.6,-.8],[-6.0,3.6],[2.6,6.4]].forEach(([dx,dz],i)=>{G(i%2?'plant_bushLarge':'plant_bush',x+dx,.04,z+dz,4.2,i);G('grass_large',x+dx+.7,.04,z+dz+.3,3,i*2);});
+   [[3.2,-4.0],[-3.0,-4.4],[5.6,-.8],[-6.0,3.6],[2.6,6.4]].forEach(([dx,dz],i)=>{K_.bush(b,.55,x+dx,z+dz,i%2?'leafD':'leaf',i);K_.bush(b,.4,x+dx+.7,z+dz+.4,'leaf',i+2);});
    [[-.2,-7.2,0],[ -5.2,-6.0,.5]].forEach(([dx,dz,ry])=>G('bench',x+dx,.04,z+dz,2.3,Math.PI+ry));
    [[8.0,-1.8],[-8.6,-2.6],[0,-9.0]].forEach(([dx,dz])=>G('ft-lantern',x+dx,.04,z+dz,2.0,0));
    return;}
   // 광장 다듬기: 테두리 .14 · 바닥 .155 · 무늬 .17 (길·풀과 1.5cm 이상)
-  b.cyl('stoneD',r+.35,r+.35,.06,48,x,.11,z);b.cyl('stoneW',r,r,.06,48,x,.125,z);
-  for(let i=0;i<36;i++){const a=i/36*TAU;b.box(i%2?'stone':'sand',1.0,.03,.55,x+Math.cos(a)*r*.7,.155,z+Math.sin(a)*r*.7,0,-a,0);}
-  for(let i=0;i<24;i++){const a=i/24*TAU+.13;b.box('stone',.9,.03,.45,x+Math.cos(a)*4.1,.155,z+Math.sin(a)*4.1,0,-a,0);}
+  /* 바닥: 테두리 .14 → 바닥 .155 → 회색 띠(7.4~8.4m) .165/.175 → 분수 둘레 모래 띠 .185/.195 */
+  b.cyl('stoneD',r+.35,r+.35,.06,56,x,.11,z);b.cyl('stoneW',r,r,.06,56,x,.125,z);b.cyl('stone',8.4,8.4,.06,56,x,.135,z);b.cyl('stoneW',7.4,7.4,.06,56,x,.145,z);b.cyl('sand',4.5,4.5,.06,40,x,.155,z);b.cyl('stoneW',3.7,3.7,.06,40,x,.165,z);
   // 분수 (3단)
   b.cylB('stone',2.7,2.85,.6,28,x,.12,z);b.cylB('stoneW',2.9,2.9,.08,28,x,.68,z);b.cylB('waterD',2.5,2.5,.03,28,x,.66,z);b.cylB('water',2.45,2.45,.03,28,x,.7,z);
   b.cylB('stoneW',.38,.5,1.5,10,x,.66,z);b.cylB('stone',1.35,.9,.26,16,x,2.06,z);b.cylB('water',1.2,1.2,.03,16,x,2.28,z);b.cylB('stoneW',.18,.24,.75,8,x,2.26,z);b.cylB('stone',.62,.42,.16,12,x,2.96,z);b.cylB('sea',.52,.52,.03,12,x,3.09,z);
@@ -79,8 +79,9 @@ const Q={
   for(let t=0;t<6;t++)b.ico(t%2?'fwhite':'water',.09,x,3.21+t*.22,z,1,1,1,0);b.at(x,4.51,z,.6,()=>K_.fish(b,'gold',.9,0,0,0,0));
   // 화단 4개 (대각선) — 돌 테두리 + 흙, 켄니 나무·덤불·꽃
   const fl=['flower_redA','flower_purpleA','flower_yellowA','flower_redB','flower_purpleB','flower_yellowB'];
-  for(let i=0;i<4;i++){const a=i/4*TAU+TAU/8,bx=x+Math.cos(a)*r*.68,bz=z+Math.sin(a)*r*.68;b.cylB('stone',1.75,1.85,.36,20,bx,.12,bz);b.cylB('dirt',1.6,1.6,.06,20,bx,.42,bz);
-   G(['tree_oak','tree_default','tree_fat','tree_detailed'][i],bx,.46,bz,3.0,a);for(let q=0;q<10;q++){const aa=q/10*TAU,rr=q%2?1.25:.95;G(q%4===0?'plant_bush':fl[(q+i)%6],bx+Math.cos(aa)*rr,.46,bz+Math.sin(aa)*rr,q%4===0?3.0:2.6,aa);}}
+  for(let i=0;i<4;i++){const a=i/4*TAU+TAU/8,bx=x+Math.cos(a)*r*.68,bz=z+Math.sin(a)*r*.68;b.cylB('stone',1.75,1.85,.36,20,bx,.12,bz);b.cylB('dirt',1.6,1.6,.06,20,bx,.455,bz);/* 돌 테두리 윗면 .48보다 3cm 위 */
+   b.at(bx,.51,bz,0,()=>{if(i%2)K_.tree(b,0,0,1.05,['leaf','leafL'][i>>1]);else{b.cylB('logD',.1,.15,1.5,6,0,0,0);for(let q=0;q<3;q++)b.cone(q%2?'leafD':'leaf',(.95-q*.24)*1.15,1.1,7,0,1.7+q*.62,0);}for(let q=0;q<6;q++){const aa=q/6*TAU+.3;K_.bush(b,.34,Math.cos(aa)*1.15,Math.sin(aa)*1.15,q%2?'leafD':'leaf',0);}});
+   for(let q=0;q<12;q++){const aa=q/12*TAU,rr=q%2?.75:1.3;G(fl[(q+i)%6],bx+Math.cos(aa)*rr,.51,bz+Math.sin(aa)*rr,2.6,aa);}}
   // 벤치 4개: 입구(동·서) 사이 남·북에 2개씩, 분수 쪽을 봐요 · 가로등은 입구 양옆(화단과 떨어지게)
   [Math.PI/2,-Math.PI/2].forEach(a=>{[-.32,.32].forEach(o=>{const aa=a+o,bx=x+Math.cos(aa)*6.4,bz=z+Math.sin(aa)*6.4;G('bench',bx,.155,bz,2.2,Math.atan2(x-bx,z-bz));});});
   [0,Math.PI].forEach(a=>{[-.2,.2].forEach(o=>{const aa=a+o;b.at(x+Math.cos(aa)*(r-.5),.155,z+Math.sin(aa)*(r-.5),0,()=>K_.lampPost(b,2.6,'black'));});});
