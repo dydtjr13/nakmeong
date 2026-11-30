@@ -44,7 +44,7 @@ const TIERS={room:[['rug','shelf','painting'],['chair','net','lanternF'],['plant
  yard:[['barrel','smallTree'],['birdbath','bench'],['flowerBed','dryRack'],['lampPost']]};
 const zoneOf=k=>TIERS.room.some(t=>t.includes(k))?'room':TIERS.yard.some(t=>t.includes(k))?'yard':null;
 const ownd=(h,k)=>!!h&&(h.own[k]|0)>0;
-function capOf(zone,stage){const N=W.NK_HOUSE;if(!stage)return 0;return N.openSlots(zone==='yard'?N.YARD_SLOTS:N.ROOM_SLOTS,stage).length;}
+function capOf(zone,stage){const N=W.NK_HOUSE;if(!stage)return 0;let n=0;TIERS[zone].forEach(t=>n+=t.length);return Math.min(n,N.openSlots(zone==='yard'?N.YARD_SLOTS:N.ROOM_SLOTS,stage).length);}// 마당 5단계 = 8칸이지만 장식은 7종이라 7
 function zoneCount(h,zone){let n=0;TIERS[zone].forEach(t=>t.forEach(k=>{if(ownd(h,k))n++;}));return n;}
 // 열린 단계 수 (0부터): 0단계는 늘 열려 있고, 앞 단계를 모두 가지면 다음 단계가 열려요
 function tierOpen(h,zone){const L=TIERS[zone];let i=0;while(i<L.length-1&&L[i].every(k=>ownd(h,k)))i++;return i;}
@@ -176,7 +176,7 @@ const PV={r:null,sc:null,cam:null,root:null,cache:{},view:null,yaw:0,
  // 큰 미리보기: 창 안에 렌더러 캔버스를 그대로 붙여요 (끌어서 돌리기)
  live(host,view){if(!this.init())return;this.view=view;const cv=this.r.domElement;if(cv.parentNode!==host){host.insertBefore(cv,host.firstChild);}this.draw();},
  draw(){const v=this.view;if(!v||!this.r)return;const host=this.r.domElement.parentNode;if(!host)return;const w=Math.max(10,host.clientWidth),h=Math.max(10,host.clientHeight);const h0=H();
-  if(v.kind==='house'){const s=v.st||1;const k='house'+s+(v.labels?'L':'')+JSON.stringify(v.yard||{});if(this._k!==k){const B=this.houseObj(s,v.yard);this.set(B.group,true);this._bx=new T.Box3().setFromObject(B.group);if(v.labels)this._bx.union(new T.Box3(new T.Vector3(-5.2,0,-4.4),new T.Vector3(5.2,1.4,5.8)));/* 앞마당 칸 번호가 빈 칸이어도 다 보이게 */this._k=k;}this.cam.aspect=w/h;this.frame(this._bx,.55+this.yaw,.3,v.fill||(v.yard&&Object.keys(v.yard).length?.8:1.02),-.06);/* 마당 소품이 없으면 집만 있어서 꽉 차 보여요 → 조금 멀리 */}
+  if(v.kind==='house'){const s=v.st||1;const k='house'+s+(v.labels||v.ext?'L':'')+JSON.stringify(v.yard||{});if(this._k!==k){const B=this.houseObj(s,v.yard);this.set(B.group,true);this._bx=new T.Box3().setFromObject(B.group);if(v.labels||v.ext)this._bx.union(new T.Box3(new T.Vector3(-5.2,0,-4.4),new T.Vector3(5.2,1.4,5.8)));/* 앞마당 칸 번호가 빈 칸이어도 다 보이게 */this._k=k;}this.cam.aspect=w/h;this.frame(this._bx,.55+this.yaw,.3,v.fill||(v.yard&&Object.keys(v.yard).length?.8:1.02),-.06);/* 마당 소품이 없으면 집만 있어서 꽉 차 보여요 → 조금 멀리 */}
   else if(v.kind==='room'){const k='room'+v.st+JSON.stringify(v.deco||{});if(this._k!==k){const R=W.NK_HOUSE.buildRoom(T,{style:'A',stage:v.st,deco:v.deco||{},mode:'merge',all:1});R.group.traverse(o=>{if(o.isMesh||o.isPoints)o.userData.pvOwn=1;});this.set(R.group,false);this._bx=new T.Box3().setFromObject(R.group);this._k=k;}this.cam.aspect=w/h;this.frame(this._bx,.62+this.yaw*.6,.6,.8,-.1);}
   this.render(w,h);this.labels(v,w,h);},
  labels(v,w,h){const host=this.r.domElement.parentNode;let L=host.querySelector('.hsLbl');if(!L){L=document.createElement('div');L.className='hsLbl';host.appendChild(L);}
@@ -203,7 +203,7 @@ function close(){OPEN=false;SEL=null;if(win)win.classList.remove('on');document.
 function effRows(cur,nx){return FX.map(f=>{const a=fxVal(f.k,cur),b=nx?fxVal(f.k,nx):null;const av=cur?f.f(a):'–',bv=b!=null?f.f(b):'';const up=nx&&b!==a;
   return `<tr class="${up?'up':''}"><th><span class="i">${f.i}</span>${f.n}</th><td class="a">${av}</td>${nx?`<td class="b">${up?`<em>→</em> ${bv}`:'<small>그대로</small>'}</td>`:''}</tr>`;}).join('');}
 function render(){if(!win)return;const card=win.querySelector('.hsCard');const h=H(),s=h?h.st:0,lot=myLot(),L=lv();const nx=s<5?s+1:0;
- const tabs=`<div class="hsTabs"><button type="button" data-a="tab" data-t="house" class="${TAB==='house'?'on':''}">🏠 집</button><button type="button" data-a="tab" data-t="deco" class="${TAB==='deco'?'on':''}"${s?'':' disabled'}>🪑 꾸미기${s?` <i>${countPlaced()}/${SLOTN[s]}</i>`:''}</button></div>`;
+ const tabs=`<div class="hsTabs"><button type="button" data-a="tab" data-t="house" class="${TAB==='house'?'on':''}">🏠 집</button><button type="button" data-a="tab" data-t="deco" class="${TAB==='deco'?'on':''}"${s?'':' disabled'}>🪑 꾸미기${s?` <i>${countPlaced()}/${capOf('room',s)+capOf('yard',s)}</i>`:''}</button></div>`;
  const hd=`<div class="hsHd"><b>🏠 ${s?esc(STG[s].n):'내 집'}</b><span class="sub">${lot?`${lot}번 집터`:'집터 없음'}${s?` · ${s}단계`:''}</span><button type="button" class="x" data-a="close" aria-label="닫기">✕</button></div>`;
  let body='';
  if(TAB==='house'){
@@ -220,7 +220,7 @@ function render(){if(!win)return;const card=win.querySelector('.hsCard');const h
   const zt=`<div class="hsZone">${['room','yard'].map(z=>`<button type="button" data-a="zone" data-z="${z}" class="${ZONE===z?'on':''}">${zn[z]} <i>${zoneCount(h,z)}/${capOf(z,s)}</i></button>`).join('')}</div>`;
   /* v261 가격 단계: 싼 장식부터 단계별로 · 앞 단계를 모두 사면 다음 단계가 열려요 · 사면 알아서 제자리에 */
   const z=ZONE,TL=TIERS[z],to=tierOpen(h,z),cap=capOf(z,s),cnt=zoneCount(h,z),full=cnt>=cap,coins=S_().coins||0;
-  const capTxt=full?(s<5?`<b>${zn[z].slice(2)} ${cnt}/${cap}개</b> · 집 ${s+1}단계가 되면 ${capOf(z,s+1)}개까지 놓을 수 있어요`:`<b>${zn[z].slice(2)} ${cnt}/${cap}개</b> · 모두 놓았어요`):`<b>${zn[z].slice(2)} ${cnt}/${cap}개</b> 놓을 수 있어요${s<5?` · 집 ${s+1}단계: ${capOf(z,s+1)}개`:''}`;
+  const capTxt=full?(s<5?`<b>${zn[z].slice(2)} ${cnt}/${cap}개</b> · 집 ${s+1}단계가 되면 ${capOf(z,s+1)}개까지 놓을 수 있어요`:`<b>${zn[z].slice(2)} ${cnt}/${cap}개</b> · 모두 놓았어요`):`지금 <b>${zn[z].slice(2)} ${cnt}/${cap}개</b>${s<5?` · 집 ${s+1}단계가 되면 ${capOf(z,s+1)}개까지`:''}`;
   const tiers=TL.map((t,i)=>{const lk=i>to,done=t.every(k=>ownd(h,k)),ps=t.map(k=>PRICE[k]),lo=Math.min(...ps),hi=Math.max(...ps);
    const its=t.map(k=>{const it=N.ITEMS[k],own=ownd(h,k);let ft;
     if(own)ft=`<small class="ok">✓ 놓았어요</small>`;else if(lk)ft=`<small class="lk">🔒 ${coinI}${num(PRICE[k])}</small>`;else if(full)ft=`<small class="lk">${coinI}${num(PRICE[k])}</small>`;
@@ -231,7 +231,7 @@ function render(){if(!win)return;const card=win.querySelector('.hsCard');const h
   body=`<div class="hsBody deco"><div class="hsPv" data-v="deco"><span class="hsBadge">${zn[z].slice(2)} · ${cnt}/${cap}</span><small class="hsHint">↔ 끌어서 돌려 보기</small></div>
    <div class="hsSide">${zt}<div class="hsNote">싼 장식부터 단계별로 열려요. <b>앞 단계를 모두 사면</b> 다음 단계가 열리고, 사면 <b>알아서 제자리</b>에 놓여요.<br>${capTxt}</div>${tiers}</div></div>`;}
  const sk=(()=>{const q=card.querySelector('.hsSide');return q?[TAB+ZONE,q.scrollTop]:null;})();card.innerHTML=hd+tabs+body;/* v261 다시 그려도 보던 자리 그대로 (예전엔 맨 위로 튀어서 아래 사기 버튼이 안 보였어요) */if(sk&&sk[0]===TAB+ZONE){const q=card.querySelector('.hsSide');if(q)q.scrollTop=sk[1];}
- const pv=card.querySelector('.hsPv');if(pv){const v=TAB==='house'?{kind:'house',st:PEEK||s||1,yard:(PEEK&&PEEK!==s)?{}:yardOf(h)}:ZONE==='yard'?{kind:'house',st:s,yard:yardOf(h),fill:.74}:{kind:'room',st:s,deco:h.deco};requestAnimationFrame(()=>PV.live(pv,v));}}
+ const pv=card.querySelector('.hsPv');if(pv){const v=TAB==='house'?{kind:'house',st:PEEK||s||1,yard:(PEEK&&PEEK!==s)?{}:yardOf(h)}:ZONE==='yard'?{kind:'house',st:s,yard:yardOf(h),fill:.74,ext:1}:{kind:'room',st:s,deco:h.deco};requestAnimationFrame(()=>PV.live(pv,v));}}
 let PEEK=0;
 function countPlaced(){const h=H();if(!h||!h.st)return 0;return zoneCount(h,'room')+zoneCount(h,'yard');}
 function onClick(e){const sl=e.target.closest('.hsLbl [data-slot]');if(sl){SEL=sl.dataset.slot;render();return;}const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;
