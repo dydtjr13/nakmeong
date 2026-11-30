@@ -348,14 +348,16 @@ const ITEMS={
  sign:{n:'문패 팻말',slot:'yard',fn(b){b.cylB('logD',.05,.06,1.1,6,0,0,0);b.box('plank',.9,.42,.06,0,1.05,.05);b.box('plankD',.94,.06,.07,0,1.28,.05);K.fish(b,'fishO',.34,-.15,1.05,.11,0);b.box('dark',.25,.04,.01,.22,1.1,.09);b.box('dark',.18,.04,.01,.22,1.0,.09);}},
 };
 // 실내 슬롯 (6×5 방 · 단계별 개방 수) — id, 종류, 위치, 방향
+// v260 실내 = 처음 시안(deco-room.jpg) 배치 그대로 고정: 칸마다 정해진 가구 1개 (순서대로 사서 채워요). 위치는 가구 크기에 맞춰 벽·바닥에 딱 붙게 다듬었어요
+const ROOM_FIXED={f1:'rug',w1:'trophy',f2:'bed',f3:'table',f4:'fishTank',w2:'painting',f5:'bookshelf',f6:'stove',w3:'shelf',f7:'chair',f8:'rodRack',w4:'net',f9:'lanternF',f10:'plantTall',w5:'bunting'};
 const ROOM_SLOTS=[
- {id:'f1',t:'floor',p:[.3,0,.55],ry:0},{id:'w1',t:'wall',p:[2.2,1.95,-2.43],ry:0},{id:'f2',t:'floor',p:[-2.05,0,-1.48],ry:0},{id:'f3',t:'floor',p:[.95,0,.75],ry:0},
- {id:'f4',t:'floor',p:[2.2,0,-2.15],ry:0},{id:'w2',t:'wall',p:[-2.93,1.75,-1.45],ry:Math.PI/2},{id:'f5',t:'floor',p:[-2.75,0,1.75],ry:Math.PI/2},
- {id:'f6',t:'floor',p:[-2.5,0,.2],ry:Math.PI/2},{id:'w3',t:'wall',p:[-2.05,2.15,-2.43],ry:0},{id:'f7',t:'floor',p:[1.8,0,1.45],ry:-2.3},
- {id:'f8',t:'floor',p:[.8,0,-2.3],ry:0},{id:'w4',t:'wall',p:[-2.93,2.25,1.1],ry:Math.PI/2},{id:'f9',t:'floor',p:[2.65,0,1.95],ry:0},
- {id:'f10',t:'floor',p:[2.6,0,.1],ry:0},{id:'w5',t:'wall',p:[-.4,2.62,-2.43],ry:0}];
+ {id:'f1',t:'floor',p:[.3,0,.55],ry:0},{id:'w1',t:'wall',p:[2.2,1.95,-2.448],ry:0},{id:'f2',t:'floor',p:[-2.23,0,-1.35],ry:0},{id:'f3',t:'floor',p:[.95,.035,.75],ry:0},
+ {id:'f4',t:'floor',p:[2.2,0,-2.15],ry:0},{id:'w2',t:'wall',p:[-2.965,1.75,-1.45],ry:Math.PI/2},{id:'f5',t:'floor',p:[-2.76,0,1.75],ry:Math.PI/2},
+ {id:'f6',t:'floor',p:[-2.555,0,.1],ry:Math.PI/2},{id:'w3',t:'wall',p:[-2.4,2.15,-2.46],ry:0},{id:'f7',t:'floor',p:[1.865,0,1.45],ry:-2.3},
+ {id:'f8',t:'floor',p:[.8,0,-2.358],ry:0},{id:'w4',t:'wall',p:[-2.971,2.57,1.1],ry:Math.PI/2},{id:'f9',t:'floor',p:[2.65,.04,1.95],ry:0},
+ {id:'f10',t:'floor',p:[2.3,0,.1],ry:0},{id:'w5',t:'wall',p:[-.25,2.62,-2.453],ry:0}];
 const SLOT_OPEN={floor:[3,5,7,9,10],wall:[1,2,3,4,5],yard:[1,2,4,6,8]};
-const YARD_SLOTS=[[-2.9,3.7,.3],[2.9,3.7,-.3],[-4.1,1.6,.9],[4.1,1.6,-.9],[-1.6,4.7,0],[1.6,4.7,0],[-4.2,-1.4,1.4],[4.2,-1.6,-1.4]].map((a,i)=>({id:'y'+(i+1),t:'yard',p:[a[0],0,a[1]],ry:a[2]}));
+/* v260 마당 칸 8개 새 자리 (집 몸통·데크·헛간·울타리와 안 겹침, 칸 이름 y1~y8 그대로라 놓은 소품 유지) */const YARD_SLOTS=[[2.2,5.3,-.2],[-2.2,5.3,.2],[4.6,2.6,-.6],[-4.6,2.6,.6],[3.0,2.6,-.5],[-1.4,-3.0,Math.PI],[1.2,-3.0,Math.PI],[0,-3.9,Math.PI]].map((a,i)=>({id:'y'+(i+1),t:'yard',p:[a[0],0,a[1]],ry:a[2]}));
 function openSlots(list,stage){const c={floor:0,wall:0,yard:0};return list.filter(s=>{c[s.t]++;return c[s.t]<=SLOT_OPEN[s.t][Math.max(1,Math.min(5,stage))-1];});}
 
 function roomShell(b,style){const RW=6,RD=5,WH=3.0;
@@ -382,7 +384,7 @@ function glowMaterial(T){if(GM)return GM;const A=atlas(T);GM=new T.ShaderMateria
 const CACHE={};
 function houseGeo(T,style,stage){const k=style+stage;if(CACHE[k])return CACHE[k];const b=Builder(T);STYLES[style].fn(b,stage);return CACHE[k]=b.done();}
 
-const NK_HOUSE={PAL,STYLES,ITEMS,ROOM_SLOTS,YARD_SLOTS,SLOT_OPEN,PROF,K,atlas,Builder,
+const NK_HOUSE={PAL,STYLES,ITEMS,ROOM_SLOTS,ROOM_FIXED,YARD_SLOTS,SLOT_OPEN,PROF,K,atlas,Builder,
  // 집 1채: style 'A'|'B'|'C'|'D', stage 1~5, yard {y1:'bench',...} (마당 꾸미기는 같은 메시에 병합)
  build(T,o){o=o||{};const style=o.style||'A',stage=Math.max(1,Math.min(5,o.stage|0||1));let res;
   const yard=o.yard&&Object.keys(o.yard).length?o.yard:null;

@@ -31,8 +31,12 @@ const costOf=i=>Math.round(STG[i].cost*mul()/1000)*1000;
 // 꾸미기 소품 26종 (BALANCE 문서 house.jpg ③ 확정 값, 골드) — 한 번 사면 계속 보유 · 판매/환불 없음
 const PRICE={plant:10000,rug:15000,chair:20000,crate:20000,lanternF:25000,plantTall:30000,table:40000,bookshelf:50000,bed:60000,rodRack:60000,stove:80000,fishTank:120000,
  shelf:15000,painting:20000,net:25000,bunting:30000,trophy:150000,
- sign:10000,barrel:10000,mailbox:10000,smallTree:15000,birdbath:20000,bench:25000,flowerBed:30000,dryRack:35000,lampPost:40000};
+ barrel:10000,smallTree:15000,birdbath:20000,bench:25000,flowerBed:30000,dryRack:35000,lampPost:40000};
 const ZN={floor:'바닥',wall:'벽',yard:'마당'};
+// v260 마당 소품에서 뺀 것 (산 사람은 산 값 그대로 골드로 돌려줘요) · 실내는 시안 배치 고정 (NK_HOUSE.ROOM_FIXED)
+const RETIRED={mailbox:10000,sign:10000};
+const FIXED=()=>(W.NK_HOUSE&&W.NK_HOUSE.ROOM_FIXED)||{};
+const ROOMSEQ=()=>W.NK_HOUSE.ROOM_SLOTS;// 이 순서대로 사서 채워요 (1단계 4칸 → 2단계 7칸 → … 5단계 15칸)
 // 효과 줄 (값은 NK_HX)
 const FX=[
  {k:'pouch',i:'💰',n:'골드 주머니 확률',f:v=>`+${v}%`,d:'물고기를 낚을 때 따로 한 번 더 굴려요'},
@@ -52,8 +56,22 @@ const S_=()=>G('S');
 const lv=()=>{try{return +G('myLv')()||1;}catch(e){return 1;}};
 function H(make){const S=S_();if(!S)return null;let h=S.house;if(!h||typeof h!=='object'){if(!make)return null;h=S.house={v:1,st:0,deco:{},own:{},md:0,hist:[]};}
  h.st=Math.max(0,Math.min(5,h.st|0));if(!h.deco||typeof h.deco!=='object')h.deco={};if(!h.own||typeof h.own!=='object')h.own={};if(!Array.isArray(h.hist))h.hist=[];
- const N=W.NK_HOUSE;if(N){for(const s in h.deco){const it=h.deco[s];if(!N.ITEMS[it]||!PRICE[it])delete h.deco[s];}for(const k in h.own){if(!PRICE[k])delete h.own[k];else h.own[k]=Math.max(0,Math.min(30,h.own[k]|0));}}
+ const N=W.NK_HOUSE;if(N&&N.ROOM_FIXED){if(!h.m260)mig260(h,S);roomSync(h);}if(N){for(const s in h.deco){const it=h.deco[s];if(!N.ITEMS[it]||!PRICE[it])delete h.deco[s];}for(const k in h.own){if(!PRICE[k]&&!RETIRED[k])delete h.own[k];else h.own[k]=Math.max(0,Math.min(30,h.own[k]|0));}}
  return h;}
+// v260 옮기기: 실내는 칸마다 정해진 가구라 예전 자유 배치는 비우고, 가진 가구는 제자리에 자동으로 놓아요.
+//  · 고정 배치에 없는 실내 소품(화분·나무 상자)과 같은 가구 2개째부터, 마당 우체통·문패 팻말은 산 값 그대로 골드로 돌려줘요 (한 번만: h.m260)
+function mig260(h,S){const FX_=FIXED(),need=new Set(Object.values(FX_));let back=0,n=0;const N=W.NK_HOUSE;
+ N.ROOM_SLOTS.forEach(sl=>{delete h.deco[sl.id];});
+ for(const k in h.own){const c=Math.max(0,h.own[k]|0);if(!c)continue;const it=N.ITEMS[k];
+  if(RETIRED[k]){back+=RETIRED[k]*c;n+=c;delete h.own[k];continue;}
+  if(it&&it.slot!=='yard'&&PRICE[k]){if(!need.has(k)){back+=PRICE[k]*c;n+=c;delete h.own[k];}else if(c>1){back+=PRICE[k]*(c-1);n+=c-1;h.own[k]=1;}}}
+ for(const sid in h.deco)if(RETIRED[h.deco[sid]])delete h.deco[sid];
+ if(back>0&&S){S.coins=(S.coins||0)+back;h.rf260={g:back,n,t:Date.now()};}h.m260=1;MIGD=1;}
+let MIGD=0;
+function roomSync(h){const FX_=FIXED();W.NK_HOUSE.ROOM_SLOTS.forEach(sl=>{const k=FX_[sl.id];if(k&&(h.own[k]|0)>0)h.deco[sl.id]=k;else delete h.deco[sl.id];});}
+// 다음에 살 실내 칸 (순서대로) — 없으면 null
+function nextRoom(h){if(!h||!h.st)return null;const FX_=FIXED();for(const sl of ROOMSEQ()){const k=FX_[sl.id];if(!((h.own[k]|0)>0))return sl;}return null;}
+const roomNo=id=>ROOMSEQ().findIndex(x=>x.id===id)+1;
 const st=()=>{const h=H();return h?h.st:0;};
 const myLot=()=>{try{return FU()?FU().lot():0;}catch(e){return 0;}};
 const saveG=()=>{try{G('save')();}catch(e){}};const hudG=()=>{try{G('hud')();}catch(e){}};
@@ -139,7 +157,7 @@ const PV={r:null,sc:null,cam:null,root:null,cache:{},view:null,yaw:0,
  // 큰 미리보기: 창 안에 렌더러 캔버스를 그대로 붙여요 (끌어서 돌리기)
  live(host,view){if(!this.init())return;this.view=view;const cv=this.r.domElement;if(cv.parentNode!==host){host.insertBefore(cv,host.firstChild);}this.draw();},
  draw(){const v=this.view;if(!v||!this.r)return;const host=this.r.domElement.parentNode;if(!host)return;const w=Math.max(10,host.clientWidth),h=Math.max(10,host.clientHeight);const h0=H();
-  if(v.kind==='house'){const s=v.st||1;const k='house'+s+(v.labels?'L':'')+JSON.stringify(v.yard||{});if(this._k!==k){const B=this.houseObj(s,v.yard);this.set(B.group,true);this._bx=new T.Box3().setFromObject(B.group);if(v.labels)this._bx.union(new T.Box3(new T.Vector3(-4.9,0,-2.3),new T.Vector3(4.9,1.4,5.4)));/* 앞마당 칸 번호가 빈 칸이어도 다 보이게 */this._k=k;}this.cam.aspect=w/h;this.frame(this._bx,.55+this.yaw,.3,v.fill||(v.yard&&Object.keys(v.yard).length?.8:1.02),-.06);/* 마당 소품이 없으면 집만 있어서 꽉 차 보여요 → 조금 멀리 */}
+  if(v.kind==='house'){const s=v.st||1;const k='house'+s+(v.labels?'L':'')+JSON.stringify(v.yard||{});if(this._k!==k){const B=this.houseObj(s,v.yard);this.set(B.group,true);this._bx=new T.Box3().setFromObject(B.group);if(v.labels)this._bx.union(new T.Box3(new T.Vector3(-5.2,0,-4.4),new T.Vector3(5.2,1.4,5.8)));/* 앞마당 칸 번호가 빈 칸이어도 다 보이게 */this._k=k;}this.cam.aspect=w/h;this.frame(this._bx,.55+this.yaw,.3,v.fill||(v.yard&&Object.keys(v.yard).length?.8:1.02),-.06);/* 마당 소품이 없으면 집만 있어서 꽉 차 보여요 → 조금 멀리 */}
   else if(v.kind==='room'){const k='room'+v.st+JSON.stringify(v.deco||{});if(this._k!==k){const R=W.NK_HOUSE.buildRoom(T,{style:'A',stage:v.st,deco:v.deco||{},mode:'merge'});R.group.traverse(o=>{if(o.isMesh||o.isPoints)o.userData.pvOwn=1;});this.set(R.group,false);this._bx=new T.Box3().setFromObject(R.group);this._k=k;}this.cam.aspect=w/h;this.frame(this._bx,.62+this.yaw*.6,.6,.8,-.1);}
   this.render(w,h);this.labels(v,w,h);},
  labels(v,w,h){const host=this.r.domElement.parentNode;let L=host.querySelector('.hsLbl');if(!L){L=document.createElement('div');L.className='hsLbl';host.appendChild(L);}
@@ -148,7 +166,7 @@ const PV={r:null,sc:null,cam:null,root:null,cache:{},view:null,yaw:0,
   list.forEach(s=>{if(!open.has(s.id))return;vv.set(s.p[0],s.p[1]+(s.t==='wall'?0:.15),s.p[2]);if(v.kind==='house')vv.multiplyScalar(SCL[v.st]||1);vv.project(this.cam);let x=(vv.x+1)/2*w,y=(1-vv.y)/2*h;if(vv.z>1||x<4||x>w-4||y<4||y>h-4)return;if(hr&&x>hr.l&&x<hr.r&&y>hr.t)y=hr.t;
    PTS.push({s,x,y});});
   /* v256: 번호끼리 겹치면 살짝 벌려요 (지름 24px + 여유) */for(let k=0;k<8;k++){let mv=false;for(let i=0;i<PTS.length;i++)for(let j=i+1;j<PTS.length;j++){const A=PTS[i],B=PTS[j];let dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy);if(d>=27)continue;if(d<.01){dx=1;dy=0;d=1;}const push=(27-d)/2+.5;A.x-=dx/d*push;A.y-=dy/d*push;B.x+=dx/d*push;B.y+=dy/d*push;mv=true;}PTS.forEach(P=>{P.x=Math.max(14,Math.min(w-14,P.x));P.y=Math.max(14,Math.min(h-14,P.y));if(hr&&P.x>hr.l&&P.x<hr.r&&P.y>hr.t)P.y=hr.t;});if(!mv)break;}
-  PTS.forEach(({s,x,y})=>{const it=(v.deco||{})[s.id];html+=`<b class="${it?'f':''}${v.sel===s.id?' on':''}" data-slot="${s.id}" style="left:${Math.round(x)}px;top:${Math.round(y)}px">${String(s.id).slice(1)}</b>`;});if(L._h!==html)L.innerHTML=L._h=html;}};
+  PTS.forEach(({s,x,y})=>{const it=(v.deco||{})[s.id];html+=`<b class="${it?'f':''}${v.sel===s.id?' on':''}" data-slot="${s.id}" style="left:${Math.round(x)}px;top:${Math.round(y)}px">${v.seq?roomNo(s.id):String(s.id).slice(1)}</b>`;});if(L._h!==html)L.innerHTML=L._h=html;}};
 // 끌어서 돌리기
 let drag=null;
 function pvDown(e){if(!e.target.closest('.hsPv')||e.target.closest('[data-slot]'))return;drag={x:e.clientX,y0:PV.yaw,id:e.pointerId,moved:0};}
@@ -156,7 +174,7 @@ function pvMove(e){if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-dra
 function pvUp(e){if(drag&&e.pointerId===drag.id)drag=null;}
 
 // ═════════════ 집 창 ═════════════
-let win=null,TAB='house',ZONE='floor',SEL=null;
+let win=null,TAB='house',ZONE='room',SEL=null;
 function open(tab){if(!HB&&!W.__nkHouseReady){return;}const h=H();TAB=tab||'house';if(!win){win=document.createElement('div');win.id='hsWin';win.innerHTML='<div class="hsCard" role="dialog" aria-label="내 집"></div>';document.body.appendChild(win);
   win.addEventListener('click',onClick);win.addEventListener('pointerdown',pvDown);addEventListener('pointermove',pvMove,{passive:true});addEventListener('pointerup',pvUp);addEventListener('pointercancel',pvUp);
   win.addEventListener('pointerdown',e=>{if(e.target===win)close();});addEventListener('resize',()=>{if(OPEN)requestAnimationFrame(()=>PV.draw());});addEventListener('keydown',e=>{if(OPEN&&e.key==='Escape'){if(SEL){SEL=null;render();}else close();}});}
@@ -179,16 +197,24 @@ function render(){if(!win)return;const card=win.querySelector('.hsCard');const h
   body=`<div class="hsBody house"><div class="hsPv" data-v="house"><span class="hsBadge">${s?`${s}단계 · ${esc(STG[s].n)}`:'짓기 전 · 1단계 모습'}</span><small class="hsHint">↔ 끌어서 돌려 보기</small></div>
    <div class="hsSide">${strip}${act}<div class="hsFx"><div class="cap"><b>집 효과</b><small>${nx?`지금 → ${nx}단계`:'5단계 (최대)'}</small></div><table>${effRows(s,nx)}</table><small class="ft">효과는 낚시하는 모든 맵에서 적용돼요 · 진주로는 단계·효과를 살 수 없어요</small></div>${mailB}</div></div>`;}
  else{
-  const N=W.NK_HOUSE;const zoneList=ZONE==='yard'?N.YARD_SLOTS:N.ROOM_SLOTS.filter(x=>x.t===ZONE);const zt=`<div class="hsZone">${['floor','wall','yard'].map(z=>`<button type="button" data-a="zone" data-z="${z}" class="${ZONE===z?'on':''}">${{floor:'🛋 실내 바닥',wall:'🖼 실내 벽',yard:'🌳 앞마당'}[z]}</button>`).join('')}</div>`;
-  const chips=zoneList.map(sl=>{const at=slotOpenAt(sl.id);const lk=at>s;const it=h.deco[sl.id];return `<button type="button" class="hsSl${lk?' lk':''}${it?' f':''}${SEL===sl.id?' on':''}" data-a="slot" data-slot="${sl.id}"${lk?' disabled':''}><span class="no">${String(sl.id).slice(1)}</span>${it?`<img src="${PV.dataURL('it:'+it)}" alt=""><small>${esc(N.ITEMS[it].n)}</small>`:lk?`<em>🔒</em><small>${at}단계</small>`:'<em>＋</em><small>빈 칸</small>'}</button>`;}).join('');
-  let pick='';if(SEL){const sl=allSlots().find(x=>x.id===SEL);const items=Object.keys(N.ITEMS).filter(k=>N.ITEMS[k].slot===sl.t&&PRICE[k]).sort((a,b)=>PRICE[a]-PRICE[b]);const cur=h.deco[SEL];
-   pick=`<div class="hsPick"><div class="cap"><b>${slotName(sl)}번 칸에 놓기</b>${cur?`<button type="button" class="clr" data-a="clr">비우기</button>`:''}<button type="button" class="x" data-a="unsel" aria-label="닫기">✕</button></div><div class="gr">${items.map(k=>{const own=h.own[k]|0,free=own-placed(k,SEL);const on=cur===k;
-    return `<button type="button" class="hsIt${on?' on':''}" data-a="put" data-k="${k}"><img src="${PV.dataURL('it:'+k)}" alt=""><b>${esc(N.ITEMS[k].n)}</b><small>${on?'놓여 있어요':free>0?`보유 ${own} · 놓기`:`${coinI}${num(PRICE[k])}`}</small></button>`;}).join('')}</div></div>`;}
+  const N=W.NK_HOUSE;if(ZONE!=='yard')ZONE='room';const zt=`<div class="hsZone">${['room','yard'].map(z=>`<button type="button" data-a="zone" data-z="${z}" class="${ZONE===z?'on':''}">${{room:'🛋 집 안 (정해진 배치)',yard:'🌳 앞마당'}[z]}</button>`).join('')}</div>`;
+  let chips='',pick='';
+  if(ZONE==='room'){/* v260 실내: 시안 배치 그대로, 1번부터 순서대로 사서 채워요 */const FX_=FIXED(),nx=nextRoom(h);
+   chips=ROOMSEQ().map((sl,i)=>{const k=FX_[sl.id],it=N.ITEMS[k],at=slotOpenAt(sl.id),own=(h.own[k]|0)>0,isN=nx&&nx.id===sl.id,lkS=at>s;
+    const cls=own?' f':isN&&!lkS?' nx':' lk';const sub=own?esc(it.n):lkS?`🔒 ${at}단계`:isN?`${coinI}${num(PRICE[k])}`:'앞 칸 먼저';
+    return `<button type="button" class="hsSl${cls}${SEL===sl.id?' on':''}" data-a="slot" data-slot="${sl.id}"${own||(isN&&!lkS)?'':' disabled'} title="${esc(it.n)}"><span class="no">${i+1}</span><img src="${PV.dataURL('it:'+k)}" alt=""${own?'':' class="g"'}><small>${sub}</small></button>`;}).join('');
+   if(SEL){const sl=ROOMSEQ().find(x=>x.id===SEL);const k=sl&&FX_[sl.id];if(k){const own=(h.own[k]|0)>0,isN=nx&&nx.id===sl.id&&slotOpenAt(sl.id)<=s;
+    pick=`<div class="hsPick"><div class="cap"><b>${roomNo(sl.id)}번 자리 · ${esc(N.ITEMS[k].n)}</b><button type="button" class="x" data-a="unsel" aria-label="닫기">✕</button></div><div class="gr one"><div class="hsIt on"><img src="${PV.dataURL('it:'+k)}" alt=""><b>${esc(N.ITEMS[k].n)}</b><small>${own?'놓여 있어요':`${coinI}${num(PRICE[k])}`}</small></div>${!own&&isN?`<button type="button" class="go" data-a="put" data-k="${k}">사서 놓기 · ${coinI}${num(PRICE[k])}</button>`:''}</div></div>`;}}}
+  else{const zoneList=N.YARD_SLOTS;
+   chips=zoneList.map(sl=>{const at=slotOpenAt(sl.id);const lk=at>s;const it=h.deco[sl.id];return `<button type="button" class="hsSl${lk?' lk':''}${it?' f':''}${SEL===sl.id?' on':''}" data-a="slot" data-slot="${sl.id}"${lk?' disabled':''}><span class="no">${String(sl.id).slice(1)}</span>${it?`<img src="${PV.dataURL('it:'+it)}" alt=""><small>${esc(N.ITEMS[it].n)}</small>`:lk?`<em>🔒</em><small>${at}단계</small>`:'<em>＋</em><small>빈 칸</small>'}</button>`;}).join('');
+   if(SEL){const sl=allSlots().find(x=>x.id===SEL);const items=Object.keys(N.ITEMS).filter(k=>N.ITEMS[k].slot===sl.t&&PRICE[k]).sort((a,b)=>PRICE[a]-PRICE[b]);const cur=h.deco[SEL];
+    pick=`<div class="hsPick"><div class="cap"><b>${slotName(sl)}번 칸에 놓기</b>${cur?`<button type="button" class="clr" data-a="clr">비우기</button>`:''}<button type="button" class="x" data-a="unsel" aria-label="닫기">✕</button></div><div class="gr">${items.map(k=>{const own=h.own[k]|0,free=own-placed(k,SEL);const on=cur===k;
+     return `<button type="button" class="hsIt${on?' on':''}" data-a="put" data-k="${k}"><img src="${PV.dataURL('it:'+k)}" alt=""><b>${esc(N.ITEMS[k].n)}</b><small>${on?'놓여 있어요':free>0?`보유 ${own} · 놓기`:`${coinI}${num(PRICE[k])}`}</small></button>`;}).join('')}</div></div>`;}}
   const open=slotsOf(s).length,used=countPlaced();
   body=`<div class="hsBody deco"><div class="hsPv" data-v="deco"><span class="hsBadge">${ZONE==='yard'?'앞마당':'집 안'} · 칸 ${used}/${open}</span><small class="hsHint">번호를 눌러 칸 고르기 · ↔ 끌어서 돌려 보기</small></div>
-   <div class="hsSide">${zt}<div class="hsSlots">${chips}</div>${pick||`<div class="hsNote">칸을 눌러 가구·소품을 끼워요. 한 번 산 소품은 계속 가지고 있고, 다른 칸으로 옮길 수 있어요. ${s<5?`<b>${s+1}단계</b>가 되면 칸이 ${SLOTN[s+1]-SLOTN[s]}칸 더 열려요.`:''}</div>`}</div></div>`;}
+   <div class="hsSide">${zt}<div class="hsSlots">${chips}</div>${pick||(ZONE==='room'?`<div class="hsNote">집 안은 <b>정해진 인테리어</b>예요. 1번 자리부터 순서대로 사면 제자리에 딱 맞게 놓여요. ${s<5?`<b>${s+1}단계</b>가 되면 자리가 더 열려요.`:''}</div>`:`<div class="hsNote">칸을 눌러 마당 소품을 끼워요. 한 번 산 소품은 계속 가지고 있고, 다른 칸으로 옮길 수 있어요. ${s<5?`<b>${s+1}단계</b>가 되면 칸이 더 열려요.`:''}</div>`)}</div></div>`;}
  card.innerHTML=hd+tabs+body;
- const pv=card.querySelector('.hsPv');if(pv){const v=TAB==='house'?{kind:'house',st:PEEK||s||1,yard:(PEEK&&PEEK!==s)?{}:yardOf(h)}:ZONE==='yard'?{kind:'house',st:s,yard:yardOf(h),labels:true,deco:h.deco,sel:SEL,fill:.74}:{kind:'room',st:s,deco:h.deco,labels:true,sel:SEL,zone:ZONE};requestAnimationFrame(()=>PV.live(pv,v));}}
+ const pv=card.querySelector('.hsPv');if(pv){const v=TAB==='house'?{kind:'house',st:PEEK||s||1,yard:(PEEK&&PEEK!==s)?{}:yardOf(h)}:ZONE==='yard'?{kind:'house',st:s,yard:yardOf(h),labels:true,deco:h.deco,sel:SEL,fill:.74}:{kind:'room',st:s,deco:h.deco,labels:true,sel:SEL,zone:null,seq:1};requestAnimationFrame(()=>PV.live(pv,v));}}
 let PEEK=0;
 function countPlaced(){const h=H();if(!h||!h.st)return 0;const open=new Set(slotsOf(h.st).map(x=>x.id));let n=0;for(const k in h.deco)if(open.has(k))n++;return n;}
 function onClick(e){const sl=e.target.closest('.hsLbl [data-slot]');if(sl){SEL=sl.dataset.slot;render();return;}const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;
@@ -214,13 +240,21 @@ function doUp(q){const h=H(true),S=S_();if(h.st!==q.from)return false;// 이미 
  try{burst();}catch(e){}return true;}
 // ── 꾸미기 ──
 function place(id,k,yes){const h=H(),N=W.NK_HOUSE;if(!h||!h.st||!id||!N.ITEMS[k]||!PRICE[k])return false;const sl=allSlots().find(x=>x.id===id);if(!sl||N.ITEMS[k].slot!==sl.t)return false;
+ if(sl.t!=='yard')return buyRoom(id,k,yes);
  if(!slotsOf(h.st).some(x=>x.id===id)){mini('🔒 아직 열리지 않은 칸이에요',1500);return false;}if(h.deco[id]===k)return true;
  const free=(h.own[k]|0)-placed(k,id);const put=()=>{h.deco[id]=k;saveG();syncMine();SEL=null;if(OPEN)render();mini(`🪑 ${slotName(sl)}번 칸에 <b>${esc(N.ITEMS[k].n)}</b>을(를) 놓았어요`,1500);return true;};
  if(free>0)return put();
  const p=PRICE[k];if((S_().coins||0)<p){mini('🪙 골드가 모자라요',1500);return false;}
  const buy=()=>{const S=S_();if((h.own[k]|0)-placed(k,id)>0)return put();if((S.coins||0)<p)return false;S.coins-=p;h.own[k]=(h.own[k]|0)+1;hudG();try{G('coin')();}catch(e){}return put();};
  if(yes)return buy();const cb=G('confirmBox');const msg=`<h3>🪑 소품 사기</h3><p><b>${esc(N.ITEMS[k].n)}</b> 을(를) ${coinI} <b>${num(p)}</b> 골드에 사서 ${slotName(sl)}번 칸에 놓을까요?</p><p><small>한 번 사면 계속 가지고 있어요 (판매·환불 없음)</small></p>`;if(cb)cb(msg,buy);else buy();return null;}
-function clearSlot(id){const h=H();if(!h||!h.deco[id])return;delete h.deco[id];saveG();syncMine();SEL=null;if(OPEN)render();}
+// v260 실내 칸: 정해진 가구만, 순서대로 (다음 칸이 아니면 못 사요)
+function buyRoom(id,k,yes){const h=H(),N=W.NK_HOUSE;if(FIXED()[id]!==k)return false;if((h.own[k]|0)>0)return true;const nx=nextRoom(h);
+ if(!nx||nx.id!==id){mini(`🪑 ${nx?roomNo(nx.id)+'번 자리부터':'앞 자리부터'} 순서대로 채워요`,1500);return false;}
+ if(!slotsOf(h.st).some(x=>x.id===id)){mini(`🔒 ${slotOpenAt(id)}단계에 열리는 자리예요`,1500);return false;}
+ const p=PRICE[k];if((S_().coins||0)<p){mini('🪙 골드가 모자라요',1500);return false;}
+ const buy=()=>{const S=S_(),h2=H();if((h2.own[k]|0)>0)return true;const n2=nextRoom(h2);if(!n2||n2.id!==id||(S.coins||0)<p)return false;S.coins-=p;h2.own[k]=1;roomSync(h2);saveG();hudG();try{G('coin')();}catch(e){}syncMine();SEL=null;if(OPEN)render();mini(`🪑 ${roomNo(id)}번 자리에 <b>${esc(N.ITEMS[k].n)}</b>을(를) 놓았어요`,1500);return true;};
+ if(yes)return buy();const cb=G('confirmBox');const msg=`<h3>🪑 ${roomNo(id)}번 자리 채우기</h3><p><b>${esc(N.ITEMS[k].n)}</b> 을(를) ${coinI} <b>${num(p)}</b> 골드에 사서 정해진 자리에 놓을까요?</p><p><small>한 번 사면 계속 놓여 있어요 (판매·환불 없음)</small></p>`;if(cb)cb(msg,buy);else buy();return null;}
+function clearSlot(id){const h=H();if(!h||!h.deco[id])return;if(!/^y/.test(id))return;delete h.deco[id];saveG();syncMine();SEL=null;if(OPEN)render();}
 // ── 우체통 하루 선물 ──
 function mail(){const h=H();if(!h||!h.st)return false;const d=kday();if(h.md===d){mini('📬 오늘 선물은 이미 받았어요 · 내일 또 와요',1600);return false;}
  h.md=d;const t=MAILBOX[h.st]||Date.now();try{G('boxAdd')(t);}catch(e){const S=S_();S.boxes.push(t);S.newBox=(S.newBox||0)+1;}saveG();hudG();
@@ -257,7 +291,8 @@ function houseFade(){const now=performance.now();if(now-HFD.t<100)return;HFD.t=n
  const L=[];if(MY.g)L.push([MY.g,st()]);for(const r of PH.values())if(r.g)L.push([r.g,r.st]);if(!L.length)return;
  const ok=cam&&me&&me.o&&!G('camOv');const pp=ok?me.o.position.clone():null;if(pp)pp.y+=1.3;
  for(const [g,s] of L){let on=false;if(ok&&g.position.distanceTo(cam.position)<16)on=fdHit(g,s,cam.position,pp);fdSet(g,on);}}
-function boot(){H();syncMine(true);try{G('FHOOK').push(()=>{try{frame();}catch(e){}try{houseFade();}catch(e){}});}catch(e){}
- setInterval(()=>{try{hudBtn();syncMine();wrapEx();peerTick();}catch(e){if(!boot._e){boot._e=1;console.warn('[house]',e);}}},700);}
+function migNote(){const h=H();if(!h)return;if(MIGD){MIGD=0;saveG();cloudG();hudG();}const r=h.rf260;if(r&&r.g>0&&!r.s){r.s=1;saveG();setTimeout(()=>toastG(`🪑 집 꾸미기가 <b>정해진 배치</b>로 바뀌었어요<br><small>놓을 자리가 없어진 소품 ${r.n}개 값 ${coinI}<b>${num(r.g)}</b> 골드를 돌려드렸어요</small>`,4200),1500);}}
+function boot(){H();try{migNote();}catch(e){}syncMine(true);try{G('FHOOK').push(()=>{try{frame();}catch(e){}try{houseFade();}catch(e){}});}catch(e){}
+ setInterval(()=>{try{migNote();hudBtn();syncMine();wrapEx();peerTick();}catch(e){if(!boot._e){boot._e=1;console.warn('[house]',e);}}},700);}
 const iv=setInterval(()=>{try{if(!HB){clearInterval(iv);return;}if(!W.__nkHouseReady||!FU()||!FU().ready||!FU().ready())return;clearInterval(iv);boot();}catch(e){clearInterval(iv);console.warn('[house] boot',e);}},300);
 })();

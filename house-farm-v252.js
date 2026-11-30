@@ -91,12 +91,22 @@ const segD=(px,pz,a,c)=>{const dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1
 const edgeD=(x,z,pts)=>{let m=1e9;for(let i=0;i<pts.length;i++)m=Math.min(m,segD(x,z,pts[i],pts[(i+1)%pts.length]));return m;};
 let PIER=null;
 function onLand(wx,wz){if(!LAND)return false;const x=wx-OX,z=wz;if(PIER&&x<PIER.x1&&x>PIER.x0&&Math.abs(z-PIER.z)<1.1)return true;return inPoly(x,z,LAND)&&edgeD(x,z,LAND)>1.2;}
-function groundY(wx,wz){return onLand(wx,wz)?.1:-.2;}
+function groundY(wx,wz){if(!onLand(wx,wz))return -.2;if(PLZ&&Math.hypot(wx-OX-PLZ[0],wz-PLZ[1])<PLZ[2]+.3)return .17;return .1;}
+let PLZ=null;
+// v260 광장·정원 켄니 모델: 모델(+부분 메시)마다 InstancedMesh 1개 (모델 데이터가 아직이면 잠깐 뒤 다시)
+let PGL=null;function plazaGLB(list,tries){if(!list.length)return;const GL=G('GLB');const need=[...new Set(list.map(q=>q[0]))];if(!GL||need.some(k=>!GL[k])){if((tries|0)<40)setTimeout(()=>plazaGLB(list,(tries|0)+1),500);else console.warn('[farm] glb missing',need.filter(k=>!GL||!GL[k]));if(!GL||need.every(k=>!GL[k]))return;}
+ if(PGL){G('scene').remove(PGL);}const grp=new T.Group();grp.name='plazaGLB';grp.position.x=OX;grp.userData.noMerge=1;/* 섬 자리(x -760)에 둬야 큰 맵 숨기기에 안 걸려요 */const by={};list.forEach(q=>{if(GL[q[0]])(by[q[0]]=by[q[0]]||[]).push(q);});
+ const M=new T.Matrix4(),Q=new T.Quaternion(),P=new T.Vector3(),Sv=new T.Vector3(),Y=new T.Vector3(0,1,0),M2=new T.Matrix4();
+ for(const k in by){const sc=GL[k].scene;sc.updateMatrixWorld(true);sc.traverse(m=>{if(!m.isMesh)return;const im=new T.InstancedMesh(m.geometry,m.material,by[k].length);im.receiveShadow=true;im.castShadow=false;
+   by[k].forEach((q,i)=>{P.set(q[1],q[2],q[3]);Q.setFromAxisAngle(Y,q[5]||0);Sv.setScalar(q[4]);M.compose(P,Q,Sv).multiply(M2.copy(m.matrixWorld));im.setMatrixAt(i,M);});im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere&&im.computeBoundingSphere();im.frustumCulled=false;grp.add(im);});}
+ G('scene').add(grp);PGL=grp;}
 // ── 섬 만들기 ──
 function buildIsland(){
  const mine=(F()||{}).lot|0;
  const plots=[];for(let i=0;i<50;i++)plots.push({vacant:true,padOut:true});/* v255: 빈 집터 흙판은 따로 — 집이 올라간 집터만 숨겨요 */
- I=W.NK_ISLAND50.build(T,{layout:'street',plots,mode:'merged',chunk:28,treeGrid:3.6});
+ const PV=W.NK_PLAZA_V||'dev';/* v260 분수 광장: 'dev' 다듬은 광장 · 'garden' 정원 · 'old' 예전 */
+ I=W.NK_ISLAND50.build(T,{layout:'street',plots,mode:'merged',chunk:28,treeGrid:3.6,plazaV:PV});if(PV==='dev'&&I.layout.plaza)PLZ=I.layout.plaza.slice(0,2).concat([I.layout.plaza[2]+.35]);
+ try{plazaGLB(I.glb||[]);}catch(e){console.warn('[farm] plaza glb',e);}
  ISL=I.group;ISL.position.x=OX;ISL.userData.noMerge=1;ISL.name='houseIsland';
  ISL.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;}});
  G('scene').add(ISL);
@@ -500,6 +510,22 @@ function boot(){GC.cam=G('cam');GC.scene=G('scene');mkTex();PG=new T.PlaneGeomet
  try{G('FHOOK').push(()=>{try{frame();}catch(e){if(!frame._e){frame._e=1;console.warn('[farm] frame',e);}}});}catch(e){setInterval(frame,33);}
  /* v259: 섬 반짝임(깊이 겹침) — 카메라가 높을수록 앞 자르기 면(near)을 멀리 둬서 깊이 정밀도를 올려요. 걸을 때 0.3 안팎, 하늘 탈것 45m에서 2.3 (0.1이면 먼 바닥 층이 서로 번갈아 보였어요) */
  try{G('FHOOK').push(()=>{try{const cam=G('cam');if(!cam||cam.position.x>-500)return;const n=Math.max(.1,Math.min(2.5,(cam.position.y-.1)*.05));if(Math.abs(n-cam.near)>cam.near*.06){cam.near=n;cam.updateProjectionMatrix();}}catch(e){}});}catch(e){}
+ /* v260 섬 하늘 그라데이션 돔 + 바다 깊이 그라데이션 (시안 그대로) — 색은 그때그때 하늘색(낮·노을·밤)에서 만들어요. 바다는 정점 1개짜리 평면 + 픽셀 계산이라 가벼워요 */
+ try{const SK={};const T3=W.THREE;const c0=new T3.Color(),c1=new T3.Color(),hsl={h:0,s:0,l:0};
+  G('FHOOK').push(()=>{try{const cam=G('cam'),sc=G('scene');if(!cam||!sc)return;const on=cam.position.x<-500;
+   if(on&&!SK.dome){const g=new T3.SphereGeometry(650,32,16);SK.u={top:{value:new T3.Color('#3d8fdc')},mid:{value:new T3.Color('#9fd3f5')},hor:{value:new T3.Color('#f3f9ff')}};
+    const m=new T3.ShaderMaterial({side:T3.BackSide,depthWrite:false,depthTest:false,fog:false,uniforms:SK.u,vertexShader:'varying vec3 vp;void main(){vp=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform vec3 top;uniform vec3 mid;uniform vec3 hor;varying vec3 vp;void main(){float h=normalize(vp).y;vec3 c=h<0.0?hor:(h<0.18?mix(hor,mid,h/0.18):mix(mid,top,min(1.0,(h-0.18)/0.6)));gl_FragColor=vec4(c,1.0);}'});
+    SK.dome=new T3.Mesh(g,m);SK.dome.renderOrder=-10;SK.dome.frustumCulled=false;sc.add(SK.dome);
+    const pg=new T3.PlaneGeometry(800,800,1,1);pg.rotateX(-Math.PI/2);SK.su={k:{value:1}};const sm=new T3.MeshBasicMaterial({color:0xffffff});
+    sm.onBeforeCompile=sh=>{sh.uniforms.sk=SK.su.k;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;').replace('#include <project_vertex>','#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.0)).xyz;');
+     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;uniform float sk;').replace('vec4 diffuseColor = vec4( diffuse, opacity );',
+     'vec2 q=vec2(max(max(-877.0-vWp.x,0.0),vWp.x+654.0),max(max(-55.0-vWp.z,0.0),vWp.z-55.0));float d=length(q);vec3 c1=vec3(0.384,0.824,0.839),c2=vec3(0.165,0.624,0.839),c3=vec3(0.102,0.392,0.659);vec3 cc=d<10.0?mix(c1,c2,d/10.0):mix(c2,c3,min(1.0,(d-10.0)/120.0));vec4 diffuseColor=vec4(cc*sk,opacity);');};
+    SK.sea=new T3.Mesh(pg,sm);SK.sea.position.set(OX-5,-.072,0);SK.sea.renderOrder=-5;sc.add(SK.sea);}
+   if(!SK.dome)return;SK.dome.visible=on;SK.sea.visible=on;if(!on)return;SK.dome.position.copy(cam.position);
+   const bg=sc.background&&sc.background.isColor?sc.background:null;if(bg&&!bg.equals(c0)){c0.copy(bg);c0.getHSL(hsl);
+    const k=Math.max(.12,Math.min(1.05,hsl.l/.84));/* 낮 하늘색(#b9e4f3 근처)이면 시안 색 그대로, 노을·밤이면 그 하늘색 쪽으로 */const w=Math.max(0,Math.min(1,(hsl.l-.45)/.35));
+    SK.u.mid.value.set('#9fd3f5').lerp(c0,1-w*.85);SK.u.top.value.set('#3d8fdc').multiplyScalar(k).lerp(c1.copy(c0).multiplyScalar(.55),1-w);SK.u.hor.value.copy(SK.u.mid.value).lerp(c1.set(0xffffff),.85*w+.15);
+    SK.su.k.value=Math.max(.22,Math.min(1,hsl.l/.8));}}catch(e){}});}catch(e){}
  setInterval(()=>{try{barTick();}catch(e){if(!barTick._e){barTick._e=1;console.warn('[farm] bar',e);}}},120);
  window.addEventListener('pointerdown',swDown,true);window.addEventListener('pointermove',swMove,true);window.addEventListener('pointerup',swUp,true);window.addEventListener('pointercancel',swUp,true);
  setInterval(()=>{try{hudBtns();const fi=G('fishing');if(fi&&fi.state!=='off'){G('endFish')();mini('🏡 하우징 섬에서는 낚시를 할 수 없어요',1600);}try{W.NK_HOUSE.setTime(T,+G('NIGHT')||0);}catch(e){}}catch(e){}},300);
