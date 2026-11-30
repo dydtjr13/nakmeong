@@ -343,12 +343,12 @@ const ITEMS={
  barrel:{n:'물통',slot:'yard',fn(b){K.barrel(b,0,0);}},
  flowerBed:{n:'꽃밭',slot:'yard',fn(b){b.boxB('plankD',1.3,.22,.6,0,0,0);b.boxB('dirt',1.2,.04,.5,0,.2,0);K.flowers(b,0,0,5,.24,2);b.at(0,.22,0,0,()=>{});}},
  birdbath:{n:'새 물그릇',slot:'yard',fn(b){b.cylB('stoneW',.08,.12,.75,8,0,0,0);b.cylB('stoneW',.38,.12,.14,10,0,.75,0);b.cylB('water',.3,.3,.02,10,0,.84,0);b.ico('yellow',.07,.15,.92,-.05,1.2,.9,1);}},
- smallTree:{n:'작은 나무',slot:'yard',fn(b){K.tree(b,0,0,.75,'leafL');}},
+ smallTree:{n:'작은 나무',slot:'yard',fn(b){K.tree(b,0,0,.6,'leafL');}},/* v261 .75→.6: 마당 대문 옆 자리(y2)에서 둘레·꽃·팻말과 안 겹치게 */
  dryRack:{n:'생선 건조대',slot:'yard',fn(b){[-1,1].forEach(s=>{b.rod('logD',.05,[s*.7,0,-.3],[s*.7,1.5,0],5);b.rod('logD',.05,[s*.7,0,.3],[s*.7,1.5,0],5);});b.cyl('logD',.04,.04,1.6,5,0,1.45,0,0,0,Math.PI/2);for(let i=0;i<5;i++){const x=-.5+i*.25;b.rod('rope',.008,[x,1.45,0],[x,1.25,0],3);b.at(x,1.08,0,0,()=>K.fish(b,['fishO','fishB','fishY'][i%3],.28,0,0,0,0),1);}}},
  sign:{n:'문패 팻말',slot:'yard',fn(b){b.cylB('logD',.05,.06,1.1,6,0,0,0);b.box('plank',.9,.42,.06,0,1.05,.05);b.box('plankD',.94,.06,.07,0,1.28,.05);K.fish(b,'fishO',.34,-.15,1.05,.11,0);b.box('dark',.25,.04,.01,.22,1.1,.09);b.box('dark',.18,.04,.01,.22,1.0,.09);}},
 };
 // 실내 슬롯 (6×5 방 · 단계별 개방 수) — id, 종류, 위치, 방향
-// v260 실내 = 처음 시안(deco-room.jpg) 배치 그대로 고정: 칸마다 정해진 가구 1개 (순서대로 사서 채워요). 위치는 가구 크기에 맞춰 벽·바닥에 딱 붙게 다듬었어요
+// v260 실내 = 처음 시안(deco-room.jpg) 배치 그대로 고정: 칸마다 정해진 가구 1개 (v261부터는 가격 단계로 사요 · 사면 이 자리에 알아서). 위치는 가구 크기에 맞춰 벽·바닥에 딱 붙게 다듬었어요
 const ROOM_FIXED={f1:'rug',w1:'trophy',f2:'bed',f3:'table',f4:'fishTank',w2:'painting',f5:'bookshelf',f6:'stove',w3:'shelf',f7:'chair',f8:'rodRack',w4:'net',f9:'lanternF',f10:'plantTall',w5:'bunting'};
 const ROOM_SLOTS=[
  {id:'f1',t:'floor',p:[.3,0,.55],ry:0},{id:'w1',t:'wall',p:[2.2,1.95,-2.448],ry:0},{id:'f2',t:'floor',p:[-2.23,0,-1.35],ry:0},{id:'f3',t:'floor',p:[.95,.035,.75],ry:0},
@@ -358,6 +358,7 @@ const ROOM_SLOTS=[
  {id:'f10',t:'floor',p:[2.3,0,.1],ry:0},{id:'w5',t:'wall',p:[-.25,2.62,-2.453],ry:0}];
 const SLOT_OPEN={floor:[3,5,7,9,10],wall:[1,2,3,4,5],yard:[1,2,4,6,8]};
 /* v260 마당 칸 8개 새 자리 (집 몸통·데크·헛간·울타리와 안 겹침, 칸 이름 y1~y8 그대로라 놓은 소품 유지) */const YARD_SLOTS=[[2.2,5.3,-.2],[-2.2,5.3,.2],[4.6,2.6,-.6],[-4.6,2.6,.6],[3.0,2.6,-.5],[-1.4,-3.0,Math.PI],[1.2,-3.0,Math.PI],[0,-3.9,Math.PI]].map((a,i)=>({id:'y'+(i+1),t:'yard',p:[a[0],0,a[1]],ry:a[2]}));
+/* v261 마당도 소품마다 제자리 (사면 알아서 놓여요) — yard5.js: 집 1~5단계 부품·집터 소품·서로 겹침 0 · y8은 빈 자리 */const YARD_FIXED={y1:'lampPost',y2:'smallTree',y3:'flowerBed',y4:'bench',y5:'barrel',y6:'birdbath',y7:'dryRack'};
 function openSlots(list,stage){const c={floor:0,wall:0,yard:0};return list.filter(s=>{c[s.t]++;return c[s.t]<=SLOT_OPEN[s.t][Math.max(1,Math.min(5,stage))-1];});}
 
 function roomShell(b,style){const RW=6,RD=5,WH=3.0;
@@ -384,16 +385,16 @@ function glowMaterial(T){if(GM)return GM;const A=atlas(T);GM=new T.ShaderMateria
 const CACHE={};
 function houseGeo(T,style,stage){const k=style+stage;if(CACHE[k])return CACHE[k];const b=Builder(T);STYLES[style].fn(b,stage);return CACHE[k]=b.done();}
 
-const NK_HOUSE={PAL,STYLES,ITEMS,ROOM_SLOTS,ROOM_FIXED,YARD_SLOTS,SLOT_OPEN,PROF,K,atlas,Builder,
+const NK_HOUSE={PAL,STYLES,ITEMS,ROOM_SLOTS,ROOM_FIXED,YARD_SLOTS,YARD_FIXED,SLOT_OPEN,PROF,K,atlas,Builder,
  // 집 1채: style 'A'|'B'|'C'|'D', stage 1~5, yard {y1:'bench',...} (마당 꾸미기는 같은 메시에 병합)
  build(T,o){o=o||{};const style=o.style||'A',stage=Math.max(1,Math.min(5,o.stage|0||1));let res;
   const yard=o.yard&&Object.keys(o.yard).length?o.yard:null;
-  if(!yard)res=houseGeo(T,style,stage);else{const b=Builder(T);STYLES[style].fn(b,stage);const open=openSlots(YARD_SLOTS,stage);open.forEach(s=>{const it=yard[s.id];if(it&&ITEMS[it])b.at(s.p[0],s.p[1],s.p[2],s.ry,()=>ITEMS[it].fn(b));});res=b.done();}
+  if(!yard)res=houseGeo(T,style,stage);else{const b=Builder(T);STYLES[style].fn(b,stage);const open=o.all?YARD_SLOTS:openSlots(YARD_SLOTS,stage);/* v261 o.all: 산 소품은 단계와 상관없이 제자리에 */open.forEach(s=>{const it=yard[s.id];if(it&&ITEMS[it])b.at(s.p[0],s.p[1],s.p[2],s.ry,()=>ITEMS[it].fn(b));});res=b.done();}
   const f=finish(T,res,o);const tris=res.geo.attributes.position.count/3;
   return Object.assign(f,{style,stage,info:{tris,parts:res.parts,calls:f.glow?2:1},yardSlots:openSlots(YARD_SLOTS,stage)});},
  // 실내: mode 'merge'(방+소품 1콜) | 'instanced'(방 1콜 + 소품 종류마다 InstancedMesh 1콜)
  buildRoom(T,o){o=o||{};const style=o.style||'A',stage=o.stage||5,deco=o.deco||{},mode=o.mode||'merge';const A=atlas(T);
-  const open=openSlots(ROOM_SLOTS,stage);const rb=Builder(T);const dims=roomShell(rb,style);const grp=new T.Group();let calls=0,tris=0,parts=0;const allGlow=[];
+  const open=o.all?ROOM_SLOTS:openSlots(ROOM_SLOTS,stage);const rb=Builder(T);const dims=roomShell(rb,style);const grp=new T.Group();let calls=0,tris=0,parts=0;const allGlow=[];
   if(mode==='merge'){open.forEach(s=>{const it=deco[s.id];if(it&&ITEMS[it])rb.at(s.p[0],s.p[1],s.p[2],s.ry,()=>ITEMS[it].fn(rb));});const r=rb.done();const f=finish(T,r);grp.add(f.group);calls=f.glow?2:1;tris=r.geo.attributes.position.count/3;parts=r.parts;}
   else{const r=rb.done();const f=finish(T,r);grp.add(f.mesh);calls=1;tris=r.geo.attributes.position.count/3;parts=r.parts;r.glows.forEach(g=>allGlow.push(g));
    const by={};open.forEach(s=>{const it=deco[s.id];if(it&&ITEMS[it])(by[it]=by[it]||[]).push(s);});
