@@ -357,7 +357,7 @@ const ROOM_SLOTS=[
  {id:'f8',t:'floor',p:[.8,0,-2.358],ry:0},{id:'w4',t:'wall',p:[-2.971,2.57,1.1],ry:Math.PI/2},{id:'f9',t:'floor',p:[2.65,.04,1.95],ry:0},
  {id:'f10',t:'floor',p:[2.3,0,.1],ry:0},{id:'w5',t:'wall',p:[-.25,2.62,-2.453],ry:0}];
 const SLOT_OPEN={floor:[3,5,7,9,10],wall:[1,2,3,4,5],yard:[1,2,4,6,8]};
-const YARD_SLOTS=[[-2.9,3.7,.3],[2.9,3.7,-.3],[-4.1,1.6,.9],[4.1,1.6,-.9],[-1.6,4.7,0],[1.6,4.7,0],[-4.2,-1.4,1.4],[4.2,-1.6,-1.4]].map((a,i)=>({id:'y'+(i+1),t:'yard',p:[a[0],0,a[1]],ry:a[2]}));
+/* v260 마당 칸 8개 새 자리 (집 몸통·데크·헛간·울타리와 안 겹침, 칸 이름 y1~y8 그대로라 놓은 소품 유지) */const YARD_SLOTS=[[2.2,5.3,-.2],[-2.2,5.3,.2],[4.6,2.6,-.6],[-4.6,2.6,.6],[3.0,2.6,-.5],[-1.4,-3.0,Math.PI],[1.2,-3.0,Math.PI],[0,-3.9,Math.PI]].map((a,i)=>({id:'y'+(i+1),t:'yard',p:[a[0],0,a[1]],ry:a[2]}));
 function openSlots(list,stage){const c={floor:0,wall:0,yard:0};return list.filter(s=>{c[s.t]++;return c[s.t]<=SLOT_OPEN[s.t][Math.max(1,Math.min(5,stage))-1];});}
 
 function roomShell(b,style){const RW=6,RD=5,WH=3.0;
