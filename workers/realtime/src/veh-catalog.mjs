@@ -1,6 +1,6 @@
-/* v264 ESM 카탈로그 — veh-catalog-v264.js 와 같은 내용. 워커 전용 */
+/* v266 ESM 카탈로그 — veh-catalog-v266.js 와 같은 내용. 워커 전용 */
 const C = (function () {
-  const VER = 264;
+  const VER = 266;
   const PEARL_WON = 10;
   const items = [
     /* 제외 */

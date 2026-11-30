@@ -1,11 +1,11 @@
-/* v264: 탈것 28종 공식 가격·속도·분류 (클라이언트·서버 공통)
+/* v266: 탈것 28종 공식 가격·속도·분류 (클라이언트·서버 공통)
    1진주 = 10원. 보유 회수 없음. 판매처만 바뀌고 이미 가진 탈것·색은 그대로. */
 (function (root, factory) {
   const C = factory();
   if (typeof module === 'object' && module.exports) module.exports = C;
   root.NK_VEH_CAT = C;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
-  const VER = 264;
+  const VER = 266;
   const PEARL_WON = 10;
   const items = [
     /* 제외 */

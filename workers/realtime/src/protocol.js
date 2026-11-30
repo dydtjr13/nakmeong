@@ -1214,7 +1214,7 @@ export function sanitizePlay(input, prev, opt) {
   if ("vehCfg" in input) {
     const v = input.vehCfg;
     if (v && typeof v === "object" && !Array.isArray(v)) {
-      // v264: 공식 카탈로그 기본값 + 상점/상자/진주/제외. 옛 라이브 덮어쓰기는 ver>=264일 때만 클라이언트가 받아요
+      // v266: 공식 카탈로그 기본값 + 상점/상자/진주/제외. 옛 라이브 덮어쓰기는 ver>=266일 때만 클라이언트가 받아요
       const n = (x, lo, hi, d) => Math.round(Math.max(lo, Math.min(hi, finite(x, d))) * 100) / 100;
       const KEY = /^[a-z][a-zA-Z0-9]{1,15}$/;
       const map = (o, f) => { const r = {}; if (o && typeof o === "object" && !Array.isArray(o)) for (const [k, x] of Object.entries(o).slice(0, 80)) { if (!KEY.test(k)) continue; const y = f(x); if (y !== undefined) r[k] = y; } return r; };

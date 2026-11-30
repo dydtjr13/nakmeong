@@ -156,5 +156,5 @@
 #shop .nkb .pr.won,#shop .nkb .dpr .won{font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #shop .nkb .bd.bonus{background:#f7e7c8;color:#8a5a18;font-weight:800}
 
-/* v264: 진주 탈것 가격(충전 원화와 구분) */
+/* v266: 진주 탈것 가격(충전 원화와 구분) */
 #shop .nkb .pr.pearlpay{color:#2a6a8a;font-weight:900;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}

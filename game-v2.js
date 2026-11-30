@@ -5322,7 +5322,7 @@ const VEHB=(()=>{const T=THREE,M={},mat=(c,e)=>M[c+(e?'e':'')]||(M[c+(e?'e':'')]
 const VEHS=[{k:'sled',n:'눈썰매',g:3,need:3,sc:1.9},{k:'rudolph',n:'루돌프',g:4,need:4,sc:1.55},{k:'dog',n:'큰 강아지',g:4,need:4,sc:1.7},{k:'santa',n:'산타 썰매',g:5,need:5,sc:1.7},{k:'car',n:'자동차',g:5,need:5,sc:1.8}];
 const CARS=[['mint','민트'],['red','레드'],['black','블랙'],['rainbow','무지개']],CARN=Object.fromEntries(CARS);
 const VEH_DEF={p:{sled:0,rudolph:0,dog:0,santa:0,car:.1},s:{sled:40,rudolph:50,dog:50,santa:95,car:100,carRb:125},cc:{mint:50,red:20,black:10,rainbow:1},how:{},g:{},pr:{},pearl:{}};
-const VEH_CFG_VER=264,VEH_OFF={xay61yn8:1};
+const VEH_CFG_VER=266,VEH_OFF={xay61yn8:1};
 const vehOn=()=>!PREV&&opt('veh','off')==='on';
 const vehOwn=()=>(S.vehz&&typeof S.vehz==='object')?S.vehz:(S.vehz={});
 function vehCat(){try{const p=mvPlay();if(p&&p.vehCat&&p.vehCat.byK)return p.vehCat;if(p&&p.vehCat&&p.vehCat.items&&window.NK_VEH_CAT)return window.NK_VEH_CAT;}catch(e){}return window.NK_VEH_CAT||null;}
@@ -5332,7 +5332,7 @@ function vehCfg(){let c=null;try{c=(mvPlay()||{}).vehCfg;}catch(e){}c=c||{};cons
  if(liveVer>=VEH_CFG_VER){if(c.p)Object.assign(o.p,c.p);if(c.s)Object.assign(o.s,c.s);if(c.cc)Object.assign(o.cc,c.cc);o.how=Object.assign({},VEH_DEF.how||{},c.how||{});o.g=Object.assign({},VEH_DEF.g||{},c.g||{});o.pr=Object.assign({},VEH_DEF.pr||{},c.pr||{});o.pearl=Object.assign({},VEH_DEF.pearl||{},c.pearl||{});}
  else{o.how=Object.assign({},VEH_DEF.how||{});o.g=Object.assign({},VEH_DEF.g||{});o.pr=Object.assign({},VEH_DEF.pr||{});o.pearl=Object.assign({},VEH_DEF.pearl||{});}
  o.ver=Math.max(liveVer,VEH_CFG_VER);return o;}
-// v110/v264 탈것 설정: 상점/상자/진주 · 등급 · 골드·진주 가격
+// v110/v266 탈것 설정: 상점/상자/진주 · 등급 · 골드·진주 가격
 const VEH_PR0={sled:2000000,rudolph:5000000,dog:3500000,santa:0,car:8000000};
 function vehHow(k,c){c=c||vehCfg();if(VEH_OFF[k])return 'off';if(c.how&&c.how[k])return c.how[k];const F=typeof FLY!=='undefined'&&FLY[k];if(F&&F.how)return F.how;if(F&&F.vbx)return F.how||'shop';return F?'shop':'box';}
 function vehNeed(k,c){c=c||vehCfg();if(c.g&&c.g[k]!=null)return Math.max(1,Math.min(5,c.g[k]|0));const v=VEHS.find(x=>x.k===k);return v?Math.max(1,Math.min(5,v.need|0)):5;}
