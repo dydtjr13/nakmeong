@@ -118,6 +118,7 @@ const LAYOUTS={
   L.slots.sort((a,b)=>a.n-b.n);
   // 가로수·가로등: 집 경계마다(인도 바깥쪽)
   [ZA,ZB].forEach((zz,ri)=>[-1,1].forEach(sd=>{for(let i=0;i<=13;i++){const x=-78+i*12;const z=zz+sd*3.6;(i%2?L.lamps:L.streetTrees).push([x,z]);}}));
+  /* v260 둥근 모퉁이: 가로등·가로수가 휘어진 차도 위에 오면 길 가운데에서 3.6m(풀 띠)로 옮겨요 */{const RP=L.roads[0].pts,n=RP.length;const fix=q=>{let bd=1e9,bx=0,bz=0;for(let i=0;i<n;i++){const [x0,z0]=RP[i],[x1,z1]=RP[(i+1)%n],dx=x1-x0,dz=z1-z0,t=Math.max(0,Math.min(1,((q[0]-x0)*dx+(q[1]-z0)*dz)/(dx*dx+dz*dz))),px=x0+dx*t,pz=z0+dz*t,d=Math.hypot(q[0]-px,q[1]-pz);if(d<bd){bd=d;bx=px;bz=pz;}}if(bd<3.3&&bd>1e-3){q[0]=bx+(q[0]-bx)/bd*3.6;q[1]=bz+(q[1]-bz)/bd*3.6;}};L.lamps.forEach(fix);L.streetTrees.forEach(fix);}
   L.fac.push({type:'pavilion',x:95,z:0,ry:-Math.PI/2},{type:'mapBoard',x:-93,z:-8,ry:Math.PI/2+.5});
   L.view={cam:[-20,108,158],tgt:[-6,0,6],fov:42,top:{cx:-5.5,cz:0,half:61}};return L;}},
  // 안2 호숫가 고리길: 둥근 섬을 도는 고리 길. 바깥 31채는 뒤뜰이 호수(개인 데크), 안쪽 19채는 가운데 숲 공원
