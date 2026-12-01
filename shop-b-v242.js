@@ -24,6 +24,8 @@ const fmt=n=>(+n||0).toLocaleString();
 const shortP=n=>n>=1e8?(Math.round(n/1e7)/10+'억').replace('.0',''):n>=1e4?(Math.round(n/1e3)/10+'만').replace('.0',''):fmt(n);
 const txt=e=>e?e.textContent.replace(/\s+/g,' ').trim():'';
 const coins=()=>{try{return +B().S.coins||0;}catch(e){return 0;}};
+const pSoon=()=>{try{return window.nkPearlSoon?window.nkPearlSoon():true;}catch(e){return true;}}; /* v273: 진주 상품 업데이트 예정 */
+const pSo=o=>o&&o.pay==='pearl'&&pSoon();
 const pearls=()=>{try{return +B().S.pearls||0;}catch(e){return 0;}};
 const pearlIco=(px)=>window.NK_PEARL?NK_PEARL.img(px||16):`<img class="pearl-ico" src="img/ui/pearl-32.png?v250" width="${px||16}" height="${px||16}" alt="진주">`;
 function wonH(n){return fmt(n)+'원';}
@@ -37,7 +39,7 @@ function pearlCatalog(){
     {id:'pearl:pack:3550',pack:5,name:'진주 3,550개',pearls:3550,won:33000,price:33000,bonus:250,desc:'+250개 보너스',info:'결제는 아직 준비 중이에요'},
     {id:'pearl:pack:6000',pack:6,name:'진주 6,000개',pearls:6000,won:55000,price:55000,bonus:500,desc:'+500개 보너스',info:'결제는 아직 준비 중이에요'}
   ];
-  return {items:packs.map(o=>({...o,tab:'pearl',curr:'pearl',key:o.id,vis:pearlVis(o.pack),acts:[],buy:{t:'충전하기',el:null,k:'buy'},own:false,eq:false,box:false})),notes:['진주는 캐시 재화예요. 충전과 결제는 아직 준비 중이에요.']};
+  return {items:packs.map(o=>({...o,tab:'pearl',curr:'pearl',key:o.id,vis:pearlVis(o.pack),acts:[],buy:{t:'충전하기',el:null,k:'buy'},own:false,eq:false,box:false,soon:pSoon()})),notes:[pSoon()?'진주 충전과 진주 상품은 업데이트 예정이에요.':'진주는 캐시 재화예요. 충전과 결제는 아직 준비 중이에요.']};
 }
 function pearlBuy(o){
   if(!o||o.curr!=='pearl'||o.pay==='pearl')return;
@@ -107,9 +109,9 @@ function build(orig,ctx,args){const sh=$('shop');const tab0=B().tab;
 const subN=o=>{const S=SUBS[o.tab];const x=S&&o.sub&&S.find(y=>y[0]===o.sub);return x?x[1].replace(/^\S+\s/,m=>/[가-힣]/.test(m)?m:''):'';};
 function list(){const M=ST.M;let L=[];const q=ST.q.trim().toLowerCase();
  if(q){for(const k in M.P)L=L.concat(M.P[k].items);L=L.filter(o=>(o.name+' '+o.desc+' '+(o.info||'')+' '+(o.set||'')+' '+(o.opts||[]).map(x=>x.name).join(' ')+' '+(o.cols||[]).map(x=>x.name).join(' ')+' '+catN(o.tab)+' '+subN(o)).toLowerCase().includes(q));}
- else if(ST.cat==='rec'){const per={rod:2,bait:2,fly:3,pet:2,deco:2,tank:2,wear:3};for(const k of Object.keys(per)){if(!M.P[k])continue;L=L.concat(M.P[k].items.filter(o=>o.buy&&!o.lock&&!o.own&&(o.pay==='pearl'?(o.price||0)<=Math.max(pearls()*1.5,1):(o.price||0)<=Math.max(coins()*1.5,1000))).slice(0,per[k]));}}
+ else if(ST.cat==='rec'){const per={rod:2,bait:2,fly:3,pet:2,deco:2,tank:2,wear:3};for(const k of Object.keys(per)){if(!M.P[k])continue;L=L.concat(M.P[k].items.filter(o=>o.buy&&!o.lock&&!o.own&&!pSo(o)&&(o.pay==='pearl'?(o.price||0)<=Math.max(pearls()*1.5,1):(o.price||0)<=Math.max(coins()*1.5,1000))).slice(0,per[k]));}}
  else{L=(M.P[ST.cat]||{items:[]}).items.slice();const s=ST.sub[ST.cat]||'all';if(s!=='all')L=L.filter(o=>o.sub===s);}
- if(ST.fBuy)L=L.filter(o=>o.curr==='pearl'&&o.pay!=='pearl'?!!o.buy&&!o.soon:o.pay==='pearl'?(o.buy&&!o.lock&&(o.price||0)<=pearls()):(o.buy&&!o.lock&&(o.price||0)<=coins()));if(ST.fOwn)L=L.filter(o=>o.own);
+ if(ST.fBuy)L=L.filter(o=>!pSo(o)&&(o.curr==='pearl'&&o.pay!=='pearl'?!!o.buy&&!o.soon:o.pay==='pearl'?(o.buy&&!o.lock&&(o.price||0)<=pearls()):(o.buy&&!o.lock&&(o.price||0)<=coins())));if(ST.fOwn)L=L.filter(o=>o.own);
 /* v269: 탈것 기본순 = 진주 싼 순 → 골드 싼 순 */
  if(ST.sort==='rec'&&!q&&ST.cat==='fly')L.sort((a,b)=>((a.pay==='pearl'?0:1)-(b.pay==='pearl'?0:1))||((a.price||0)-(b.price||0)));
  if(ST.sort==='low')L.sort((a,b)=>(a.price||0)-(b.price||0));else if(ST.sort==='high')L.sort((a,b)=>(b.price||0)-(a.price||0));
@@ -119,11 +121,12 @@ const catN=k=>(CATS.find(c=>c[0]===k)||[,,k==='sell'?'물고기 팔기':k==='bal
 // ── 카드 ──
 function badges(o){const b=[];if(o.badge)o.badge.forEach(t=>{if(/NEW/.test(t))b.push(`<i class="bd new">NEW</i>`);else if(t)b.push(`<i class="bd g" style="--gc:${esc(o.gc||'#9aa3ad')}">${esc(t)}</i>`);});if(o.bonus)b.push(`<i class="bd bonus">+${fmt(o.bonus)}개</i>`);if(o.box)b.push('<i class="bd box">상자</i>');return b.join('');}
 function ownTag(o){if(o.eq)return `<i class="own eq">✔ ${o.tab==='fly'?'타는 중':'사용 중'}</i>`;if(o.own)return '<i class="own">✔ 보유</i>';return '';}
-function priceH(o){if(o.box)return `<span class="pr boxw">🎁 ${esc(o.src||'행운 상자')}</span>`;if(o.pay==='pearl')return `<span class="pr pearlpay">${pearlIco(14)} ${fmt(o.price||o.pearl||0)}${o.opts&&o.priceMax>o.price?'~':''}</span>`;if(o.curr==='pearl'){if(o.soon)return '<span class="pr soon">곧 만나요</span>';return `<span class="pr won">${wonH(o.won||o.price||0)}</span>`;}if(o.free||(!o.price&&!o.opts))return '<span class="pr free">무료</span>';
+function priceH(o){if(o.box)return `<span class="pr boxw">🎁 ${esc(o.src||'행운 상자')}</span>`;if(pSo(o)&&!o.own)return '<span class="pr soon">업데이트 예정</span>';if(o.pay==='pearl')return `<span class="pr pearlpay">${pearlIco(14)} ${fmt(o.price||o.pearl||0)}${o.opts&&o.priceMax>o.price?'~':''}</span>`;if(o.curr==='pearl'){if(o.soon)return '<span class="pr soon">업데이트 예정</span>';return `<span class="pr won">${wonH(o.won||o.price||0)}</span>`;}if(o.free||(!o.price&&!o.opts))return '<span class="pr free">무료</span>';
  const p=o.opts&&o.priceMax>o.price?shortP(o.price)+'~':shortP(o.price);return `<span class="pr"><i class="coin"></i>${p}</span>`;}
-function mainBtn(o){if(o.curr==='pearl'&&o.pay!=='pearl')return o.soon?'<span class="nb off">곧 만나요</span>':`<button type="button" class="nb pearl" data-nkpearl="${esc(o.id)}">충전하기</button>`;if(o.box)return '';if(o.lock&&!o.own)return `<span class="lv">🔒 ${esc(o.lock)}</span>`;
- if(o.opts||o.cols&&o.cols.length>1)return `<button type="button" class="nb ${o.own?'ok':''}" data-nkpick="${esc(o.id)}">${o.own?'보기':'색 고르기'}</button>`;
+function mainBtn(o){if(o.curr==='pearl'&&o.pay!=='pearl')return o.soon?'':`<button type="button" class="nb pearl" data-nkpearl="${esc(o.id)}">충전하기</button>`;if(o.box)return '';if(o.lock&&!o.own)return `<span class="lv">🔒 ${esc(o.lock)}</span>`;
+ if(o.opts||o.cols&&o.cols.length>1)return `<button type="button" class="nb ${o.own?'ok':''}" data-nkpick="${esc(o.id)}">${o.own||pSo(o)?'보기':'색 고르기'}</button>`;
  if(o.use)return `<button type="button" class="nb ok" data-nkgo="${esc(o.id)}" data-a="use">${esc(o.use.t.replace('이걸로',o.tab==='fly'?'타기':'쓰기'))}</button>`;
+ if(o.buy&&pSo(o))return '';
  if(o.buy)return `<button type="button" class="nb" data-nkgo="${esc(o.id)}" data-a="buy">${esc(/하나 더/.test(o.buy.t)?'하나 더':o.buy.t.replace(/\s*\(.*\)$/,''))}</button>`;
  if(o.eq)return `<span class="nb off">${o.tab==='fly'?'타는 중':'사용 중'}</span>`;
  if(o.own)return '<span class="nb off">보유 중</span>';
@@ -142,20 +145,21 @@ function where(o){return {fly:'가방 › 탈것',pet:'가방 › 펫',deco:'데
 function detH(o){if(!o)return `<div class="dempty"><b>🛒</b></div>`;
  const x=optCur(o);const A=x?x.acts:o.acts;const buy=A.find(a=>a.k==='buy'),use=A.find(a=>a.k==='use'),sells=A.filter(a=>a.k==='sell');const pr=x?x.pr:o.price;
  const tags=String(o.desc||'').split(/\s*·\s*|,\s*/).filter(Boolean).slice(0,6).map(t=>`<i class="tg">${esc(t)}</i>`).join('');
- const colH=o.opts?`<div class="cols">${o.opts.map((y,i)=>`<button type="button" class="col ${y===x?'on':''}" data-nkcol="${i}"><img src="${esc(y.img&&y.img.src||'')}" ${y.img&&y.img.dataset&&y.img.dataset.flyimg?`data-flyimg="${esc(y.img.dataset.flyimg)}"`:''} alt=""><b>${esc(y.name)}</b><small>${y.own?'✔ 보유':o.pay==='pearl'?pearlIco(12)+fmt(y.pr):shortP(y.pr)}</small></button>`).join('')}</div>`
+ const colH=o.opts?`<div class="cols">${o.opts.map((y,i)=>`<button type="button" class="col ${y===x?'on':''}" data-nkcol="${i}"><img src="${esc(y.img&&y.img.src||'')}" ${y.img&&y.img.dataset&&y.img.dataset.flyimg?`data-flyimg="${esc(y.img.dataset.flyimg)}"`:''} alt=""><b>${esc(y.name)}</b><small>${y.own?'✔ 보유':pSo(o)?'업데이트 예정':o.pay==='pearl'?pearlIco(12)+fmt(y.pr):shortP(y.pr)}</small></button>`).join('')}</div>`
   :o.cols&&o.cols.length>1?`<div class="cols dots">${o.cols.map((y,i)=>`<button type="button" class="col ${y.on?'on':''}" data-nkrob="${i}"><i style="background:${esc(y.dot||'#ccc')}"></i><b>${esc(y.name)}</b><small>${y.own?'✔ 보유':y.on?shortP(o.price):''}</small></button>`).join('')}</div>`:'';
  const lvl=o.lock?`<i class="tg lk">🔒 ${esc(o.lock)}부터 ${o.tab==='bait'?'사용':'착용'}</i>`:'';
- const after=o.pay==='pearl'?(buy&&!buy.dis&&pr>0?`사고 나면 남는 진주 <b>${fmt(pearls()-pr)}</b>`:buy&&pr>pearls()?`<span class="short">진주가 <b>${fmt(pr-pearls())}</b> 모자라요</span>`:''):(buy&&!buy.dis&&pr>0?`사고 나면 남는 골드 <b>${fmt(coins()-pr)}</b>`:buy&&pr>coins()?`<span class="short">골드가 <b>${fmt(pr-coins())}</b> 모자라요</span>`:'');
+ const after=pSo(o)?'':o.pay==='pearl'?(buy&&!buy.dis&&pr>0?`사고 나면 남는 진주 <b>${fmt(pearls()-pr)}</b>`:buy&&pr>pearls()?`<span class="short">진주가 <b>${fmt(pr-pearls())}</b> 모자라요</span>`:''):(buy&&!buy.dis&&pr>0?`사고 나면 남는 골드 <b>${fmt(coins()-pr)}</b>`:buy&&pr>coins()?`<span class="short">골드가 <b>${fmt(pr-coins())}</b> 모자라요</span>`:'');
  let btns='';
  if(o.box)btns=`<div class="srcbox">🎁 ${esc(o.src||'행운 상자에서 나와요')}</div>`;
  if(use)btns+=`<button type="button" class="buy ok" data-nkact="use" ${use.dis?'disabled':''}>${esc(use.t.replace('이걸로',o.tab==='fly'?'이 색으로 타기':'이걸로 쓰기'))}</button>`;
- if(buy)btns+=`<button type="button" class="buy ${o.pay==='pearl'?'pearl':''}" data-nkact="buy" ${buy.dis?'disabled':''}>${o.pay==='pearl'?pearlIco(16)+' ':'<i class="coin"></i>'}${pr?fmt(pr):''} ${esc(buy.t.replace(/^구매$/,'구매'))}</button>`;
+ if(buy&&pSo(o))btns+='<button type="button" class="buy off" disabled>업데이트 예정</button>';
+ else if(buy)btns+=`<button type="button" class="buy ${o.pay==='pearl'?'pearl':''}" data-nkact="buy" ${buy.dis?'disabled':''}>${o.pay==='pearl'?pearlIco(16)+' ':'<i class="coin"></i>'}${pr?fmt(pr):''} ${esc(buy.t.replace(/^구매$/,'구매'))}</button>`;
  if(!use&&!buy&&!o.box&&o.curr!=='pearl')btns+=`<button type="button" class="buy off" disabled>${o.eq?(o.tab==='fly'?'타는 중':'사용 중'):o.own?'보유 중':'지금은 살 수 없어요'}</button>`;
  sells.forEach((s,i)=>{btns+=`<button type="button" class="sellx" data-nkact="sell" data-i="${i}">🪙 ${fmt(num(s.t.split('🪙').pop()))}에 팔기</button>`;});
  const extra=[o.info,o.set?o.set+' · '+o.setFx:'',o.ownTxt].filter(Boolean).map(t=>`<div class="inf">${esc(t)}</div>`).join('');
  return `<div class="big ${o.wide?'wide':''}"><span class="vi" data-vis="${esc(o.id)}" data-big="1"></span></div>
   <div class="dt"><h3>${esc(o.name)}${x?` <small>${esc(x.name)}</small>`:''}</h3><div class="tags">${lvl}${tags}</div>${compare(o)}${extra}${colH}</div>
-  <div class="dbot">${o.box?'':`<div class="dpr">${o.pay==='pearl'?pearlIco(18)+'<b>'+fmt(pr||o.price||0)+'</b><small class="muted"> '+(fmt((pr||o.price||0)*10)+'원')+'</small>':o.curr==='pearl'?(o.soon?'<b class="soon">곧 만나요</b>':'<b class="won">'+wonH(o.won||o.price||0)+'</b>'):(pr?`<i class="coin"></i><b>${fmt(pr)}</b>`:'<b class="free">무료</b>')}</div>`}${o.curr==='pearl'&&o.pay!=='pearl'&&!o.soon?`<button type="button" class="buy pearl" data-nkpearl="${esc(o.id)}">충전하기</button>`:''}${btns}<div class="after">${after}${where(o)?`${after?' · ':''}사면 <b>${esc(where(o))}</b>에서 써요`:''}</div></div>`;}
+  <div class="dbot">${o.box?'':`<div class="dpr">${o.pay==='pearl'?pearlIco(18)+'<b>'+fmt(pr||o.price||0)+'</b><small class="muted"> '+(fmt((pr||o.price||0)*10)+'원')+'</small>':o.curr==='pearl'?(o.soon?'<b class="soon">업데이트 예정</b>':'<b class="won">'+wonH(o.won||o.price||0)+'</b>'):(pr?`<i class="coin"></i><b>${fmt(pr)}</b>`:'<b class="free">무료</b>')}</div>`}${o.curr==='pearl'&&o.pay!=='pearl'&&!o.soon?`<button type="button" class="buy pearl" data-nkpearl="${esc(o.id)}">충전하기</button>`:''}${btns}<div class="after">${after}${where(o)&&!pSo(o)?`${after?' · ':''}사면 <b>${esc(where(o))}</b>에서 써요`:''}</div></div>`;}
 
 // ── 화면 ──
 function counts(k){const P=ST.M.P[k];return P?P.items.length:0;}
