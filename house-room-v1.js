@@ -58,7 +58,7 @@ function enter(o){o=o||{};if(R.in||R.busy)return false;const h=HS();const own=!o
  const hh=own?(h&&h.H())||{}:null;const st=own?(hh.st|0):(o.st|0);if(st<1){try{G('mini')('🏠 집을 지으면 들어갈 수 있어요',1600);}catch(e){}return false;}
  try{if(G('anyModal')&&G('anyModal')())return false;}catch(e){}try{G('endFish')();}catch(e){}try{G('standUp')();}catch(e){}try{FU()&&FU().zoom&&FU().zoom(false);}catch(e){}
  R.busy=true;fade(()=>{R.lot=lot;R.host=own;R.st=st;R.deco=own?Object.assign({},hh.deco||{}):(o.deco||{});R.owner=own?(G('S').nick||(W.NK_RT&&W.NK_RT.nick)||'나'):(o.nick||'이웃');R.door=own?myDoor():(lotDoor(lot)||null);try{const q=G('me').o.position;R.from=[q.x,q.z,0];}catch(e){R.from=null;}
-  R.root=mkRoom();buildFurn();const me=G('me');const [ax,az]=anchor(lot);me.o.position.set(ax+SPAWN[0],FY,az+SPAWN[1]);try{me.dir=Math.PI;}catch(e){}R.in=true;R.t=0;R.mat=0;hideOut(true);ui();R.busy=false;
+  R.root=mkRoom();buildFurn();const me=G('me');const [ax,az]=anchor(lot);me.o.position.set(ax+SPAWN[0]+(own?0:-.85),FY,az+SPAWN[1]);/* v281: 손님은 집주인 옆에 */try{me.dir=Math.PI;}catch(e){}R.in=true;R.t=0;R.mat=0;hideOut(true);ui();R.busy=false;
   try{G('mini')(own?'🏠 집 안이에요 · 문 매트를 밟거나 🚪 나가기':'🏠 놀러 왔어요 · 꾸미기는 집주인만 할 수 있어요',2200);}catch(e){}});return true;}
 function exit(silent){if(!R.in||R.busy)return;R.busy=true;fade(()=>{hideOut(false);try{G('setCamOv')(null);}catch(e){}if(R.root){G('scene').remove(R.root);R.root.traverse(o=>{try{o.geometry&&o.geometry.dispose();}catch(e){}});}R.root=R.room=null;R.boxes=[];
   const me=G('me');const d=(R.host?myDoor():lotDoor(R.lot))||R.door||R.from;if(me&&d){me.o.position.set(d[0]+Math.sin(d[2])*.6,.1,d[1]+Math.cos(d[2])*.6);}const wasHost=R.host;R.in=false;R.lot=0;R.host=true;ui();R.busy=false;try{W.NK_HROOM.onExit&&W.NK_HROOM.onExit(wasHost);}catch(e){}});}
@@ -82,6 +82,7 @@ function tap(RC){if(R.in)return false;const m=doorHit();if(!m)return false;if(!R
 function wrapEx(){const cur=W.NK_POSE_EX;if(cur&&cur._hin)return;const f=()=>{const o={};if(R.in&&R.lot)o.hin=R.lot;try{if(W.NK_HROOM.exMore)Object.assign(o,W.NK_HROOM.exMore());}catch(e){}const b=(cur&&cur())||{};Object.assign(o,b);return Object.keys(o).length?o:null;};f._hin=1;/* v280: 집 단계(_hh) 등 표시를 이어받아 서로 계속 다시 감싸지 않게 */if(cur)for(const k of Object.keys(cur))if(k[0]==='_'&&f[k]==null)f[k]=cur[k];W.NK_POSE_EX=f;}
 // 시작
 let booted=false;function boot(){if(booted)return;if(!W.__nkHOUSEBOOT)return;const h=W.__nkHF;if(!h||!h.FHOOK||!W.NK_HOUSE||!W.THREE||W.__nkHouseReady!==1)return setTimeout(boot,500);booted=true;
+ /* v281: 집 안에서는 낚시 자리 없음 (바다 가까운 칸이라 바다 낚시 버튼이 뜨던 문제) — __nkPasNow 는 낚시 자리 끄기에만 쓰여요 */{const _pn=W.__nkPasNow;W.__nkPasNow=()=>R.in||(_pn?!!_pn():false);}
  h.FHOOK.push(dt=>{try{frame(dt);}catch(e){if(!frame._e){frame._e=1;console.warn('[room] frame',e);}}});
  try{h.RHOOK&&h.RHOOK.push((r,p)=>{try{rhook(r,p);}catch(e){}});}catch(e){}
  setInterval(()=>{try{wrapEx();doorHit();}catch(e){}},1000);wrapEx();}
