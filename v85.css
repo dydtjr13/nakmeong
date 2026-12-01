@@ -1613,3 +1613,6 @@ body:has(.modal.show) #toast:has(.cc){z-index:auto}
 #shop .big.srv .vi{visibility:hidden}
 #shop .big.srv .srvcap{position:absolute;left:50%;bottom:10px;transform:translate(-50%,6px);padding:5px 12px;border-radius:999px;background:rgba(20,28,58,.72);color:#fff;font-size:13px;font-weight:800;white-space:nowrap;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
 #shop .big.srv .srvcap.on{opacity:1;transform:translate(-50%,0)}
+#shop .big.srv .srvcv{cursor:grab;touch-action:none}
+#shop .big.srv .srvhint{position:absolute;right:8px;top:8px;padding:3px 9px;border-radius:999px;background:rgba(20,28,58,.55);color:#fff;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+#shop .big.srv .srvhint.off{opacity:0}

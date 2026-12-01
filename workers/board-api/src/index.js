@@ -573,10 +573,11 @@ export default {
             await db.prepare('INSERT INTO qlink (tok,code,exp) VALUES (?,?,?)').bind(tk, 'S|' + id.sid + '|' + id.prov, now + 30 * 60e3).run();
             return json({ ok: false, error: 'none', prov: id.prov, ticket: tk }, 404, origin);
           }
-          const row = await db.prepare('SELECT code FROM saves WHERE code=?').bind(had.code).first();
+          const row = await db.prepare('SELECT code, data, updated_at FROM saves WHERE code=?').bind(had.code).first();
           if (!row) return bad('no save', 404, origin);
           await db.prepare('UPDATE social SET updated_at=? WHERE sid=?').bind(now, id.sid).run();
-          return json({ ok: true, code: had.code, prov: id.prov }, 200, origin);
+          // v272: 저장 진행도 같이 돌려줘요 → 게임이 /saves/ 를 한 번 더 부르지 않아도 돼요
+          return json({ ok: true, code: had.code, prov: id.prov, data: row.data, updated_at: row.updated_at }, 200, origin);
         }
         const xc = cleanCode(request.headers.get('X-Code'));
         let code = '';
