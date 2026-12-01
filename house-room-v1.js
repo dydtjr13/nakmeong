@@ -19,7 +19,7 @@ const FY=.1,RX=2.7,RZ0=-2.2,RZ1=2.32,SPAWN=[0,1.45];
 const R={in:false,lot:0,host:true,owner:'',st:1,deco:{},root:null,room:null,key:'',boxes:[],hid:[],t:0,mat:0,busy:false,door:null,doorHit:null};
 const doorLocal=st=>[0,(st>=2?3.25:1.75)+.95];
 function myDoor(){const h=HS();const g=h&&h.MY&&h.MY.g;if(!g)return null;const st=(h.H()||{}).st|0;const d=doorLocal(st);const v=new THREE.Vector3(d[0],0,d[1]);g.localToWorld(v);return [v.x,v.z,g.rotation.y];}
-function lotDoor(lot){/* v281: 이웃 집 문 = 그 집 모형(PH)의 문 */try{const h=HS();if(h&&h.PH)for(const r of h.PH.values())if(r&&(r.lot|0)===lot&&r.g){const d=doorLocal(r.st|0);const v=new THREE.Vector3(d[0],0,d[1]);r.g.localToWorld(v);return [v.x,v.z,r.g.rotation.y];}}catch(e){}try{const s=FU().slot(lot);if(!s)return null;const [x,z]=FU().lw(s,0,(W.NK_HSTAGE&&W.NK_HSTAGE.HZ)||5.5);return [x,z,0];}catch(e){return null;}}
+function lotDoor(lot){/* v282: 이웃 집 문 = 그 집 모형(PH)의 문 */try{const h=HS();if(h&&h.PH)for(const r of h.PH.values())if(r&&(r.lot|0)===lot&&r.g){const d=doorLocal(r.st|0);const v=new THREE.Vector3(d[0],0,d[1]);r.g.localToWorld(v);return [v.x,v.z,r.g.rotation.y];}}catch(e){}try{const s=FU().slot(lot);if(!s)return null;const [x,z]=FU().lw(s,0,(W.NK_HSTAGE&&W.NK_HSTAGE.HZ)||5.5);return [x,z,0];}catch(e){return null;}}
 // 가구 상자 (방 기준 xz) — 바닥 소품 중 높이 0.15m 넘는 것만
 function furnBoxes(st,deco){const N=W.NK_HOUSE,out=[];try{const open=N.openSlots(N.ROOM_SLOTS,st);for(const s of open){const it=deco[s.id];if(!it||!N.ITEMS[it]||s.t!=='floor')continue;const b=N.Builder(THREE);N.ITEMS[it].fn(b);const r=b.done();r.geo.computeBoundingBox();const bb=r.geo.boundingBox;r.geo.dispose();if(bb.max.y<.15)continue;
   const c=Math.cos(s.ry),sn=Math.sin(s.ry);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const [px,pz] of [[bb.min.x,bb.min.z],[bb.max.x,bb.min.z],[bb.min.x,bb.max.z],[bb.max.x,bb.max.z]]){const x=s.p[0]+px*c+pz*sn,z=s.p[2]-px*sn+pz*c;x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);}
@@ -58,7 +58,7 @@ function enter(o){o=o||{};if(R.in||R.busy)return false;const h=HS();const own=!o
  const hh=own?(h&&h.H())||{}:null;const st=own?(hh.st|0):(o.st|0);if(st<1){try{G('mini')('🏠 집을 지으면 들어갈 수 있어요',1600);}catch(e){}return false;}
  try{if(G('anyModal')&&G('anyModal')())return false;}catch(e){}try{G('endFish')();}catch(e){}try{G('standUp')();}catch(e){}try{FU()&&FU().zoom&&FU().zoom(false);}catch(e){}
  R.busy=true;fade(()=>{R.lot=lot;R.host=own;R.st=st;R.deco=own?Object.assign({},hh.deco||{}):(o.deco||{});R.owner=own?(G('S').nick||(W.NK_RT&&W.NK_RT.nick)||'나'):(o.nick||'이웃');R.door=own?myDoor():(lotDoor(lot)||null);try{const q=G('me').o.position;R.from=[q.x,q.z,0];}catch(e){R.from=null;}
-  R.root=mkRoom();buildFurn();const me=G('me');const [ax,az]=anchor(lot);me.o.position.set(ax+SPAWN[0]+(own?0:-.85),FY,az+SPAWN[1]);/* v281: 손님은 집주인 옆에 */try{me.dir=Math.PI;}catch(e){}R.in=true;R.t=0;R.mat=0;hideOut(true);ui();R.busy=false;
+  R.root=mkRoom();buildFurn();const me=G('me');const [ax,az]=anchor(lot);me.o.position.set(ax+SPAWN[0]+(own?0:-.85),FY,az+SPAWN[1]);/* v282: 손님은 집주인 옆에 */try{me.dir=Math.PI;}catch(e){}R.in=true;R.t=0;R.mat=0;hideOut(true);ui();R.busy=false;
   try{G('mini')(own?'🏠 집 안이에요 · 문 매트를 밟거나 🚪 나가기':'🏠 놀러 왔어요 · 꾸미기는 집주인만 할 수 있어요',2200);}catch(e){}});return true;}
 function exit(silent){if(!R.in||R.busy)return;R.busy=true;fade(()=>{hideOut(false);try{G('setCamOv')(null);}catch(e){}if(R.root){G('scene').remove(R.root);R.root.traverse(o=>{try{o.geometry&&o.geometry.dispose();}catch(e){}});}R.root=R.room=null;R.boxes=[];
   const me=G('me');const d=(R.host?myDoor():lotDoor(R.lot))||R.door||R.from;if(me&&d){me.o.position.set(d[0]+Math.sin(d[2])*.6,.1,d[1]+Math.cos(d[2])*.6);}const wasHost=R.host;R.in=false;R.lot=0;R.host=true;ui();R.busy=false;try{W.NK_HROOM.onExit&&W.NK_HROOM.onExit(wasHost);}catch(e){}});}
@@ -70,9 +70,9 @@ const cv={};function frame(dt){if(!R.in||R.busy)return;const me=G('me');if(!me)r
  const want=[tx+d*.6,FY+d*(port?.86:.74),tz+d*.86,tx,FY+.85,tz];if(!cv.c)cv.c=want.slice();else{const a=Math.min(1,(dt||.016)*4);for(let i=0;i<6;i++)cv.c[i]+=(want[i]-cv.c[i])*a;}try{G('setCamOv')(cv.c.slice());}catch(e){}
  const onMat=R.t>1&&Math.abs(p.x-ax)<.62&&p.z-az>2.02;R.mat=onMat?R.mat+(dt||.016):0;if(R.mat>.3){exit();return;}
  if(R.host){const hh=HS()&&HS().H();if(hh){const key=(hh.st|0)+JSON.stringify(hh.deco||{});if(key!==R.key){R.st=hh.st|0;R.deco=Object.assign({},hh.deco||{});buildFurn();}}}
- {const nw=performance.now();if(nw-(R._u||0)>700){R._u=nw;ui();}}/* v281: 느린 기기에서도 사람 수가 늦지 않게 (시계 기준) */}
+ {const nw=performance.now();if(nw-(R._u||0)>700){R._u=nw;ui();}}/* v282: 느린 기기에서도 사람 수가 늦지 않게 (시계 기준) */}
 // 다른 유저: 집 안에 있는 사람은 같은 집 안에서만 보여요 (밖에선 바다 위에 서 있는 것처럼 보이지 않게)
-function rhook(r,p){const c=r&&r.c;if(!c||!c.o)return;const hin=Math.round(+(p&&p.ex&&p.ex.hin)||0);let show=R.in?hin===R.lot:!hin;/* v281: 집주인 화면에는 초대한 사람만 */if(show&&R.in&&!peerOk(p))show=false;if(!show){c.o.visible=false;c.o.position.y=-60;c.offline=true;c._hrHid=1;}else if(c._hrHid){c._hrHid=0;c.offline=false;c.o.visible=true;}}
+function rhook(r,p){const c=r&&r.c;if(!c||!c.o)return;const hin=Math.round(+(p&&p.ex&&p.ex.hin)||0);let show=R.in?hin===R.lot:!hin;/* v282: 집주인 화면에는 초대한 사람만 */if(show&&R.in&&!peerOk(p))show=false;if(!show){c.o.visible=false;c.o.position.y=-60;c.offline=true;c._hrHid=1;}else if(c._hrHid){c._hrHid=0;c.offline=false;c.o.visible=true;}}
 // 문 누르기 (내 집 문 앞 투명 상자)
 function doorHit(){const h=HS();const g=h&&h.MY&&h.MY.g;if(!g)return null;if(R.doorHit&&R.doorHit.parent===g)return R.doorHit;const st=(h.H()||{}).st|0;const d=doorLocal(st);const m=new THREE.Mesh(new THREE.BoxGeometry(1.3,2.2,.9),new THREE.MeshBasicMaterial({visible:false}));m.position.set(0,1.1,d[1]-1.05);m.name='roomDoorHit';g.add(m);R.doorHit=m;return m;}
 // 바깥 버튼 문구 (문 앞 2.3m)
@@ -82,7 +82,7 @@ function tap(RC){if(R.in)return false;const m=doorHit();if(!m)return false;if(!R
 function wrapEx(){const cur=W.NK_POSE_EX;if(cur&&cur._hin)return;const f=()=>{const o={};if(R.in&&R.lot)o.hin=R.lot;try{if(W.NK_HROOM.exMore)Object.assign(o,W.NK_HROOM.exMore());}catch(e){}const b=(cur&&cur())||{};Object.assign(o,b);return Object.keys(o).length?o:null;};f._hin=1;/* v280: 집 단계(_hh) 등 표시를 이어받아 서로 계속 다시 감싸지 않게 */if(cur)for(const k of Object.keys(cur))if(k[0]==='_'&&f[k]==null)f[k]=cur[k];W.NK_POSE_EX=f;}
 // 시작
 let booted=false;function boot(){if(booted)return;if(!W.__nkHOUSEBOOT)return;const h=W.__nkHF;if(!h||!h.FHOOK||!W.NK_HOUSE||!W.THREE||W.__nkHouseReady!==1)return setTimeout(boot,500);booted=true;
- /* v281: 집 안에서는 낚시 자리 없음 (바다 가까운 칸이라 바다 낚시 버튼이 뜨던 문제) — __nkPasNow 는 낚시 자리 끄기에만 쓰여요 */{const _pn=W.__nkPasNow;W.__nkPasNow=()=>R.in||(_pn?!!_pn():false);}
+ /* v282: 집 안에서는 낚시 자리 없음 (바다 가까운 칸이라 바다 낚시 버튼이 뜨던 문제) — __nkPasNow 는 낚시 자리 끄기에만 쓰여요 */{const _pn=W.__nkPasNow;W.__nkPasNow=()=>R.in||(_pn?!!_pn():false);}
  h.FHOOK.push(dt=>{try{frame(dt);}catch(e){if(!frame._e){frame._e=1;console.warn('[room] frame',e);}}});
  try{h.RHOOK&&h.RHOOK.push((r,p)=>{try{rhook(r,p);}catch(e){}});}catch(e){}
  setInterval(()=>{try{wrapEx();doorHit();}catch(e){}},1000);wrapEx();}
