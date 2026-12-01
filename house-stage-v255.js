@@ -282,7 +282,7 @@ function hudBtn(){let b=$('hsBtn');const st0=G('started'),am=G('anyModal');const
  if(!b){b=document.createElement('button');b.id='hsBtn';b.type='button';b.onclick=()=>open('house');document.body.appendChild(b);}
  const s=st();const t=s?`🏠 내 집 <i>${s}단계</i>`:'🏠 내 집';if(b._t!==t)b.innerHTML=b._t=t;b.style.display=show?'':'none';}
 // ── pose ex: 다른 사람에게 내 집 단계 (hh) ──
-function wrapEx(){try{const s=st();if(!s||!myLot())return;const cur=W.NK_POSE_EX;if(cur&&cur._hh)return;const f=()=>{const o=(cur&&cur())||{};try{const q=st();if(q&&myLot())o.hh=q;}catch(e){}return Object.keys(o).length?o:null;};f._hh=1;W.NK_POSE_EX=f;}catch(e){}}
+function wrapEx(){try{const s=st();if(!s||!myLot())return;const cur=W.NK_POSE_EX;if(cur&&cur._hh)return;const f=()=>{const o=(cur&&cur())||{};try{const q=st();if(q&&myLot())o.hh=q;}catch(e){}return Object.keys(o).length?o:null;};f._hh=1;/* v280: 다른 모듈 표시(_hin 등)도 이어받아 서로 계속 다시 감싸지 않게 */if(cur)for(const k of Object.keys(cur))if(k[0]==='_'&&f[k]==null)f[k]=cur[k];W.NK_POSE_EX=f;}catch(e){}}
 // v259 카메라가 집 몸통 안에 들어가거나, 집이 카메라와 내 캐릭터 사이를 가리면 그 집을 반투명하게 — 집 뒤·옆을 걸을 때 지붕·벽이 화면을 덮던 문제
 const HFD={t:0,fm:new Map(),v1:null,v2:null,ray:null,bx:null};
 function fdMat(m){let f=HFD.fm.get(m.uuid);if(!f){f=m.clone();f.transparent=true;f.opacity=.3;f.depthWrite=true;HFD.fm.set(m.uuid,f);}return f;}

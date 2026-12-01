@@ -78,7 +78,7 @@ function doorHit(){const h=HS();const g=h&&h.MY&&h.MY.g;if(!g)return null;if(R.d
 function act(p){if(R.in)return null;const d=myDoor();if(!d)return null;if(Math.hypot(p.x-d[0],p.z-d[1])>2.3)return null;return '🚪 들어가기';}
 function tap(RC){if(R.in)return false;const m=doorHit();if(!m)return false;if(!RC.intersectObject(m,false).length)return false;const me=G('me'),d=myDoor();if(me&&d&&Math.hypot(me.o.position.x-d[0],me.o.position.z-d[1])>12){try{G('mini')('🚪 문 가까이 가면 들어갈 수 있어요',1500);}catch(e){}return true;}enter();return true;}
 // pose ex.hin
-function wrapEx(){const cur=W.NK_POSE_EX;if(cur&&cur._hin)return;const f=()=>{const o={};if(R.in&&R.lot)o.hin=R.lot;try{if(W.NK_HROOM.exMore)Object.assign(o,W.NK_HROOM.exMore());}catch(e){}const b=(cur&&cur())||{};Object.assign(o,b);return Object.keys(o).length?o:null;};f._hin=1;W.NK_POSE_EX=f;}
+function wrapEx(){const cur=W.NK_POSE_EX;if(cur&&cur._hin)return;const f=()=>{const o={};if(R.in&&R.lot)o.hin=R.lot;try{if(W.NK_HROOM.exMore)Object.assign(o,W.NK_HROOM.exMore());}catch(e){}const b=(cur&&cur())||{};Object.assign(o,b);return Object.keys(o).length?o:null;};f._hin=1;/* v280: 집 단계(_hh) 등 표시를 이어받아 서로 계속 다시 감싸지 않게 */if(cur)for(const k of Object.keys(cur))if(k[0]==='_'&&f[k]==null)f[k]=cur[k];W.NK_POSE_EX=f;}
 // 시작
 let booted=false;function boot(){if(booted)return;if(!W.__nkHOUSEBOOT)return;const h=W.__nkHF;if(!h||!h.FHOOK||!W.NK_HOUSE||!W.THREE||W.__nkHouseReady!==1)return setTimeout(boot,500);booted=true;
  h.FHOOK.push(dt=>{try{frame(dt);}catch(e){if(!frame._e){frame._e=1;console.warn('[room] frame',e);}}});
