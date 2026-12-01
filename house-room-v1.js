@@ -34,7 +34,7 @@ function y(wx,wz){return lotAt(wx,wz)?FY:null;}
 // 방 만들기
 function mkRoom(){const T=THREE,N=W.NK_HOUSE;const root=new T.Group();root.name='houseRoom';const [ax,az]=anchor(R.lot);root.position.set(ax,0,az);
  const bg=new T.Mesh(new T.BoxGeometry(70,34,70),new T.MeshBasicMaterial({color:'#3a2c26',side:T.BackSide,fog:false}));bg.position.y=12;root.add(bg);
- const fl=new T.Mesh(new T.CircleGeometry(30,36),new T.MeshBasicMaterial({color:'#4a3830',fog:false}));fl.rotation.x=-Math.PI/2;fl.position.y=FY-.42;root.add(fl);
+ const fl=new T.Mesh(new T.CircleGeometry(34,40),new T.MeshBasicMaterial({color:'#4a3830',fog:false}));fl.rotation.x=-Math.PI/2;fl.position.y=.03;fl.renderOrder=-4;root.add(fl);/* 바다(y 0)보다 위 — 바다가 방 둘레로 비치지 않게 */
  const L=new T.PointLight('#ffd9a0',.9,13,1.6);L.position.set(.4,FY+2.8,.6);root.add(L);
  // 문 매트 (앞쪽 가운데)
  const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle='#a64a3a';x.fillRect(0,0,256,128);x.strokeStyle='#e8c995';x.lineWidth=8;x.strokeRect(10,10,236,108);x.fillStyle='#fff3dc';x.font='bold 40px sans-serif';x.textAlign='center';x.fillText('🚪 나가기',128,80);
@@ -65,7 +65,7 @@ function exit(silent){if(!R.in||R.busy)return;R.busy=true;fade(()=>{hideOut(fals
 const cv={};function frame(dt){if(!R.in||R.busy)return;const me=G('me');if(!me)return;R.t+=dt||.016;const p=me.o.position,[ax,az]=anchor(R.lot);
  /* 혹시 칸 밖으로 나갔으면 가운데로 */if(!isFinite(p.x)||!isFinite(p.z)||Math.abs(p.x-ax)>RX+1||p.z-az<RZ0-1||p.z-az>RZ1+1){p.x=ax+SPAWN[0];p.z=az+SPAWN[1];}
  p.y=Math.max(p.y,FY);
- const port=innerHeight>innerWidth,k=port?1.42:1,tx=ax+(p.x-ax)*.45,tz=az+(p.z-az)*.4-.1,d=8.2*k;
+ const port=innerHeight>innerWidth,k=port?1.8:1,f=port?.25:.45,tx=ax+(p.x-ax)*f+(port?.25:0),tz=az+(p.z-az)*f*.9-.1,d=8.2*k;
  const want=[tx+d*.6,FY+d*(port?.86:.74),tz+d*.86,tx,FY+.85,tz];if(!cv.c)cv.c=want.slice();else{const a=Math.min(1,(dt||.016)*4);for(let i=0;i<6;i++)cv.c[i]+=(want[i]-cv.c[i])*a;}try{G('setCamOv')(cv.c.slice());}catch(e){}
  const onMat=R.t>1&&Math.abs(p.x-ax)<.62&&p.z-az>2.02;R.mat=onMat?R.mat+(dt||.016):0;if(R.mat>.3){exit();return;}
  if(R.host){const hh=HS()&&HS().H();if(hh){const key=(hh.st|0)+JSON.stringify(hh.deco||{});if(key!==R.key){R.st=hh.st|0;R.deco=Object.assign({},hh.deco||{});buildFurn();}}}
