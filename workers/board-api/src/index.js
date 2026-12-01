@@ -1,4 +1,5 @@
 import { hasProfanity } from "./profanity.js";
+import { buyOnce, parseEcon, applyUnionIntoSave, writeEconIntoSave, validReqId, reapplyRecentBuys, unionVehz } from "./veh-buy.mjs";
 
 const ALLOWED = new Set([
   'https://fishcozy.com',
@@ -136,6 +137,10 @@ async function ensureSchema(db) {
     'CREATE TABLE IF NOT EXISTS flags (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL, nick TEXT NOT NULL, k TEXT NOT NULL, a REAL NOT NULL, b REAL NOT NULL, at INTEGER NOT NULL)',
     'CREATE INDEX IF NOT EXISTS idx_flags_code ON flags(code, at)',
     "CREATE TABLE IF NOT EXISTS nicks (nk TEXT PRIMARY KEY, nick TEXT NOT NULL, code TEXT NOT NULL DEFAULT '', owner TEXT NOT NULL, at INTEGER NOT NULL)",
+    // v276: 탈것 구매 장부(서버가 믿는 잔액·보유) · 같은 요청 번호는 한 번만 차감
+    'CREATE TABLE IF NOT EXISTS veh_econ (code TEXT PRIMARY KEY, pearls INTEGER NOT NULL, coins INTEGER NOT NULL, vehz TEXT NOT NULL, ver INTEGER NOT NULL, updated_at INTEGER NOT NULL)',
+    "CREATE TABLE IF NOT EXISTS veh_buys (code TEXT NOT NULL, req_id TEXT NOT NULL, k TEXT NOT NULL, c TEXT NOT NULL DEFAULT '', pay TEXT NOT NULL, price INTEGER NOT NULL, res TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (code, req_id))",
+    'CREATE INDEX IF NOT EXISTS idx_veh_buys_code ON veh_buys(code, at)',
   ];
   for (const sql of tries) { try { await db.prepare(sql).run(); } catch (e) { /* 이미 있음 */ } }
   schemaReady = true;
@@ -285,6 +290,31 @@ async function flagJump(db, code, before, after, now) {
 }
 const IMG_MAX = 620 * 1024; // base64 글자 수 (실제 약 460KB)
 
+// v276: 구매 시각이 저장본보다 늦으면 빠진 탈것만 다시 넣어요. 진주·골드는 바꾸지 않아요.
+async function mergeEconIntoData(db, code, data) {
+  try {
+    const rows = (await db.prepare('SELECT k, c, pay, at FROM veh_buys WHERE code=?').bind(code).all()).results || [];
+    if (!rows.length) return data;
+    return reapplyRecentBuys(data, rows) || data;
+  } catch { return data; }
+}
+function buyResBody(r, extra) {
+  const e = r.econ;
+  return Object.assign({
+    ok: true,
+    k: r.k,
+    c: r.col,
+    pay: r.pay,
+    price: r.price,
+    pearls: e.pearls,
+    coins: e.coins,
+    vehz: e.vehz,
+    vehOn: e.vehOn,
+    ver: e.ver,
+  }, extra || {});
+}
+
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
@@ -319,6 +349,7 @@ export default {
             // v164: 시간만 보면 휴대폰이 닫히며 응답을 못 받은 '자기 저장'까지 다른 기기로 착각해요 → 서버 진행(savedAt)이 실제로 더 나중일 때만 거부
             const sa = t => { const m = t && /"savedAt":(\d+)/.exec(t); return m ? +m[1] : 0; };
             if (base && row.updated_at > base + 1500 && !row.wr && sa(row.data) > sa(data) + 2000) return json({ ok: false, error: 'newer', code: xc, updated_at: row.updated_at }, 409, origin);
+            data = await mergeEconIntoData(db, xc, data);
             await db.prepare('UPDATE saves SET data=?, size=?, updated_at=?, wr=? WHERE code=?').bind(data, data.length, now, me, xc).run();
             await snapSave(db, xc, data, now);
             await flagJump(db, xc, row.data, data, now);
@@ -328,6 +359,7 @@ export default {
         const mine = await db.prepare('SELECT code FROM saves WHERE owner=? ORDER BY updated_at DESC LIMIT 1').bind(me).first();
         if (mine) {
           const prevRow = await db.prepare('SELECT data FROM saves WHERE code=?').bind(mine.code).first();
+          data = await mergeEconIntoData(db, mine.code, data);
           await db.prepare('UPDATE saves SET data=?, size=?, updated_at=?, wr=? WHERE code=?').bind(data, data.length, now, me, mine.code).run();
           await snapSave(db, mine.code, data, now);
           await flagJump(db, mine.code, prevRow && prevRow.data, data, now);
@@ -347,7 +379,8 @@ export default {
         const row = await db.prepare('SELECT data, updated_at, wr FROM saves WHERE code=?').bind(code).first();
         if (!row) return bad('not found', 404, origin);
         // v235: other = 마지막 저장이 다른 기기에서였어요 (이 기기는 그 진행을 받아야 해요)
-        return json({ ok: true, code, data: row.data, updated_at: row.updated_at, other: !!(row.wr && me && row.wr !== me) }, 200, origin);
+        const dataOut = await mergeEconIntoData(db, code, row.data);
+        return json({ ok: true, code, data: dataOut, updated_at: row.updated_at, other: !!(row.wr && me && row.wr !== me) }, 200, origin);
       }
       // v56: 관리자 — 닉네임으로 저장 코드 찾기 (계정 복구용)
       if (path === '/saves/find' && request.method === 'GET') {
@@ -366,6 +399,98 @@ export default {
         if (!me) return json({ ok: true, code: '', updated_at: 0 }, 200, origin);
         const row = await db.prepare('SELECT code, updated_at FROM saves WHERE owner=? ORDER BY updated_at DESC LIMIT 1').bind(me).first();
         return json({ ok: true, code: row ? row.code : '', updated_at: row ? row.updated_at : 0 }, 200, origin);
+      }
+
+      // ─ v276: 탈것 서버 구매 — 가격은 카탈로그, 잔액은 서버 저장본, 같은 reqId 는 한 번만 차감 ─
+      if (path === '/veh-econ' && request.method === 'GET') {
+        if (!me) return bad('auth', 401, origin);
+        const xc = cleanCode(request.headers.get('X-Code'));
+        if (!xc) return bad('auth', 401, origin);
+        const row = await db.prepare('SELECT data, updated_at FROM saves WHERE code=?').bind(xc).first();
+        if (!row) return bad('auth', 401, origin);
+        const ev = await db.prepare('SELECT pearls, coins, vehz, ver, updated_at FROM veh_econ WHERE code=?').bind(xc).first();
+        const data = await mergeEconIntoData(db, xc, row.data);
+        const p = parseEcon(data);
+        if (!p) return bad('parse', 400, origin);
+        let evz = null;
+        if (ev) { try { evz = JSON.parse(ev.vehz); } catch { evz = null; } }
+        return json({
+          ok: true,
+          code: xc,
+          seeded: !!ev,
+          pearls: ev ? ev.pearls : p.pearls,
+          coins: p.coins,
+          vehz: evz ? unionVehz(p.vehz, evz) : p.vehz,
+          ver: ev ? ev.ver : 0,
+          updated_at: ev ? ev.updated_at : row.updated_at,
+        }, 200, origin);
+      }
+      if (path === '/veh-buy' && request.method === 'POST') {
+        if (!me) return bad('auth', 401, origin);
+        const xc = cleanCode(request.headers.get('X-Code'));
+        if (!xc) return bad('auth', 401, origin);
+        const row = await db.prepare('SELECT code, data, updated_at FROM saves WHERE code=?').bind(xc).first();
+        if (!row) return bad('auth', 401, origin);
+        let body;
+        try { body = await request.json(); } catch { return bad('invalid json', 400, origin); }
+        const reqId = String(body.reqId || body.req_id || '');
+        if (!validReqId(reqId)) return bad('reqId', 400, origin);
+        const prevBuy = await db.prepare('SELECT res FROM veh_buys WHERE code=? AND req_id=?').bind(xc, reqId).first();
+        if (prevBuy) {
+          try { return json(JSON.parse(prevBuy.res), 200, origin); } catch { return bad('busy', 409, origin); }
+        }
+        const parsed = parseEcon(row.data);
+        if (!parsed) return bad('parse', 400, origin);
+        const ev = await db.prepare('SELECT pearls, coins, vehz, ver FROM veh_econ WHERE code=?').bind(xc).first();
+        let vehz = parsed.vehz, pearls = parsed.pearls, ver = 0;
+        if (ev) {
+          let lv;
+          try { lv = JSON.parse(ev.vehz); } catch { return bad('parse', 400, origin); }
+          vehz = unionVehz(parsed.vehz, lv);
+          pearls = ev.pearls;
+          ver = ev.ver || 0;
+        }
+        const r = buyOnce({
+          econ: { pearls, coins: parsed.coins, vehz, ver },
+          k: body.k,
+          c: body.c || body.col || '',
+          pay: body.pay,
+          clientPrice: body.price,
+          now: Date.now(),
+        });
+        if (!r.ok) return bad(r.error, r.status || 400, origin);
+        const now = Date.now();
+        const data = writeEconIntoSave(parsed.obj, r.econ, now);
+        const upd = await db.prepare('UPDATE saves SET data=?, size=?, updated_at=?, wr=? WHERE code=? AND updated_at=?').bind(data, data.length, now, me, xc, row.updated_at).run();
+        if (upd && upd.meta && upd.meta.changes === 0) return json({ ok: false, error: 'newer', code: xc, updated_at: row.updated_at }, 409, origin);
+        await db.prepare('INSERT INTO veh_econ (code, pearls, coins, vehz, ver, updated_at) VALUES (?,?,?,?,?,?) ON CONFLICT(code) DO UPDATE SET pearls=excluded.pearls, coins=excluded.coins, vehz=excluded.vehz, ver=excluded.ver, updated_at=excluded.updated_at').bind(xc, r.econ.pearls, r.econ.coins, JSON.stringify(r.econ.vehz), r.econ.ver, now).run();
+        const resBody = buyResBody(r, { savedAt: now, updated_at: now, reqId });
+        try {
+          await db.prepare('INSERT INTO veh_buys (code, req_id, k, c, pay, price, res, at) VALUES (?,?,?,?,?,?,?,?)').bind(xc, reqId, r.k, r.col || '', r.pay, r.price, JSON.stringify(resBody), now).run();
+        } catch {
+          const again = await db.prepare('SELECT res FROM veh_buys WHERE code=? AND req_id=?').bind(xc, reqId).first();
+          if (again) {
+            try { return json(JSON.parse(again.res), 200, origin); } catch { /* fall through */ }
+          }
+        }
+        await snapSave(db, xc, data, now);
+        return json(resBody, 200, origin);
+      }
+      if (path === '/admin/veh-test-clean' && request.method === 'POST') {
+        if (!admin) return bad('admin only', 401, origin);
+        let body;
+        try { body = await request.json(); } catch { return bad('invalid json', 400, origin); }
+        const xc = cleanCode(body.code);
+        if (!xc) return bad('code', 400, origin);
+        const row = await db.prepare('SELECT data FROM saves WHERE code=?').bind(xc).first();
+        if (!row) return bad('not found', 404, origin);
+        if (!/"nkTestBuy"\s*:\s*1\b/.test(row.data)) return bad('not-test', 403, origin);
+        const now = Date.now();
+        const cleaned = JSON.stringify({ nick: '(테스트 정리)', pearls: 0, coins: 0, vehz: {}, nkTestBuy: 0, cleanedAt: now });
+        await db.prepare('UPDATE saves SET data=?, size=?, updated_at=? WHERE code=?').bind(cleaned, cleaned.length, now, xc).run();
+        await db.prepare('DELETE FROM veh_econ WHERE code=?').bind(xc).run();
+        await db.prepare('DELETE FROM veh_buys WHERE code=?').bind(xc).run();
+        return json({ ok: true, code: xc, cleaned: true }, 200, origin);
       }
 
       // ─ v155: 판매·분해·합성 기록 (유저 기기 → 서버, 관리자 복구용) ─

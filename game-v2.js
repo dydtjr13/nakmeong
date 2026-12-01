@@ -5361,6 +5361,41 @@ function vehGoldOf(k,cc,c){c=c||vehCfg();const Cat=vehCat(),e=Cat&&(Cat.byK&&Cat
 function vehPearlOf(k,c,col){if(col){const Cat=vehCat(),e=Cat&&(Cat.byK&&Cat.byK[k]||(Cat.items||[]).find(x=>x.k===k));if(e&&e.pearlByCol&&e.pearlByCol[col]!=null)return +e.pearlByCol[col]||0;}c=c||vehCfg();if(c.pearl&&c.pearl[k]!=null)return Math.max(0,+c.pearl[k]||0);const F=typeof FLY!=='undefined'&&FLY[k];if(F&&F.pearl!=null)return +F.pearl||0;const Cat=vehCat(),e=Cat&&(Cat.byK&&Cat.byK[k]||(Cat.items||[]).find(x=>x.k===k));return e&&e.pearl||0;}
 function vehOfficial(k,cc,pay){pay=pay||(vehHow(k)==='pearl'?'pearl':'gold');if(window.NK_VEH_CAT){const q=NK_VEH_CAT.quote(k,cc,pay);if(q&&q.ok)return q;}if(pay==='pearl'){const pp=vehPearlOf(k,null,cc);return {ok:true,pay:'pearl',price:pp,won:pp*10};}return {ok:true,pay:'gold',price:vehGoldOf(k,cc)};}
 async function vehOfficialLive(k,cc,pay){const loc=vehOfficial(k,cc,pay);try{const RT=window.NK_RT,base=RT&&RT.url&&String(RT.url).replace(/\/ws\/.*$/,'');const api=(base||'https://fishcozy-realtime.mi1ku.workers.dev');const u=api+'/veh-quote?k='+encodeURIComponent(k)+'&c='+encodeURIComponent(cc||'')+'&pay='+encodeURIComponent(pay||'');const j=await fetch(u,{cache:'no-store'}).then(r=>r.json());if(j&&j.ok&&j.price!=null)return j;}catch(e){}return loc;}
+/* v276: 온라인(공유 저장·실시간 접속)일 때는 서버 /veh-buy 결과만 반영해요. 혼자 플레이는 지금처럼 이 기기에서 차감해요. */
+const VEH_BUY_ERR={funds:'재화가 부족해요',owned:'이미 가지고 있어요',unsaleable:'살 수 없는 상품이에요',price:'가격이 바뀌었어요. 상점을 다시 열어 주세요','no-col':'색을 골라 주세요',auth:'저장을 확인할 수 없어요',newer:'다른 기기 저장과 겹쳤어요. 잠시 후 다시 시도해 주세요',busy:'잠시 후 다시 시도해 주세요',parse:'저장을 읽지 못했어요',reqId:'다시 시도해 주세요',net:'서버에 연결하지 못했어요'};
+function vehBuyErr(e){return VEH_BUY_ERR[e]||'구매에 실패했어요';}
+function vehBuyOnlineOn(){try{return !SOLO&&rtOn()&&!!SV.cid();}catch(e){return false;}}
+let _vehBuyLock=0;
+async function vehBuyServer(k,cc,pay,price){
+  if(_vehBuyLock)return {ok:false,error:'busy'};
+  _vehBuyLock=1;
+  try{
+    const code=await cloudSave(true);
+    if(!code&&!SV.code())return {ok:false,error:'auth'};
+    const reqId=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10));
+    const _h={'Content-Type':'application/json','X-Owner':SV.cid()};
+    const xc=SV.code();if(xc)_h['X-Code']=xc;
+    const r=await fetch(SV.api()+'/veh-buy',{method:'POST',headers:_h,body:JSON.stringify({k,c:cc||'',pay,price:+price||0,reqId})});
+    const j=await r.json().catch(()=>({ok:false,error:'net'}));
+    if(r.status===409&&j&&j.error==='newer')return {ok:false,error:'newer'};
+    return j&&typeof j==='object'?j:{ok:false,error:'net'};
+  }catch(e){return {ok:false,error:'net'};}
+  finally{_vehBuyLock=0;}
+}
+function vehApplyServerBuy(j){
+  if(!j||!j.ok)return false;
+  if(j.pearls!=null)S.pearls=+j.pearls||0;
+  if(j.coins!=null)S.coins=+j.coins||0;
+  if(j.vehz&&typeof j.vehz==='object')S.vehz=j.vehz;
+  if(j.vehOn)S.vehOn=j.vehOn;
+  if(j.savedAt)S.savedAt=j.savedAt;
+  if(j.updated_at)SV.setAt(j.updated_at);
+  SV.sent=+S.savedAt||Date.now();
+  save();hud();
+  try{sfx.coin();}catch(e){}
+  return true;
+}
+
 function vehPearlIco(n,px){const p=+n||0;return window.NK_PEARL?NK_PEARL.amt(p,px||16):('진주 '+p.toLocaleString());}
 function buyPearlAsk(name,pr,go){const n=String(name||'이 탈것'),p=+pr||0,left=Math.max(0,(+S.pearls||0)-p),ico=window.NK_PEARL?NK_PEARL.amt(p,22):('진주 '+p.toLocaleString());return confirmBox('<h3>🛒 구매할까요?</h3><p><b>'+_cfTxt(n)+'</b>을(를)<br>'+ico+' <small class="muted">('+(p*10).toLocaleString()+'원)</small>에 살까요?<br><small class="muted">구매 후 남는 진주 '+left.toLocaleString()+'</small></p>',()=>{if(go&&go()===false)return;});}
 function vehGrantAllColors(k,how){const own=vehOwn(),F=typeof FLY!=='undefined'&&FLY[k];const cols=F?F.cols.map(x=>x[0]):(k==='car'?CARS.map(x=>x[0]):['v']);if(!own[k])own[k]={at:Date.now(),how:how||'shop',c:cols[0],cs:cols.slice()};else{if(!own[k].cs)own[k].cs=[own[k].c||cols[0]];cols.forEach(c=>{if(!own[k].cs.includes(c))own[k].cs.push(c);});if(!own[k].c||!own[k].cs.includes(own[k].c))own[k].c=own[k].cs[0];}if(!S.vehOn)S.vehOn=k;return own[k];}
@@ -6916,11 +6951,11 @@ function vsShopHTML(){const c=vehCfg(),own=vehOwn();return VEHS.filter(v=>!FLY[v
   if(how==='pearl'){/* v269: 진주 탈것도 색마다 따로 사요 */if(F.ground)return robShopHTML(k,F,o,'pearl');return `<div class="flyc"><div class="flyh"><b>${{plane:'✈️',archae:'🦖',balloon:'🎈',jet:'🛫'}[k]||F.ico||'✈️'} ${F.n}</b><small>속도 +${F.spd}% · 진주로 사요</small></div><div class="flycs">${flyOptH(k,F,o,'pearl')}</div></div>`;}
   if(F.ground)return robShopHTML(k,F,o);return `<div class="flyc"><div class="flyh"><b>${{plane:'✈️',archae:'🦖',balloon:'🎈',jet:'🛫'}[k]||F.ico||'✈️'} ${F.n}</b><small>속도 +${F.spd}%</small></div><div class="flycs">${flyOptH(k,F,o,'gold')}</div></div>`;}
  grid.querySelectorAll('[data-flybuy]').forEach(b=>b.onclick=()=>{const [k,c0]=b.dataset.flybuy.split('.'),F=FLY[k];if(!F)return;const pay=b.dataset.pay||(vehHow(k)==='pearl'?'pearl':'gold'),cc=c0==='all'?(F.cols[0]&&F.cols[0][0]):c0;if(pay==='pearl'&&window.nkPearlSoon()){toast('진주 상품은 업데이트 예정이에요',2000);return;}vehOfficialLive(k,cc,pay).then(q=>{if(!q||!q.ok){toast('가격을 확인할 수 없어요',2000);return;}const price=+q.price||0,loc=vehOfficial(k,cc,pay);if(!loc.ok||+loc.price!==price){toast('가격이 바뀌었어요. 상점을 다시 열어 주세요',2200);return;}
-  if(pay==='pearl'){if((+S.pearls||0)<price){toast('진주가 부족해요',2000);return;}const itp=F.cols.find(x=>x[0]===cc);buyPearlAsk(`${F.n} (${itp?itp[1]:cc})`,price,()=>{if((+S.pearls||0)<price)return false;const loc2=vehOfficial(k,cc,'pearl');if(!loc2.ok||+loc2.price!==price)return false;S.pearls=Math.max(0,(+S.pearls||0)-price);if(c0==='all')vehGrantAllColors(k,'pearl');else{const own=vehOwn();if(!own[k])own[k]={at:Date.now(),how:'pearl',c:cc,cs:[cc]};else{flyOwn(k);if(!own[k].cs.includes(cc))own[k].cs.push(cc);own[k].c=cc;}}S.vehOn=k;save();hud();try{sfx.coin();}catch(e){}toast(`${F.n} (${itp?itp[1]:cc}) 구매! 「🚗 타기」를 누르면 ${F.ground?'타요':'날아올라요'}`,2400);renderShop();});return;}
-  const it=F.cols.find(x=>x[0]===cc);if(!it||S.coins<price)return;buyAsk(`${F.n} (${it[1]})`,price,()=>{if(S.coins<price)return false;const loc2=vehOfficial(k,cc,'gold');if(!loc2.ok||+loc2.price!==price)return false;S.coins-=price;const own=vehOwn();if(!own[k])own[k]={at:Date.now(),how:'shop',c:cc,cs:[cc]};else{flyOwn(k);if(!own[k].cs.includes(cc))own[k].cs.push(cc);own[k].c=cc;}S.vehOn=k;save();hud();try{sfx.coin();}catch(e){}toast(`${F.n} (${it[1]}) 구매! 「🚗 타기」를 누르면 ${F.ground?'타요':'날아올라요'}`,2400);renderShop();});});});
+  if(pay==='pearl'){if((+S.pearls||0)<price){toast('진주가 부족해요',2000);return;}const itp=F.cols.find(x=>x[0]===cc);buyPearlAsk(`${F.n} (${itp?itp[1]:cc})`,price,()=>{if(vehBuyOnlineOn()){vehBuyServer(k,cc,'pearl',price).then(j=>{if(!j.ok){toast(vehBuyErr(j.error),2000);return;}if(!vehApplyServerBuy(j))return;toast(`${F.n} (${itp?itp[1]:cc}) 구매! 「🚗 타기」를 누르면 ${F.ground?'타요':'날아올라요'}`,2400);renderShop();});return;}if((+S.pearls||0)<price)return false;const loc2=vehOfficial(k,cc,'pearl');if(!loc2.ok||+loc2.price!==price)return false;S.pearls=Math.max(0,(+S.pearls||0)-price);if(c0==='all')vehGrantAllColors(k,'pearl');else{const own=vehOwn();if(!own[k])own[k]={at:Date.now(),how:'pearl',c:cc,cs:[cc]};else{flyOwn(k);if(!own[k].cs.includes(cc))own[k].cs.push(cc);own[k].c=cc;}}S.vehOn=k;save();hud();try{sfx.coin();}catch(e){}toast(`${F.n} (${itp?itp[1]:cc}) 구매! 「🚗 타기」를 누르면 ${F.ground?'타요':'날아올라요'}`,2400);renderShop();});return;}
+  const it=F.cols.find(x=>x[0]===cc);if(!it||S.coins<price)return;buyAsk(`${F.n} (${it[1]})`,price,()=>{if(vehBuyOnlineOn()){vehBuyServer(k,cc,'gold',price).then(j=>{if(!j.ok){toast(vehBuyErr(j.error),2000);return;}if(!vehApplyServerBuy(j))return;toast(`${F.n} (${it[1]}) 구매! 「🚗 타기」를 누르면 ${F.ground?'타요':'날아올라요'}`,2400);renderShop();});return;}if(S.coins<price)return false;const loc2=vehOfficial(k,cc,'gold');if(!loc2.ok||+loc2.price!==price)return false;S.coins-=price;const own=vehOwn();if(!own[k])own[k]={at:Date.now(),how:'shop',c:cc,cs:[cc]};else{flyOwn(k);if(!own[k].cs.includes(cc))own[k].cs.push(cc);own[k].c=cc;}S.vehOn=k;save();hud();try{sfx.coin();}catch(e){}toast(`${F.n} (${it[1]}) 구매! 「🚗 타기」를 누르면 ${F.ground?'타요':'날아올라요'}`,2400);renderShop();});});});
  grid.querySelectorAll('[data-vsbuy]').forEach(b=>b.onclick=()=>{const k=b.dataset.vsbuy,v=VEHS.find(x=>x.k===k);if(!v||vehOwn()[k])return;const pay=b.dataset.pay||(vehHow(k)==='pearl'?'pearl':'gold');if(pay==='pearl'&&window.nkPearlSoon()){toast('진주 상품은 업데이트 예정이에요',2000);return;}vehOfficialLive(k,null,pay).then(q=>{if(!q||!q.ok){toast('가격을 확인할 수 없어요',2000);return;}const pr=+q.price||0,loc=vehOfficial(k,null,pay);if(!loc.ok||+loc.price!==pr){toast('가격이 바뀌었어요. 상점을 다시 열어 주세요',2200);return;}
-  if(pay==='pearl'){if((+S.pearls||0)<pr){toast('진주가 부족해요',2000);return;}buyPearlAsk(v.n,pr,()=>{if((+S.pearls||0)<pr||vehOwn()[k])return false;const loc2=vehOfficial(k,null,'pearl');if(!loc2.ok||+loc2.price!==pr)return false;S.pearls=Math.max(0,(+S.pearls||0)-pr);vehGet(k,'pearl');save();hud();renderShop();});return;}
-  if(S.coins<pr)return;buyAsk(v.n,pr,()=>{if(S.coins<pr||vehOwn()[k])return false;const loc2=vehOfficial(k,null,'gold');if(!loc2.ok||+loc2.price!==pr)return false;S.coins-=pr;vehGet(k,'shop',k==='car'?'mint':undefined);save();hud();renderShop();});});});
+  if(pay==='pearl'){if((+S.pearls||0)<pr){toast('진주가 부족해요',2000);return;}buyPearlAsk(v.n,pr,()=>{if(vehBuyOnlineOn()){vehBuyServer(k,null,'pearl',pr).then(j=>{if(!j.ok){toast(vehBuyErr(j.error),2000);return;}if(!vehApplyServerBuy(j))return;try{sfx.coin();}catch(e){}toast(v.n+' 구매!',2000);renderShop();});return;}if((+S.pearls||0)<pr||vehOwn()[k])return false;const loc2=vehOfficial(k,null,'pearl');if(!loc2.ok||+loc2.price!==pr)return false;S.pearls=Math.max(0,(+S.pearls||0)-pr);vehGet(k,'pearl');save();hud();renderShop();});return;}
+  if(S.coins<pr)return;buyAsk(v.n,pr,()=>{if(vehBuyOnlineOn()){vehBuyServer(k,k==='car'?'mint':'','gold',pr).then(j=>{if(!j.ok){toast(vehBuyErr(j.error),2000);return;}if(!vehApplyServerBuy(j))return;try{sfx.coin();}catch(e){}toast(v.n+' 구매!',2000);renderShop();});return;}if(S.coins<pr||vehOwn()[k])return false;const loc2=vehOfficial(k,null,'gold');if(!loc2.ok||+loc2.price!==pr)return false;S.coins-=pr;vehGet(k,'shop',k==='car'?'mint':undefined);save();hud();renderShop();});});});
  grid.querySelectorAll('[data-vson]').forEach(b=>b.onclick=()=>{S.vehOn=b.dataset.vson;S.vehRide=1;save();renderShop();});
  grid.querySelectorAll('[data-robsw]').forEach(b=>b.onclick=()=>{const [k,c]=b.dataset.robsw.split('.');ROBSEL[k]=c;renderShop();});
  grid.querySelectorAll('[data-flysell]').forEach(b=>b.onclick=()=>{const [k,c]=b.dataset.flysell.split('.'),F=FLY[k],it=F.cols.find(x=>x[0]===c);if(!it)return;const o0=flyOwn(k);if(o0&&o0.tmp)return;sellAsk(`${F.n} (${it[1]})`,sellPr(it[2]),()=>{const o=flyOwn(k);if(!o||o.tmp||!o.cs.includes(c)||(o.c===c&&S.vehOn===k))return false;o.cs=o.cs.filter(x=>x!==c);if(!o.cs.length){delete vehOwn()[k];if(S.vehOn===k){S.vehOn=null;S.vehRide=0;}}else if(o.c===c)o.c=o.cs[0];});});
