@@ -70,7 +70,7 @@ function parse(k,h){const body=h.querySelector('.tabs')?h.querySelector('.tabs')
    const tag=o=>{if(pearlPay){o.pay='pearl';o.pearl=o.price;o.won=(o.price||0)*10;}return o;};
    /* v269: 색마다 한 줄(.flyo · 로봇형은 숨은 .robopts) → 색 미리보기·가격·구매를 색마다. 싼 색부터 */
    const ob=[...c.querySelectorAll('.flyo')];
-   if(ob.length){const opts=ob.map((o,i)=>{const ac=acts(o);return {i,c:o.dataset.c||'',name:txt(o.querySelector('b')),pr:+(o.dataset.pr||0)||(pearlPay?pearlN:num(txt(o.querySelector('small')))),img:o.querySelector('img'),acts:ac,own:ac.some(a=>a.k!=='buy'),on:o.classList.contains('on')};}).sort((a,b)=>(a.pr-b.pr)||(a.i-b.i));
+   if(ob.length){const opts=ob.map((o,i)=>{const ac=acts(o);return {i,c:o.dataset.c||'',fk:o.dataset.fk||'',name:txt(o.querySelector('b')),pr:+(o.dataset.pr||0)||(pearlPay?pearlN:num(txt(o.querySelector('small')))),img:o.querySelector('img'),acts:ac,own:ac.some(a=>a.k!=='buy'),on:o.classList.contains('on')};}).sort((a,b)=>(a.pr-b.pr)||(a.i-b.i));
     const any=opts.some(o=>o.own),eq=opts.some(o=>o.on);const prs=opts.map(o=>o.pr||0);
     add(tag({key:name,name,desc,sub,vis:(opts.find(o=>o.on)||opts.find(o=>o.own)||opts[0]||{}).img,price:Math.min(...prs),priceMax:Math.max(...prs),opts,acts:[].concat(...opts.map(o=>o.acts)),own:any,eq}));return;}
    if(ground){const nm=txt(c.querySelector('.robn')).replace(/\s*보유$/,'');const pr=pearlPay?pearlN:num(txt(c.querySelector('.robi small')));const ac=acts(c.querySelector('.robgo')||c);
@@ -197,10 +197,11 @@ function swapCol(root,o){const t=document.createElement('div');t.innerHTML=detH(
  for(const sel of ['.big','.dt h3','.dbot']){const a=root.querySelector(sel),b=t.querySelector(sel);if(a&&b)a.replaceWith(b);}
  const big=root.querySelector('.big');if(big)fillVis(big);
  root.querySelectorAll('.dbot [data-nkact]').forEach(b=>b.onclick=()=>{const x2=optCur(o);const A=x2?x2.acts:o.acts;const a=b.dataset.nkact==='sell'?A.filter(y=>y.k==='sell')[+b.dataset.i||0]:A.find(y=>y.k===b.dataset.nkact);if(a&&a.el&&!a.el.disabled){ST.keepSheet=mob()&&b.dataset.nkact!=='sell';a.el.click();}});
- try{window.dispatchEvent(new CustomEvent('nk-shop-col',{detail:{o,x}}));}catch(e){}}
-function drawDet(o){const d=$('nkbDet');if(!d)return;d.innerHTML=detH(o);bindDet(d,o);}
+ detEv(root,o);}
+const detEv=(root,o)=>{try{window.dispatchEvent(new CustomEvent('nk-shop-det',{detail:{root,o,x:optCur(o)}}));}catch(e){}};
+function drawDet(o){const d=$('nkbDet');if(!d)return;d.innerHTML=detH(o);bindDet(d,o);detEv(d,o);}
 function drawSheet(){const s=$('nkbSheet'),dm=$('nkbDim');if(!s)return;const o=ST.cur;const show=ST.sheet&&o;s.classList.toggle('show',!!show);dm.classList.toggle('show',!!show);
- if(show){s.innerHTML=`<div class="grab"></div><button type="button" class="shx" data-nkshx="1" aria-label="닫기">×</button>${detH(o)}`;bindDet(s,o);}else s.innerHTML='';
+ if(show){s.innerHTML=`<div class="grab"></div><button type="button" class="shx" data-nkshx="1" aria-label="닫기">×</button>${detH(o)}`;bindDet(s,o);detEv(s,o);}else s.innerHTML='';
  dm.onclick=()=>{ST.sheet=false;drawSheet();};}
 function bind(){const sh=$('shop');const R=()=>{const gw=$('nkbGW');if(gw)gw.scrollTop=0;B().render();};
  sh.querySelectorAll('[data-nkcat]').forEach(b=>b.onclick=()=>{const k=b.dataset.nkcat;ST.q='';ST.sheet=false;ST.cat=k;if(k!=='rec'){B().tab=k;ST.last=k;}R();});
