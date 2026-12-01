@@ -1,0 +1,27 @@
+/* 🏠 집 안 (house-room-v1.js) */
+#hrFade{position:fixed;inset:0;background:#2a1f1b;opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:9000}
+#hrFade.on{opacity:1}
+#hrTop{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 78px);z-index:60;background:#fffaf0;border:2px solid #eadfce;border-radius:999px;padding:9px 20px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 18px rgba(60,40,20,.25);font-size:17px;color:#3b2c28;white-space:nowrap;max-width:calc(100vw - 24px);pointer-events:none}
+#hrTop b{overflow:hidden;text-overflow:ellipsis}
+#hrTop span{background:#f3e7d3;border-radius:999px;padding:2px 11px;font-size:14px;flex:none}
+#hrBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:60;display:flex;gap:10px}
+#hrBar button{font:inherit;font-weight:800;font-size:16px;border:3px solid #fff;border-radius:16px;padding:11px 18px;color:#fff;box-shadow:0 6px 16px rgba(60,40,20,.3);white-space:nowrap;cursor:pointer}
+#hrBar .inv{background:#4f8f8c}#hrBar .deco{background:#d98a3c}#hrBar .out{background:#a64a3a}#hrBar .deco.off{background:#b9aea2;color:#f8f3ea}
+body.hrIn #hfAct,body.hrIn #hsBtn,body.hrIn #hfBag,body.hrIn #houseBack,body.hrIn #hfBar,body.hrIn #hfSum,body.hrIn #hfChip,body.hrIn #hfHint,body.hrIn #hfRF{display:none!important}
+@media (max-width:700px){#hrTop{top:calc(env(safe-area-inset-top,0px) + 92px);font-size:14px;padding:7px 14px}
+ #hrBar{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 136px);gap:7px}#hrBar button{font-size:13px;padding:9px 11px;border-radius:13px}}
+/* 초대 */
+#hrInv{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:9500;width:min(380px,90vw);background:#fffaf0;border:3px solid #f0c66a;border-radius:24px;padding:18px 20px;text-align:center;box-shadow:0 12px 32px rgba(60,40,20,.35);color:#3b2c28}
+#hrInv .hd{display:inline-block;background:#f0a640;color:#fff;border-radius:999px;padding:4px 14px;font-weight:800;font-size:14px}
+#hrInv p{font-size:19px;margin:12px 0 4px}#hrInv small{color:#8a7a6a;font-size:13px}
+#hrInv .bt{display:flex;gap:10px;margin-top:14px}#hrInv button{flex:1;font:inherit;font-weight:800;font-size:16px;border-radius:14px;padding:12px;border:2px solid #eadfce;background:#fff;color:#5a4636;cursor:pointer}
+#hrInv button.ok{background:#4f8f8c;border-color:#4f8f8c;color:#fff}
+#hrList{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);transform:translateX(-50%);z-index:9400;width:min(420px,92vw);max-height:min(60vh,420px);overflow:auto;background:#fffaf0;border:2px solid #eadfce;border-radius:22px;padding:14px 16px;box-shadow:0 10px 28px rgba(60,40,20,.3);color:#3b2c28}
+#hrList h4{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+#hrList h4 button{border:0;background:#f3e7d3;border-radius:50%;width:30px;height:30px;font-size:15px;cursor:pointer}
+#hrList .row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-top:1px solid #f0e6d6}
+#hrList .row b{flex:1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hrList .row small{color:#8a7a6a;font-size:12px;font-weight:600}
+#hrList .row button{font:inherit;font-weight:800;font-size:14px;border:0;border-radius:12px;padding:8px 14px;background:#4f8f8c;color:#fff;cursor:pointer;flex:none}
+#hrList .row button[disabled]{background:#cfc5b8}
+#hrList .none{color:#8a7a6a;font-size:14px;padding:10px 4px;line-height:1.5}
+@media (max-width:700px){#hrList{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 180px)}}

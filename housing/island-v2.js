@@ -72,11 +72,32 @@ const Q={
   // 광장 다듬기: 테두리 .14 · 바닥 .155 · 무늬 .17 (길·풀과 1.5cm 이상)
   /* 바닥: 테두리 .14 → 바닥 .155 → 회색 띠(7.4~8.4m) .165/.175 → 분수 둘레 모래 띠 .185/.195 */
   b.cyl('stoneD',r+.35,r+.35,.06,56,x,.11,z);b.cyl('stoneW',r,r,.06,56,x,.125,z);b.cyl('stone',8.4,8.4,.06,56,x,.135,z);b.cyl('stoneW',7.4,7.4,.06,56,x,.145,z);b.cyl('sand',4.5,4.5,.06,40,x,.155,z);b.cyl('stoneW',3.7,3.7,.06,40,x,.165,z);
+  if(v==='lux'||v==='statue'){/* B 시안(적용 안 함): (a) lux 고급 분수 · (b) statue 슈퍼초월급 금빛잉어 동상 — 움직이는 물·동상은 house-farm 쪽 plazaFx */
+   const R0=3.35;b.cylB('stoneD',R0+.25,R0+.35,.12,12,x,.12,z);b.cylB('stoneW',R0,R0+.12,.5,12,x,.22,z);b.tor('stoneW',R0+.04,.15,x,.74,z,Math.PI/2,0,0,6,12);/* 12각 수반 · 테두리는 고리라 물이 보여요 */
+   b.cylB('waterD',R0-.02,R0-.02,.02,24,x,.72,z);b.cylB('water',R0-.4,R0-.4,.015,24,x,.735,z);b.cylB('waterL',2.0,2.0,.008,24,x,.75,z);b.cylB('water',1.75,1.75,.008,24,x,.758,z);
+   for(let i=0;i<12;i++){const a=i/12*TAU+TAU/24,px=x+Math.cos(a)*(R0+.12),pz=z+Math.sin(a)*(R0+.12);b.cylB('stoneW',.17,.2,.34,8,px,.8,pz);b.ico('gold',.12,px,1.24,pz,1,1,1,1);}
+   for(let i=0;i<24;i++){const a=i/24*TAU;b.box(i%2?'sand':'stoneW',.9,.03,.5,x+Math.cos(a)*4.05,.186,z+Math.sin(a)*4.05,0,-a,0);}/* 모자이크 띠 */
+   [[1.9,.4],[-1.4,1.7],[.3,-2.2],[-2.2,-.9],[2.3,-1.3]].forEach(([dx,dz],i)=>G(i%2?'lily_small':'lily_large',x+dx,.74,z+dz,2.2,i*1.7));
+   [[1.2,1.9,'fishO',.6],[-2.1,.3,'gold',.7],[.8,-2.4,'fishO',.5]].forEach(([dx,dz,c,l],i)=>K_.fish(b,c,l,x+dx,.7,z+dz,i*2.1));
+   for(let i=0;i<4;i++){const a=i/4*TAU+TAU/8,px=x+Math.cos(a)*1.2,pz=z+Math.sin(a)*1.2;b.cylB('gold',.09,.12,.04,8,px,.73,pz);b.ico('lamp',.09,px,.77,pz,1,.5,1,1);}/* 물속 등 */
+   if(v==='lux'){
+    b.cylB('stoneD',.95,1.05,.3,8,x,.62,z);b.cylB('stoneW',.42,.6,1.55,8,x,.9,z);for(let i=0;i<8;i++){const a=i/8*TAU;b.cylB('stone',.05,.05,1.4,4,x+Math.cos(a)*.5,.95,z+Math.sin(a)*.5);}
+    b.cylB('stone',1.75,.85,.34,16,x,2.4,z);b.tor('gold',1.75,.06,x,2.74,z,Math.PI/2,0,0,8,24);b.cylB('water',1.62,1.62,.01,20,x,2.74,z);
+    b.cylB('stoneW',.24,.34,.85,8,x,2.72,z);b.cylB('stone',.95,.5,.22,12,x,3.55,z);b.tor('gold',.95,.045,x,3.77,z,Math.PI/2,0,0,6,20);b.cylB('water',.85,.85,.01,16,x,3.77,z);for(const [rr,y0,n,dn] of [[1.72,2.75,18,1.95],[.93,3.78,10,1.0]])for(let i=0;i<n;i++){const a=i/n*TAU+.1;let pv=null;for(let t=0;t<=7;t++){const u=t/7,r2=rr+u*.42,yy=y0+Math.sin(u*Math.PI)*.12-u*dn;const q=[x+Math.cos(a)*r2,yy,z+Math.sin(a)*r2];if(pv)b.rod(t%2?'waterL':'water',.035,pv,q,4);pv=q;}}
+    b.cylB('gold',.1,.16,.5,8,x,3.76,z);b.ico('gold',.2,x,4.38,z,1,1,1,1);b.at(x,4.75,z,.6,()=>K_.fish(b,'gold',1.1,0,0,0,0));
+   }else{
+    b.cylB('stoneD',1.25,1.4,.35,8,x,.62,z);b.cylB('stoneW',.95,1.1,1.5,8,x,.95,z);b.cylB('gold',1.12,1.12,.08,8,x,1.25,z);b.cylB('gold',1.0,1.0,.08,8,x,2.2,z);b.cylB('stoneW',1.18,1.0,.25,8,x,2.45,z);
+    b.box('gold',.9,.42,.04,x,1.72,z+1.06);b.box('dark',.78,.3,.02,x,1.72,z+1.085);/* 이름판 */
+    for(let i=0;i<9;i++){const a=i/9*TAU;b.ico(i%2?'waterL':'water',.32+((i*7)%3)*.08,x+Math.cos(a)*.62,2.82,z+Math.sin(a)*.62,1,.7,1,1);}b.ico('waterL',.45,x,2.95,z,1,.8,1,1);/* 물결 받침 */
+   }
+   for(let i=0;i<4;i++){const a=i/4*TAU,sx=x+Math.cos(a)*(R0+.05),sz=z+Math.sin(a)*(R0+.05);b.at(sx,.75,sz,-a+Math.PI,()=>K_.fish(b,'gold',.45,0,.12,0,Math.PI/2));}
+  }else{
   // 분수 (3단)
   b.cylB('stone',2.7,2.85,.6,28,x,.12,z);b.cylB('stoneW',2.9,2.9,.08,28,x,.68,z);b.cylB('waterD',2.5,2.5,.03,28,x,.66,z);b.cylB('water',2.45,2.45,.03,28,x,.7,z);
   b.cylB('stoneW',.38,.5,1.5,10,x,.66,z);b.cylB('stone',1.35,.9,.26,16,x,2.06,z);b.cylB('water',1.2,1.2,.03,16,x,2.28,z);b.cylB('stoneW',.18,.24,.75,8,x,2.26,z);b.cylB('stone',.62,.42,.16,12,x,2.96,z);b.cylB('sea',.52,.52,.03,12,x,3.09,z);
   for(let i=0;i<12;i++){const a=i/12*TAU;let pv=null;for(let t=0;t<=8;t++){const u=t/8,rr=1.2+u*1.15,yy=2.31+Math.sin(u*Math.PI)*.5-u*1.55;const q=[x+Math.cos(a)*rr,yy,z+Math.sin(a)*rr];if(pv)b.rod(t%3?'water':'fwhite',.045,pv,q,4);pv=q;}}
   for(let t=0;t<6;t++)b.ico(t%2?'fwhite':'water',.09,x,3.21+t*.22,z,1,1,1,0);b.at(x,4.51,z,.6,()=>K_.fish(b,'gold',.9,0,0,0,0));
+  }
   // 화단 4개 (대각선) — 돌 테두리 + 흙, 켄니 나무·덤불·꽃
   const fl=['flower_redA','flower_purpleA','flower_yellowA','flower_redB','flower_purpleB','flower_yellowB'];
   for(let i=0;i<4;i++){const a=i/4*TAU+TAU/8,bx=x+Math.cos(a)*r*.68,bz=z+Math.sin(a)*r*.68;b.cylB('stone',1.75,1.85,.36,20,bx,.12,bz);b.cylB('dirt',1.6,1.6,.06,20,bx,.455,bz);/* 돌 테두리 윗면 .48보다 3cm 위 */
