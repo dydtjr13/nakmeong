@@ -1616,3 +1616,4 @@ body:has(.modal.show) #toast:has(.cc){z-index:auto}
 #shop .big.srv .srvcv{cursor:grab;touch-action:none}
 #shop .big.srv .srvhint{position:absolute;right:8px;top:8px;padding:3px 9px;border-radius:999px;background:rgba(20,28,58,.55);color:#fff;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none;transition:opacity .6s}
 #shop .big.srv .srvhint.off{opacity:0}
+#shop .nkb .pr.soon{font-size:12px;letter-spacing:-.3px}#shop .nkb .pr.soon,#shop .nkb .dpr .soon,#shop .nkb .buy.off{white-space:nowrap}
