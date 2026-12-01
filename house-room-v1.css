@@ -25,8 +25,3 @@ body.hrIn #hfAct,body.hrIn #hsBtn,body.hrIn #hfBag,body.hrIn #houseBack,body.hrI
 #hrList .row button[disabled]{background:#cfc5b8}
 #hrList .none{color:#8a7a6a;font-size:14px;padding:10px 4px;line-height:1.5}
 @media (max-width:700px){#hrList{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 180px)}}
-
-/* v282: 폰에서는 집 안에서 안내 카드가 위 버튼을 가리지 않게 */
-@media (max-width:700px){body.hrIn #gdCard,body.hrIn #tq25,body.hrIn #miniT{display:none!important}}
-/* v282: 집 안에서는 날씨(비·눈·오로라 화면 효과)가 보이지 않게 */
-body.hrIn #wxCv{display:none!important}
