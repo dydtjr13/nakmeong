@@ -1,6 +1,7 @@
 // v279 🏁 하우징 섬 레이싱 — 기록 도전 (테스트 기능 「🏁 하우징 섬 레이싱」)
 //  · 코스: 하우징 섬 바깥 고리길(메이플길) 3바퀴 · 시계 방향(북쪽 길에서 동쪽으로 출발)
-//  · 조작: PC ↑/W 가속 · ↓/S 브레이크 · ←→/A D 핸들 · Space 부스터 / 휴대폰: 자동 가속 · ◀ ▶ · 브레이크 · 부스터
+//  · 조작: PC ↑/W 가속 · ↓/S 브레이크 · ←→/A D 핸들 · Shift 드리프트 · Space 부스터 / 휴대폰: 자동 가속 · ◀ ▶ · 드리프트(누른 채 핸들, 핸들 없이 누르면 브레이크) · 부스터
+//  · v281 드리프트: 미끄러지며 돌고, 오래 할수록 파랑 → 주황 불꽃 · 놓으면 미니 터보
 //  · 차: 가진 자동차(색 그대로), 없으면 빌려 주는 빨간 차 — 보유 목록은 바꾸지 않아요
 //  · 보상: 하루 처음 3번 완주 🪙 500 · ⭐ XP 30 / 최고 기록은 S.raceRec.best 에 저장
 (function(){'use strict';
@@ -19,7 +20,7 @@ const S0=near(START_X+OX,ZA).s;/* 출발선 위치 */
 const rel=s=>((s-S0)%LEN+LEN)%LEN;
 const at=r=>{/* 출발선 기준 r 미터 앞 점 · 방향 */const s=(r+S0)%LEN;let i=0;while(i<N-1&&CUM[i+1]<s)i++;const g=SEG[i],t=(s-CUM[i])/g.l;return {x:g.a[0]+g.dx*t,z:g.a[1]+g.dz*t,dir:Math.atan2(g.dx,g.dz),nx:g.dz/g.l,nz:-g.dx/g.l};};
 // ── 상태 ──
-const R={st:'off',v:0,dir:Math.PI/2,t0:0,t:0,lap:1,laps:[],lapT0:0,cp:0,lastS:0,hint:null,boost:0,gauge:30,steer:0,brake:false,thr:false,wrongT:0,offT:0,bumpT:0,car:'',coins:[],coinN:0,camP:null,camL:null,msgT:0};
+const R={st:'off',v:0,dir:Math.PI/2,mdir:Math.PI/2,dr:0,dsgn:0,dch:0,fx:[],fxT:0,t0:0,t:0,lap:1,laps:[],lapT0:0,cp:0,lastS:0,hint:null,boost:0,gauge:30,steer:0,brake:false,thr:false,wrongT:0,offT:0,bumpT:0,car:'',coins:[],coinN:0,camP:null,camL:null,msgT:0};
 W.__nkRaceState=R;
 const onNow=()=>{try{return !!(H()&&H().HOUSEBOOT&&W.__nkRaceOn&&W.__nkRaceOn());}catch(e){return false;}};
 const S_=()=>H().S;
@@ -65,6 +66,9 @@ body.raceOn #raceHud{display:block}
 #raceHud .msg{position:absolute;left:50%;top:calc(92px + env(safe-area-inset-top));transform:translateX(-50%);background:linear-gradient(90deg,#ff9a2e,#ffd34d);color:#4a2a10;border-radius:999px;padding:7px 16px;font-size:16px;white-space:nowrap;opacity:0;transition:opacity .25s}
 #raceHud .msg.on{opacity:1}#raceHud .msg.bad{background:linear-gradient(90deg,#ff6b6b,#ff9a8a);color:#fff}
 #raceHud .cd{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:110px;font-weight:900;color:#fff;text-shadow:0 6px 0 #e8573a,0 10px 24px #0006;white-space:nowrap}
+#raceHud .dft{position:absolute;right:calc(120px + env(safe-area-inset-right));bottom:calc(96px + env(safe-area-inset-bottom));padding:5px 12px;border-radius:999px;font-size:14px;white-space:nowrap;background:rgba(25,30,55,.7);opacity:0;transition:opacity .15s}
+#raceHud .dft.on{opacity:1}#raceHud .dft.b1{background:linear-gradient(90deg,#3aa8ff,#7fd8ff)}#raceHud .dft.b2{background:linear-gradient(90deg,#ff7a1a,#ffc04d);color:#4a2a10}
+#raceHud.m .dft{right:calc(18px + env(safe-area-inset-right));bottom:calc(178px + env(safe-area-inset-bottom))}
 #raceHud .spd{position:absolute;right:calc(120px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));text-align:right;text-shadow:0 2px 6px #0008}
 #raceHud .spd b{display:block;font-size:48px;line-height:1}
 #raceHud .gg{left:calc(14px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));width:240px}
@@ -78,7 +82,7 @@ body.raceOn #raceHud{display:block}
 #raceHud.m .l,#raceHud.m .r,#raceHud.m .brk{display:grid}
 #raceHud.m .l{left:calc(12px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));width:72px;height:72px;font-size:28px}
 #raceHud.m .r{left:calc(94px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));width:72px;height:72px;font-size:28px}
-#raceHud.m .brk{right:calc(118px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:62px;height:62px;font-size:12px}
+#raceHud.m .brk{right:calc(116px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:66px;height:66px;font-size:12px;background:rgba(58,120,200,.7)}
 #raceHud.m .bb.down{background:rgba(255,255,255,.45)}
 #raceHud.m .spd{right:calc(18px + env(safe-area-inset-right));bottom:calc(116px + env(safe-area-inset-bottom));text-align:center;width:90px}
 #raceHud.m .spd b{font-size:34px}
@@ -120,15 +124,15 @@ function hudMake(){if(hud)return;addCss();hud=document.createElement('div');hud.
  hud.innerHTML=`<div class="tl"><div class="rp lap">🏁 바퀴 <b data-r="lap">1</b> / ${LAPS}</div><div class="rp tm">⏱ <span data-r="t">00:00.00</span></div><div class="rp bst">🏆 <span data-r="best">--:--.--</span></div></div>
  <div class="rp map">${mapSvg()}</div><button type="button" class="x" data-r="x">✕ 그만하기</button>
  <div class="msg" data-r="msg"></div><div class="cd" data-r="cd"></div>
- <div class="rp gg"><div>🔥 부스터 게이지 · 🪙 <span data-r="coin">0</span></div><div class="bar"><i data-r="gg"></i></div><small>↑ W 가속 · ↓ S 브레이크 · ← → A D 핸들 · Space 부스터</small></div>
- <div class="spd"><b data-r="spd">0</b>km/h</div>
- <div class="bb l" data-k="l">◀</div><div class="bb r" data-k="r">▶</div><div class="bb brk" data-k="b">브레이크</div><div class="bb boost" data-k="boost">🔥<br>부스터</div>`;
+ <div class="rp gg"><div>🔥 부스터 게이지 · 🪙 <span data-r="coin">0</span></div><div class="bar"><i data-r="gg"></i></div><small>↑ W 가속 · ↓ S 브레이크 · ← → 핸들 · Shift 드리프트 · Space 부스터</small></div>
+ <div class="dft" data-r="dft"></div><div class="spd"><b data-r="spd">0</b>km/h</div>
+ <div class="bb l" data-k="l">◀</div><div class="bb r" data-k="r">▶</div><div class="bb brk" data-k="d">드리프트</div><div class="bb boost" data-k="boost">🔥<br>부스터</div>`;
  document.body.appendChild(hud);
  hud.querySelector('[data-r="x"]').onclick=()=>askQuit();
- const press=(k,on)=>{if(k==='l')T.l=on;else if(k==='r')T.r=on;else if(k==='b')T.b=on;else if(k==='boost'&&on)useBoost();};
+ const press=(k,on)=>{if(k==='l')T.l=on;else if(k==='r')T.r=on;else if(k==='b')T.b=on;else if(k==='d')T.d=on;else if(k==='boost'&&on)useBoost();};
  hud.querySelectorAll('.bb').forEach(b=>{const k=b.dataset.k;const dn=e=>{e.preventDefault();b.classList.add('down');press(k,true);try{b.setPointerCapture(e.pointerId);}catch(_){}};const up=e=>{b.classList.remove('down');press(k,false);};
   b.addEventListener('pointerdown',dn);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);b.addEventListener('contextmenu',e=>e.preventDefault());});}
-const T={l:false,r:false,b:false};
+const T={l:false,r:false,b:false,d:false};
 const q=k=>hud&&hud.querySelector(`[data-r="${k}"]`);
 function msg(t,bad,ms){const m=q('msg');if(!m)return;m.textContent=t;m.classList.toggle('bad',!!bad);m.classList.add('on');R.msgT=performance.now()+(ms||1600);}
 // ── 시작 창 · 결과 창 ──
@@ -139,7 +143,7 @@ function lobby(){const r=RS(),best=r.best?fmt(r.best):'아직 없어요',left=Ma
  <div class="md"><div class="m on"><b>⏱ 기록 도전</b><small>혼자 달려 최고 기록</small></div><div class="m dis"><b>👥 함께 달리기</b><small>준비 중</small></div><div class="m dis"><b>👻 고스트 대결</b><small>준비 중</small></div></div>
  <div class="row">🏆 내 최고 기록: ${best}</div>
  <div class="row">🎁 완주 보상 (오늘 ${left}번 남음)</div><div class="rw"><span>🪙 500</span><span>⭐ XP 30</span><span>✨ 최고 기록 깨면 표시</span></div>
- <div class="how">${mob()?'<div>◀ ▶ 핸들 · 자동으로 달려요 · 브레이크로 속도 줄이기</div><div>🔥 부스터: 게이지가 반 이상이면 써요 · 코인·주황 발판</div>':'<div>↑ W 가속 · ↓ S 브레이크 · ← → A D 핸들 · Space 부스터</div><div>🔥 게이지가 반 이상이면 부스터 · 코인을 먹으면 게이지가 차요</div>'}<div>🚗 ${carName()}로 달려요 · 도로 밖은 느려져요</div></div>
+ <div class="how">${mob()?'<div>◀ ▶ 핸들 · 자동으로 달려요 · 부스터: 게이지 반 이상</div><div>🌀 드리프트를 누른 채 ◀ ▶ · 놓으면 미니 터보</div>':'<div>↑ W 가속 · ↓ S 브레이크 · ← → A D 핸들 · Space 부스터</div><div>🌀 Shift 누른 채 핸들 = 드리프트 · 놓으면 미니 터보</div>'}<div>🚗 ${carName()}로 달려요 · 도로 밖은 느려져요</div></div>
  <div class="bt"><button type="button" class="sub" data-a="x">닫기</button><button type="button" data-a="go">🏁 출발선으로 가기</button></div>`);
  d.querySelector('[data-a="x"]').onclick=dlgClose;d.querySelector('[data-a="go"]').onclick=()=>{dlgClose();start();};}
 function carName(){const k=String(W.NK89&&W.NK89.raceCar?W.NK89.raceCar():'car.red');return /^car\.red$/.test(k)&&!ownsCar()?'빌려 주는 빨간 자동차':'내 자동차';}
@@ -148,12 +152,12 @@ function ownsCar(){try{const o=S_().vehz||{};return Object.keys(o).some(k=>k.spl
 function start(){const h=H();if(!h||!h.me)return;build3D();hudMake();try{h.standUp&&h.standUp();}catch(e){}try{h.endFish&&h.endFish();}catch(e){}
  R.car=(W.NK89&&W.NK89.raceCar)?W.NK89.raceCar():'car.red';
  const g=at(-7);const p=h.me.o.position;p.set(g.x,p.y,g.z);R.dir=g.dir;h.me.dir=g.dir;h.me.o.rotation.y=g.dir;
- R.v=0;R.lap=1;R.laps=[];R.cp=0;R.hint=null;R.boost=0;R.gauge=30;R.coinN=0;R.wrongT=0;R.offT=0;R.lastS=rel(near(g.x,g.z).s);R.camP=null;R.camL=null;T.l=T.r=T.b=false;coinsReset();
+ R.v=0;R.mdir=g.dir;R.dr=0;R.dch=0;T.d=false;R.lap=1;R.laps=[];R.cp=0;R.hint=null;R.boost=0;R.gauge=30;R.coinN=0;R.wrongT=0;R.offT=0;R.lastS=rel(near(g.x,g.z).s);R.camP=null;R.camL=null;T.l=T.r=T.b=false;coinsReset();
  document.body.classList.add('raceOn');tags(false);R.st='count';R.cd0=performance.now();q('best').textContent=RS().best?fmt(RS().best):'--:--.--';q('lap').textContent='1';q('t').textContent='00:00.00';
  try{h.setYaw&&h.setYaw(g.dir+Math.PI);}catch(e){}}
 function useBoost(){if(R.st!=='run')return;if(R.gauge<50){msg('🔥 게이지가 반 이상 차야 써요',true,1200);return;}R.gauge-=50;R.boost=Math.max(R.boost,1.6);msg('🔥 부스터!',false,900);}
 function tags(on){/* 내 머리 위 이름표(me.tag)는 경주 중 숨겨요 — 앞이 가려서 (게임이 visible 을 다시 켜서 재질을 꺼요) */try{const me=H().me;if(me&&me.tag&&me.tag.material)me.tag.material.visible=!!on;}catch(e){}}
-function end(quiet){const h=H();R.st='off';tags(true);document.body.classList.remove('raceOn');try{h.setCamOv(null);}catch(e){}T.l=T.r=T.b=false;if(!quiet)dlgClose();}
+function end(quiet){const h=H();R.st='off';R.dr=0;T.d=false;tags(true);document.body.classList.remove('raceOn');try{h.setCamOv(null);}catch(e){}T.l=T.r=T.b=false;if(!quiet)dlgClose();}
 function askQuit(){if(R.st==='off')return;const cb=H().confirmBox;const go=()=>{end(true);msg('');};if(cb)cb('<h3>🏁 그만할까요?</h3><p>지금 경주는 기록되지 않아요.</p>',go);else go();}
 function finish(){const total=(performance.now()-R.t0)/1000;R.st='done';const r=RS();const nb=!r.best||total<r.best;if(nb)r.best=+total.toFixed(2);let rw='';
  if((r.n|0)<3){r.n=(r.n|0)+1;try{const S=S_();S.coins=(S.coins|0)+500;H().addXP&&H().addXP(30,'레이싱 완주');H().hud&&H().hud();H().coin&&H().coin();}catch(e){}rw=`<div class="rw" style="justify-content:center;margin-top:8px"><span>🪙 +500</span><span>⭐ XP +30</span><span>오늘 ${3-r.n}번 남음</span></div>`;}
@@ -173,15 +177,21 @@ W.__nkRaceMove=(dt,mx,my)=>{if(R.st!=='count'&&R.st!=='run'&&R.st!=='done')retur
  if(R.st==='count'){const k=(now-R.cd0)/1000;const n=3-Math.floor(k);const cd=q('cd');if(cd)cd.textContent=k<3?String(n):k<3.7?'출발!':'';if(k>=3&&R.st==='count'){R.st='run';R.t0=now;R.lapT0=now;}if(R.st==='count'){me.dir=R.dir;return {moving:false};}}
  if(R.st==='run'){const cd=q('cd');if(cd&&(now-R.cd0)/1000>3.7&&cd.textContent)cd.textContent='';}
  const m=mob();const steer=m?((T.r?1:0)-(T.l?1:0)):Math.max(-1,Math.min(1,mx+((T.r?1:0)-(T.l?1:0))));
- const thr=R.st==='done'?0:m?(T.b?0:1):(my>.2?1:0),brk=R.st==='done'?1:m?(T.b?1:0):(my<-.2?1:0);
+ const dHold=T.d&&Math.abs(steer)<.3;/* 휴대폰: 드리프트 버튼만 누르면 브레이크 */
+ const thr=R.st==='done'?0:m?(dHold?0:1):(my>.2?1:0),brk=R.st==='done'?1:m?(dHold?1:0):(my<-.2?1:0);
  const p=me.o.position;const nr=near(p.x,p.z,R.hint);R.hint=nr.i;const off=nr.d>ROAD+.5;
  if(R.boost>0)R.boost-=dt;const vmax=R.boost>0?34:off?10:24;
  if(R.boost>0)R.v+=(vmax-R.v)*Math.min(1,dt*3.2);else if(thr)R.v+=(R.v<vmax?14:-18)*dt;else R.v-=4*dt;
  if(brk)R.v-=30*dt;if(R.v>vmax&&R.boost<=0)R.v=Math.max(vmax,R.v-18*dt);R.v=Math.max(0,R.v);
- const sr=Math.min(1,R.v/7);R.steer+=(steer-R.steer)*Math.min(1,dt*10);R.dir-=R.steer*1.85*sr*dt*(R.boost>0?.85:1);
- let nx=p.x+Math.sin(R.dir)*R.v*dt,nz=p.z+Math.cos(R.dir)*R.v*dt;
+ const sr=Math.min(1,R.v/7);R.steer+=(steer-R.steer)*Math.min(1,dt*10);
+ // 드리프트: 누른 채 핸들 → 차는 안쪽으로 더 돌고, 실제 움직이는 방향(mdir)은 늦게 따라와서 옆으로 미끄러져요
+ if(R.st==='run'&&!R.dr&&T.d&&R.v>9&&Math.abs(steer)>.3){R.dr=1;R.dsgn=Math.sign(steer);R.dch=0;}
+ if(R.dr&&(!T.d||R.v<6||R.st!=='run')){const c=R.dch;R.dr=0;if(R.st==='run'){if(c>=1.6){R.boost=Math.max(R.boost,1.1);msg('🔥 주황 터보!',false,900);}else if(c>=.8){R.boost=Math.max(R.boost,.6);msg('💨 파랑 터보!',false,800);}}}
+ if(R.dr){R.dir-=(R.dsgn*.95+R.steer*.6)*2.05*sr*dt;R.v-=2.6*dt;let a=R.dir-R.mdir;a=Math.atan2(Math.sin(a),Math.cos(a));R.mdir+=a*Math.min(1,dt*2.3);R.dch+=dt*(Math.abs(a)>.12?1:.35);if(off)R.dch=Math.max(0,R.dch-dt*2);}
+ else{R.dir-=R.steer*1.85*sr*dt*(R.boost>0?.85:1);let a=R.dir-R.mdir;a=Math.atan2(Math.sin(a),Math.cos(a));R.mdir+=a*Math.min(1,dt*12);}
+ let nx=p.x+Math.sin(R.mdir)*R.v*dt,nz=p.z+Math.cos(R.mdir)*R.v*dt;
  const n2=near(nx,nz,nr.i);if(n2.d>7.2){/* 길 옆 벽(집터 울타리 앞)에 부딪히면 길 쪽으로 밀어요 */const k=7.2/n2.d;nx=n2.px+(nx-n2.px)*k;nz=n2.pz+(nz-n2.pz)*k;R.v*=.86;if(now-R.bumpT>900){R.bumpT=now;msg('💥 쿵! 길로 돌아가요',true,1000);}}
- p.x=nx;p.z=nz;me.dir=R.dir;me.o.rotation.y=R.dir;
+ p.x=nx;p.z=nz;me.dir=R.dir;me.o.rotation.y=R.dir+(R.dr?R.dsgn*.1:0);
  if(R.st==='run'){
   // 진행 · 바퀴
   const s=rel(n2.s),ls=R.lastS;R.lastS=s;
@@ -198,16 +208,23 @@ W.__nkRaceMove=(dt,mx,my)=>{if(R.st!=='count'&&R.st!=='run'&&R.st!=='done')retur
  }
  return {moving:R.v>.3};};
 // 카메라: 차 뒤에서 따라가요
-function camTick(dt){if(R.st!=='count'&&R.st!=='run'&&R.st!=='done')return;const h=H(),me=h.me;if(!me)return;if(me.tag&&me.tag.material&&me.tag.material.visible)me.tag.material.visible=false;const p=me.o.position;const sx=Math.sin(R.dir),sz=Math.cos(R.dir);const bk=R.boost>0?8.8:7.6,up=mob()&&innerHeight>innerWidth?4.8:4.0;
+function fxTick(dt){/* 드리프트 연기 · 불꽃 */const Tm=W.THREE,sc=H().scene,me=H().me;if(!Tm||!sc||!me)return;
+ if(!R.fxG){R.fxG=new Tm.Group();R.fxG.name='raceFx';sc.add(R.fxG);const g=new Tm.IcosahedronGeometry(.32,0),sg=new Tm.OctahedronGeometry(.13,0);for(let i=0;i<36;i++){const sp=i%3===2;const m=new Tm.Mesh(sp?sg:g,new Tm.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false}));m.visible=false;m.userData={t:0,life:0,sp,vx:0,vy:0,vz:0};R.fxG.add(m);R.fx.push(m);}}
+ if(R.dr&&R.v>6){R.fxT-=dt;if(R.fxT<=0){R.fxT=.035;const p=me.o.position,fx=Math.sin(R.dir),fz=Math.cos(R.dir);for(const sd of [-1,1]){const m=R.fx.find(x=>!x.visible&&!x.userData.sp);if(m){m.visible=true;const u=m.userData;u.t=0;u.life=.7;m.position.set(p.x-fx*1.7+fz*sd*.85,.35,p.z-fz*1.7-fx*sd*.85);u.vx=(Math.random()-.5)*.8;u.vy=.9+Math.random()*.6;u.vz=(Math.random()-.5)*.8;m.material.color.set('#c9c3ba');m.scale.setScalar(.7);}}
+  if(R.dch>=.8){for(const sd of [-1,1]){const m=R.fx.find(x=>!x.visible&&x.userData.sp);if(m){m.visible=true;const u=m.userData;u.t=0;u.life=.35;m.position.set(p.x-fx*1.5+fz*sd*.8,.3,p.z-fz*1.5-fx*sd*.8);u.vx=(Math.random()-.5)*3-fx*2;u.vy=1.5+Math.random()*2;u.vz=(Math.random()-.5)*3-fz*2;m.material.color.set(R.dch>=1.6?'#ff8a1a':'#3ab4ff');m.scale.setScalar(1);}}}}}
+ for(const m of R.fx){if(!m.visible)continue;const u=m.userData;u.t+=dt;const k=u.t/u.life;if(k>=1){m.visible=false;m.material.opacity=0;continue;}m.position.x+=u.vx*dt;m.position.y+=u.vy*dt;m.position.z+=u.vz*dt;if(u.sp){u.vy-=7*dt;m.material.opacity=1-k;}else{m.scale.setScalar(.7+k*1.9);m.material.opacity=.72*(1-k);}}}
+function camTick(dt){try{fxTick(dt);}catch(e){}if(R.st!=='count'&&R.st!=='run'&&R.st!=='done')return;const h=H(),me=h.me;if(!me)return;if(me.tag&&me.tag.material&&me.tag.material.visible)me.tag.material.visible=false;const p=me.o.position;let da=R.dir-R.mdir;da=Math.atan2(Math.sin(da),Math.cos(da));const cdir=R.mdir+da*.35;/* 드리프트 땐 미끄러지는 방향 쪽에서 비스듬히 봐요 */const sx=Math.sin(cdir),sz=Math.cos(cdir);const bk=R.boost>0?8.8:7.6,up=mob()&&innerHeight>innerWidth?4.8:4.0;
  const want=[p.x-sx*bk,p.y+up,p.z-sz*bk],look=[p.x+sx*7,p.y+1.5,p.z+sz*7];if(!R.camP){R.camP=want.slice();R.camL=look.slice();}const k=Math.min(1,dt*6),kl=Math.min(1,dt*9);
  for(let i=0;i<3;i++){R.camP[i]+=(want[i]-R.camP[i])*k;R.camL[i]+=(look[i]-R.camL[i])*kl;}try{h.setCamOv([...R.camP,...R.camL]);}catch(e){}}
 function hudTick(){if(!hud||(R.st!=='run'&&R.st!=='count'))return;const now=performance.now();if(R.st==='run')q('t').textContent=fmt((now-R.t0)/1000);q('spd').textContent=String(Math.round(R.v*3.6));
  q('gg').style.width=R.gauge.toFixed(0)+'%';q('coin').textContent=String(R.coinN);const b=hud.querySelector('.boost');b.classList.toggle('off',R.gauge<50);b.classList.toggle('on',R.boost>0);
+ {const d=q('dft');if(d){const on=!!R.dr;d.classList.toggle('on',on);d.classList.toggle('b1',on&&R.dch>=.8&&R.dch<1.6);d.classList.toggle('b2',on&&R.dch>=1.6);if(on)d.textContent=R.dch>=1.6?'🔥 주황 터보 준비!':R.dch>=.8?'💨 파랑 터보 준비':'🌀 드리프트';}}
  if(now>R.msgT){const m=q('msg');m&&m.classList.remove('on');}
  const dot=$('raceDot');if(dot&&R.mapK){const p=H().me.o.position;dot.setAttribute('cx',((p.x-R.mapK.x0)*R.mapK.k).toFixed(1));dot.setAttribute('cy',((p.z-R.mapK.z0)*R.mapK.k).toFixed(1));}
  for(const c of R.coins)if(c.on)c.m.rotation.y+=.05;}
 // PC 키: Space 부스터 · 경주 중 Esc 그만하기
-addEventListener('keydown',e=>{if(R.st!=='run'&&R.st!=='count')return;if(e.code==='Space'){e.preventDefault();e.stopPropagation();if(!e.repeat)useBoost();}else if(e.code==='Escape'){askQuit();}},true);
+addEventListener('keyup',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight')T.d=false;},true);
+addEventListener('keydown',e=>{if(R.st!=='run'&&R.st!=='count')return;if(e.code==='ShiftLeft'||e.code==='ShiftRight'){T.d=true;return;}if(e.code==='Space'){e.preventDefault();e.stopPropagation();if(!e.repeat)useBoost();}else if(e.code==='Escape'){askQuit();}},true);
 // 섬 버튼
 function btnTick(){const on=onNow();let b=$('raceBtn');if(!on){if(b)b.style.display='none';if(R.st!=='off')end(true);if(G3)G3.visible=false;return;}
  if(!b){addCss();b=document.createElement('button');b.id='raceBtn';b.type='button';b.textContent='🏁 레이싱';b.onclick=()=>{if(R.st!=='off')return;lobby();};document.body.appendChild(b);}

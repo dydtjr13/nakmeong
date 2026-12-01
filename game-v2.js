@@ -3414,7 +3414,7 @@ function frameBody(now){if(S.fpsCap&&now-last<1000/S.fpsCap-1.5){nextF();return;
   if(started&&me){// 이동
     let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,my=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;}
     const pp=me.o.position;let moving=false;
-    /* v279 🏁 레이싱: 경주 중에는 race-v279.js가 자동차처럼 움직여요 (핸들·가속·브레이크) */const _rm=window.__nkRaceMove&&window.__nkRaceMove(dt,mx,my);if(_rm){moving=!!_rm.moving;}
+    /* v281 🏁 레이싱: 경주 중에는 race-v281.js가 자동차처럼 움직여요 (핸들·가속·브레이크) */const _rm=window.__nkRaceMove&&window.__nkRaceMove(dt,mx,my);if(_rm){moving=!!_rm.moving;}
     else if((mx||my)&&fishing.state==='off'&&!anyModal()){if(mySeat||sitting)standUp();const sx=Math.sin(yaw),cz=Math.cos(yaw),dx=-my*sx+mx*cz,dz=-my*cz-mx*sx,sp=5.2*mvMul()*dt;
       const _stk=!walk(pp.x,pp.z);if(_stk||walk(pp.x+dx*sp,pp.z))pp.x+=dx*sp;if(_stk||walk(pp.x,pp.z+dz*sp))pp.z+=dz*sp;me.dir=Math.atan2(dx,dz);moving=true;}
     pp.y=mySeat?(me._seatY!=null?me._seatY:mySeat.y):inDeck(pp.x,pp.z)?.39:Math.max(H(pp.x,pp.z),.1);
