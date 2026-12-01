@@ -2239,7 +2239,7 @@ const LAB=[
  {k:'mobPerf',n:'📱 모바일 자동 화질',d:'휴대폰에서 1.5초마다 FPS를 재서 느리면 해상도를 조금씩 낮추고(최소 1배) 넉넉하면 다시 올려요. 운하에만 있던 기능을 호숫가·달에도 켜요. 휴대폰 「선명하게」는 최대 2배로 시작해요 (새로고침 후)',scope:'all',o:[['on','켜기 (기본)'],['off','끄기 (예전처럼)']]},
  {k:'tfxPlus',n:'🤖 트랜스 로봇카 로봇 다듬기',d:'트랜스 로봇카가 로봇으로 변신하면 헬멧 머리(빛나는 눈 띠·볏·안테나)·어깨 장갑·주먹·가슴 빛 코어·허리띠·무릎 장갑·발·등 추진기가 나타나요. 자동차 모습은 그대로예요. 끄면 예전 로봇',scope:'all',o:[['on','켜기 (기본)'],['off','끄기 (예전처럼)']]},
  {k:'notiB',n:'📱 모바일 알림 B안',d:'휴대폰에서 짧은 알림(골드·입질·잡은 물고기·작은 알림)은 내 캐릭터 머리 위에 떠올랐다 사라지고, 업적·목표·5성 소식은 위쪽 카드로 하나씩 보여 줘요 (카드가 뜨는 동안 할아버지 말풍선은 잠깐 접혀요). 끄면 예전 알림 자리',scope:'all',o:[['on','켜기 (기본)'],['off','끄기 (예전처럼)']]},
- {k:'shopRide',n:'🎬 상점 탈것 타 보기 미리보기',d:'상점 › 🚗 탈것에서 탈것을 고르면 큰 그림 칸에 내 캐릭터가 타고 있는 모습이 3D로 돌아가요. 빨아들이기·부스터·미사일·바다로 헤엄·여럿이 타기·변신도 보여 줘요',scope:'all',o:[['off','끄기 (기본)'],['on','켜기']]},
+ {k:'shopRide',n:'🎬 상점 탈것 타 보기 미리보기',d:'상점 › 🚗 탈것에서 탈것을 고르면 큰 그림 칸에 내 캐릭터가 타고 있는 모습이 3D로 돌아가요. 빨아들이기·부스터·미사일·바다로 헤엄·여럿이 타기·변신도 보여 줘요',scope:'all',o:[['off','끄기 (기본)'],['adm','관리자만 (미리 보기)'],['on','모두 켜기']]},
  {k:'keepSc',n:'📜 목록 고를 때 스크롤 유지',d:'관리자 지급·상점·가방·도감 등 목록에서 아래쪽 항목을 고르면 창이 새로 그려지며 맨 위로 올라가던 문제를 막아요. 끄면 예전처럼',scope:'all',o:[['on','켜기 (기본)'],['off','끄기 (예전처럼)']]},
  {k:'landFit',n:'📱 휴대폰 가로 화면 겹침 정리',d:'휴대폰 가로 화면에서 아래 메뉴가 채팅창과 겹치면 메뉴를 오른쪽으로 옮기고(좁으면 채팅창 폭을 줄여요), 소원 돛단배·연등·별 버튼이 목표 카드·채팅과 겹치면 조이스틱 위로 옮겨요',scope:'all',o:[['on','켜기 (기본)'],['off','끄기 (예전처럼)']]},
  {k:'mapKeep',n:'🌙 달·운하 이어하기 = 서버만 고르기',d:'달·운하에서 나갔다가 다시 들어오면 시작 화면에서 서버만 골라도 그 맵에서 이어서 시작해요. 호숫가로 가려면 「호숫가에서 시작할래요」. 끄면 예전처럼 서버를 누르면 호숫가로 가요',scope:'all',o:[['on','켜기 (기본)'],['off','끄기 (예전처럼)']]},
@@ -6928,7 +6928,7 @@ const FLYT={};let flyR=null;
 window.NK89.flyThumb=k=>flyThumb(k);
 /* v270 🎬 상점 탈것 미리보기 — 내 캐릭터가 타고 있는 모습 + 탈것 기능(빨아들이기·부스터·미사일·수영·여럿이 타기·변신)을 상점 큰 그림 칸에서 돌려 보여요 (테스트 기능 shopRide) */
 const SRV=window.__nkSRV={r:null,sc:null,cam:null,key:'',g:null,cs:[],fx:[],raf:0,t:0,last:0,host:null,base:null,water:null,isle:null,msl:[]};
-const srvOn=()=>{try{return vehOn()&&String(uiOpt('shopRide','off'))==='on';}catch(e){return false;}};
+const srvOn=()=>{try{const v=String(uiOpt('shopRide','off'));return vehOn()&&(v==='on'||(v==='adm'&&window.NK_ADM&&NK_ADM.ok()));}catch(e){return false;}};
 function srvKinds(n){const me=+S.char||0,L=[me];const pool=[0,1,2,3,4,5,6,7,8,9,10,11].filter(i=>i!==me&&KINDS[i]&&!KINDS[i].animal);for(let i=0;L.length<n&&i<pool.length;i++)L.push(pool[(i*5+me)%pool.length]);return L;}
 function srvFree(){cancelAnimationFrame(SRV.raf);SRV.raf=0;SRV.cs.forEach(c=>{try{SRV.sc&&SRV.sc.remove(c.o);}catch(e){}});SRV.cs=[];SRV.msl.forEach(m=>{try{SRV.sc.remove(m.o);}catch(e){}});SRV.msl=[];if(SRV.g&&SRV.sc){SRV.sc.remove(SRV.g);const u=SRV.g.userData.ufo;if(u&&u.bm&&u.bm.parent===SRV.sc)SRV.sc.remove(u.bm);}if(SRV.mo)SRV.mo.forEach(m=>m.visible=false);SRV.g=null;SRV.key='';}
 function srvStop(){srvFree();if(SRV.r&&SRV.r.domElement.parentNode)SRV.r.domElement.remove();SRV.host=null;}
@@ -6956,7 +6956,7 @@ function srvTick(now){SRV.raf=requestAnimationFrame(srvTick);const host=SRV.host
  if(SRV.mode!=='turtle')try{vehAnim(g,dt,moving);}catch(e){}
  SRV.shadow.position.set(x,.03,0);SRV.shadow.scale.setScalar(SRV.mode==='fly'?1.2-.1*Math.sin(t*1.6):1.4);
  // 기능
- if(U.ufo&&U.ufo.bm){const on=cyc>2&&cyc<5,bm=U.ufo.bm;if(bm.parent!==SRV.sc){SRV.sc.add(bm);bm.material=bm.material.clone();bm.material.blending=THREE.NormalBlending;}bm.visible=true;bm.position.set(g.position.x,g.position.y-.05,g.position.z);bm.scale.set(1,Math.max(.2,g.position.y),1);bm.material.opacity=on?.62+.12*Math.sin(t*9):.12;bm.material.color.set(on?'#d9fdff':'#b4fbff');srvMotes(on,g,dt);}
+ if(U.ufo&&U.ufo.bm){const on=cyc>2&&cyc<5,bm=U.ufo.bm;if(bm.parent!==SRV.sc){SRV.sc.add(bm);bm.material=bm.material.clone();bm.material.blending=THREE.NormalBlending;bm.material.map=null;bm.material.side=THREE.DoubleSide;bm.material.needsUpdate=true;}bm.visible=true;bm.position.set(g.position.x,g.position.y-.05,g.position.z);bm.scale.set(1,Math.max(.2,g.position.y),1);bm.material.opacity=on?.55+.1*Math.sin(t*9):.1;bm.material.color.set(on?'#5fe3ff':'#9ff2ff');srvMotes(on,g,dt);}
  if(U.hyper&&U.hyper.fl){const H2=U.hyper;if(!H2.fl.parent)g.add(H2.fl);const a=cyc>2&&cyc<4.4?Math.min(1,(cyc-2)*3,(4.4-cyc)*3):0;H2.fl.visible=a>.03;if(H2.fl.visible){H2.fl.children.forEach((pv,i)=>{const f=1+Math.sin(t*47+i*2.1)*.12;pv.scale.set((.75+a*.35)*1.9,(.75+a*.35)*1.9,a*f*3.2);(pv.userData.o||[]).forEach((m,j)=>{m.material.opacity=Math.min(1,a*1.2)*[.8,.95,1,1][j];});if(pv.userData.gw){pv.userData.gw.material.opacity=a*.9;pv.userData.gw.scale.setScalar(.38+a*.3*f);}});}try{HYU.t.value=t;}catch(e){}}
  if((k==='jetA'||k==='jetB')&&cyc>1.5&&cyc<4.5&&(!SRV.mt||t-SRV.mt>.55)){SRV.mt=t;srvMissile(g);}
  srvMslTick(dt);
@@ -6964,10 +6964,10 @@ function srvTick(now){SRV.raf=requestAnimationFrame(srvTick);const host=SRV.host
  // 탄 사람
  SRV.cs.forEach(c=>{try{const st=(!c.seatN&&U.seatL)?(g.updateMatrixWorld(true),U.seatL.getWorldPosition(new THREE.Vector3())):vehSeat(g,c.seatN);c.o.position.copy(st);c.o.rotation.y=g.rotation.y+(c.seatN?seatRy(g,c.seatN):0);c.mixer.update(dt);if(c._post)try{c._post(c,dt);}catch(e){}}catch(e){}});
  // 카메라
- if(!SRV.fit){/* 처음 한 번: 빛·불꽃을 빼고 탈것+탄 사람 크기로 화면 맞춤 */const hid=[];g.traverse(o=>{if(o.isMesh&&o.material&&(o.material.blending===THREE.AdditiveBlending||(o.material.transparent&&o.material.opacity<.6))&&o.visible){o.visible=false;hid.push(o);}});if(U.hyper&&U.hyper.fl){U.hyper.fl.visible=false;}if(U.hyper&&U.hyper.ug)U.hyper.ug.visible=false;const bb=nkVisBox(g);SRV.cs.forEach(c=>{if(c.o.visible)bb.union(new THREE.Box3().setFromObject(c.o));});hid.forEach(o=>o.visible=true);if(U.hyper&&U.hyper.ug)U.hyper.ug.visible=true;
+ if(!SRV.fit){/* 처음 한 번: 빛·불꽃을 빼고 탈것+탄 사람 크기로 화면 맞춤 */const hid=[];g.traverse(o=>{if(o.isMesh&&o.material&&(o.material.blending===THREE.AdditiveBlending||(o.material.transparent&&o.material.opacity<.6))&&o.visible){o.visible=false;hid.push(o);}});if(U.hyper&&U.hyper.fl){U.hyper.fl.visible=false;}if(U.hyper&&U.hyper.ug)U.hyper.ug.visible=false;const bb=nkVisBox(g);if(k==='tfx'){try{tfxSet(g,1);g.updateMatrixWorld(true);bb.union(nkVisBox(g));tfxSet(g,0);}catch(e){}}SRV.cs.forEach(c=>{if(c.o.visible)bb.union(new THREE.Box3().setFromObject(c.o));});hid.forEach(o=>o.visible=true);if(U.hyper&&U.hyper.ug)U.hyper.ug.visible=true;
   const sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3());SRV.fit={dy:ct.y-g.position.y,R:Math.max(.9,Math.max(sz.x,sz.z)*.62,sz.y*.75)};}
- const cam=SRV.cam;cam.aspect=W/H;cam.updateProjectionMatrix();const R=SRV.fit.R*(SRV.mode==='turtle'?1.55:SRV.mode==='fly'?1.35:1.05),d=R/Math.tan(15*Math.PI/180),cy=g.position.y+SRV.fit.dy,tx=SRV.mode==='turtle'?0:0;
- cam.position.set(tx+d*.78,cy+d*.32,d*.55);cam.lookAt(tx,cy-(SRV.mode==='fly'?.35:.05),0);r.render(SRV.sc,cam);}
+ const cam=SRV.cam;cam.aspect=W/H;cam.updateProjectionMatrix();const R=SRV.fit.R*(SRV.mode==='turtle'?1.55:SRV.mode==='fly'?1.6:1.05),d=R/Math.tan(15*Math.PI/180),cy=g.position.y+SRV.fit.dy,tx=SRV.mode==='turtle'?0:0;
+ cam.position.set(tx+d*.78,cy+d*.32,d*.55);cam.lookAt(tx,cy-(SRV.mode==='fly'?.6:.05),0);r.render(SRV.sc,cam);}
 function srvCap(t){const h=SRV.host;if(!h)return;let c=h.querySelector('.srvcap');if(!c){c=document.createElement('span');c.className='srvcap';h.appendChild(c);}if(c._t!==t){c._t=t;c.textContent=t;c.classList.toggle('on',!!t);}}
 function srvMotes(on,g,dt){const T=THREE;if(!SRV.mo){SRV.mo=[];const gm=new T.SphereGeometry(.075,8,6),mt=new T.MeshBasicMaterial({color:'#dffcff',transparent:true,opacity:.95,depthWrite:false});for(let i=0;i<26;i++){const m=new T.Mesh(gm,mt);m.userData.f=Math.random();m.userData.a=Math.random()*7;SRV.sc.add(m);SRV.mo.push(m);}}
  SRV.mo.forEach(m=>{if(m.parent!==SRV.sc)SRV.sc.add(m);m.visible=on;if(!on)return;m.userData.f=(m.userData.f+dt*.55)%1;const f=m.userData.f,rr=(1-f)*.85;m.position.set(g.position.x+Math.cos(m.userData.a+f*6)*rr,f*g.position.y,g.position.z+Math.sin(m.userData.a+f*6)*rr);});}
