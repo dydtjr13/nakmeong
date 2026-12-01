@@ -6,13 +6,13 @@ const C = (function () {
     /* 제외 */
     { k: 'xay61yn8', n: '양양이', how: 'off' },
 
-    /* 진주 6종 — 1회 구매 시 모든 색 해금 */
+    /* 진주 6종 — v269: 색마다 따로 사요 (pearlByCol). pearl = 가장 싼 색. 이미 모든 색을 산 사람은 그대로 */
     { k: 'santa', n: '산타 썰매', how: 'pearl', pearl: 330, spd: 95, g: 5 },
-    { k: 'jetA', n: '오픈 전투기', how: 'pearl', pearl: 550, spd: 105, g: 5 },
-    { k: 'jetB', n: '버블 전투기', how: 'pearl', pearl: 550, spd: 105, g: 5 },
-    { k: 'ufo2', n: '네온 UFO', how: 'pearl', pearl: 550, spd: 120, g: 5 },
-    { k: 'hyper', n: '프리즘 하이퍼카', how: 'pearl', pearl: 770, spd: 120, g: 5 },
-    { k: 'tfx', n: '트랜스 로봇카', how: 'pearl', pearl: 1100, spd: 125, g: 5 },
+    { k: 'jetA', n: '오픈 전투기', how: 'pearl', pearl: 550, pearlByCol: { ace: 550, crimson: 550, aurora: 660 }, spd: 105, g: 5 },
+    { k: 'jetB', n: '버블 전투기', how: 'pearl', pearl: 550, pearlByCol: { ace: 550, phoenix: 550, aurora: 660 }, spd: 105, g: 5 },
+    { k: 'ufo2', n: '네온 UFO', how: 'pearl', pearl: 550, pearlByCol: { pearl: 550, pastel: 550, cosmic: 660 }, spd: 120, g: 5 },
+    { k: 'hyper', n: '프리즘 하이퍼카', how: 'pearl', pearl: 770, pearlByCol: { holo: 770, aurora: 770, nova: 770, void: 990 }, spd: 120, g: 5 },
+    { k: 'tfx', n: '트랜스 로봇카', how: 'pearl', pearl: 1100, pearlByCol: { crimson: 1100, gold: 1100, stealth: 1210 }, spd: 125, g: 5 },
 
     /* 상자 7종 */
     { k: 'robot', n: '로봇', how: 'box', need: 3, g: 3, p: 0.40, spd: 45, gold: 5000000, goldByCol: { blue: 5000000, red: 5000000, mint: 5000000, pink: 5000000, gold: 8000000, black: 8000000 } },
@@ -37,7 +37,7 @@ const C = (function () {
     { k: 'archae', n: '시조새', how: 'shop', spd: 65, gold: 6000000, goldByCol: { teal: 6000000, crimson: 6000000, gold: 6000000, rainbow: 10000000 }, g: 5 },
     { k: 'turtle', n: '거북이', how: 'shop', spd: 10, spdW: 70, gold: 7000000, goldByCol: { green: 7000000 }, g: 5 },
     { k: 'taxi', n: '하늘 택시', how: 'shop', spd: 50, spdFly: 85, gold: 8000000, goldByCol: { yellow: 8000000, mint: 8000000, pink: 8000000, black: 10000000 }, g: 5 },
-    { k: 'jet', n: '전투기', how: 'shop', spd: 90, gold: 8000000, goldByCol: { grey: 8000000, navy: 8000000, black: 10000000, gold: 12000000 }, g: 5 }
+    { k: 'jet', n: '기본 전투기', how: 'shop', spd: 90, gold: 8000000, goldByCol: { grey: 8000000, navy: 8000000, black: 10000000, gold: 12000000 }, g: 5 }
   ];
 
   const byK = Object.create(null);
@@ -54,8 +54,10 @@ const C = (function () {
     if (!e || e.how === 'off') return { ok: false, error: 'no' };
     if (pay === 'pearl' || e.how === 'pearl') {
       if (e.how !== 'pearl') return { ok: false, error: 'not-pearl' };
-      const price = +e.pearl || 0;
-      return { ok: true, k, pay: 'pearl', price, won: price * PEARL_WON, how: 'pearl' };
+      const byCol = e.pearlByCol && col && e.pearlByCol[col] != null;
+      if (e.pearlByCol && col && !byCol) return { ok: false, error: 'no-col' };
+      const price = byCol ? +e.pearlByCol[col] : (+e.pearl || 0);
+      return { ok: true, k, col: col || null, pay: 'pearl', price, won: price * PEARL_WON, how: 'pearl' };
     }
     if (e.how !== 'shop') return { ok: false, error: 'not-shop' };
     const price = goldOf(k, col);
@@ -65,7 +67,7 @@ const C = (function () {
     return {
       ver: VER,
       pearlWon: PEARL_WON,
-      items: items.map((e) => Object.assign({}, e, e.goldByCol ? { goldByCol: Object.assign({}, e.goldByCol) } : null, e.cc ? { cc: Object.assign({}, e.cc) } : null))
+      items: items.map((e) => Object.assign({}, e, e.goldByCol ? { goldByCol: Object.assign({}, e.goldByCol) } : null, e.pearlByCol ? { pearlByCol: Object.assign({}, e.pearlByCol) } : null, e.cc ? { cc: Object.assign({}, e.cc) } : null))
     };
   }
 
