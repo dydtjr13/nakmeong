@@ -109,15 +109,67 @@ let PGL=null;function plazaGLB(list,tries){if(!list.length)return;const GL=G('GL
    by[k].forEach((q,i)=>{P.set(q[1],q[2],q[3]);Q.setFromAxisAngle(Y,q[5]||0);Sv.setScalar(q[4]);M.compose(P,Q,Sv).multiply(M2.copy(m.matrixWorld));im.setMatrixAt(i,M);});im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere&&im.computeBoundingSphere();im.frustumCulled=false;grp.add(im);});}
  G('scene').add(grp);PGL=grp;}
 // ── 섬 만들기 ──
+/* ── 분수 광장: 슈퍼초월급 물고기 황금 동상 (5초마다 다른 슈퍼초월 물고기로 바뀌어요) ──
+   · 물고기 그림(img/fish/st_*@2x.png)을 밝기만 써서 '금으로 부은 동상' 색으로 칠해요 (평평한 색 단계 = 섬 로우폴리 화풍) + 빛 줄기가 지나가요
+   · 늘 카메라 쪽을 봐서(Y축) 옆에서 얇게 보이지 않아요 · 뒤에 겹 4장으로 가장자리 두께
+   · 물: 받침 위 물 왕관 8줄 · 수반 가장자리 금물고기 4곳 · 물결 고리 — 게임 프레임(FHOOK)에서만 움직이고, 멀거나 섬이 안 보이면 쉬어요 */
+const STX=[{k:'st_carp',n:'천년 금빛잉어',no:'S01',glow:'#ffd34d'},{k:'st_whale',n:'등불 혹등고래',no:'S02',glow:'#ffb347'},{k:'st_ray',n:'구름 가오리',no:'S03',glow:'#c8ecff'},{k:'st_stur',n:'성운 철갑상어',no:'S04',glow:'#b48cff'},{k:'st_bukang',n:'부산 부캉이',no:'S05',glow:'#ffb347'}];
+const ST_FS=`uniform sampler2D map;uniform float op,dk,sh,lf;varying vec2 vUv;
+void main(){vec4 t=texture2D(map,vUv,1.2);if(texture2D(map,vUv).a<.42)discard;float l=dot(t.rgb,vec3(.299,.587,.114));l=clamp(pow(l,.85)*1.08,0.,1.);l=mix(l,1.,lf)*(1.-lf*.25)+lf*.12;float q=floor(l*5.+.5)/5.;l=mix(l,q,.6);
+vec3 d=vec3(.36,.2,.06),m=vec3(.86,.58,.17),h=vec3(1.,.93,.62);vec3 c=l<.5?mix(d,m,l*2.):mix(m,h,(l-.5)*2.);
+float s=smoothstep(.09,0.,abs(vUv.x+vUv.y*.35-sh));c+=vec3(1.,.95,.75)*s*.55*step(.35,l);gl_FragColor=vec4(c*dk,op);}`;
+function statueFx(pl){const TH=T,Gp=new TH.Group();Gp.position.set(pl[0],0,pl[1]);Gp.name='plazaStatue';ISL.add(Gp);
+ const LIST=((W.NKST&&W.NKST.SP)||[]).map(s=>{const b=STX.find(x=>x.k===s.k)||{};return {k:s.k,n:s.n||b.n,no:s.no||b.no,glow:s.glow||b.glow||'#ffd34d'};}).filter(s=>/^st_/.test(s.k));const SPL=(LIST.length?LIST:STX).slice().sort((a,b)=>String(a.no).localeCompare(String(b.no)));
+ const TX={},asp={};const tex=k=>{if(!TX[k]){const t=new TH.TextureLoader().load('img/fish/'+k+'@2x.png',x=>{asp[k]=x.image.width/x.image.height;});t.encoding=TH.sRGBEncoding;t.anisotropy=4;TX[k]=t;}return TX[k];};
+ SPL.forEach(s=>tex(s.k));
+ const dot=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new TH.CanvasTexture(c);})();
+ const VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+ const mk=dk=>new TH.ShaderMaterial({uniforms:{map:{value:null},op:{value:1},dk:{value:dk},sh:{value:-1},lf:{value:0}},vertexShader:VS,fragmentShader:ST_FS,transparent:true,side:TH.DoubleSide});
+ const S=new TH.Group(),F=new TH.Group();S.add(F);S.position.set(0,3.02,0);Gp.add(S);const geo=new TH.PlaneGeometry(1,1);
+ const front=new TH.Mesh(geo,mk(1)),backM=mk(.62);front.renderOrder=7;F.add(front);const backs=[];for(let i=1;i<=4;i++){const m=new TH.Mesh(geo,backM);m.position.z=-.03*i;F.add(m);backs.push(m);}
+ const halo=new TH.Mesh(new TH.PlaneGeometry(1,1),new TH.MeshBasicMaterial({map:dot,color:'#ffd34d',transparent:true,opacity:.4,blending:TH.AdditiveBlending,depthWrite:false}));halo.position.z=-.3;halo.renderOrder=5;S.add(halo);
+ // 이름판 (받침 앞)
+ const pc=document.createElement('canvas');pc.width=512;pc.height=170;const pt=new TH.CanvasTexture(pc);pt.encoding=TH.sRGBEncoding;const plate=new TH.Mesh(new TH.PlaneGeometry(.76,.27),new TH.MeshBasicMaterial({map:pt}));plate.position.set(0,1.72,1.098);Gp.add(plate);
+ const plateTxt=s=>{const x=pc.getContext('2d');x.fillStyle='#3b2c28';x.fillRect(0,0,512,170);x.fillStyle='#f6d27a';x.textAlign='center';x.font='bold 62px sans-serif';x.fillText(s.n||'',256,86);x.font='34px sans-serif';x.fillText((s.no||'')+' · 슈퍼 초월급',256,142);pt.needsUpdate=true;};
+ // 반짝이 (바뀔 때 터지고, 평소엔 천천히 올라가요)
+ const SPn=70,sv=new Float32Array(SPn*3),SD=[];for(let i=0;i<SPn;i++)SD.push({a:Math.random()*6.28,r:.9+Math.random()*1.5,y:Math.random()*3.2,v:.3+Math.random()*.6,b:0});
+ const spG=new TH.BufferGeometry();spG.setAttribute('position',new TH.BufferAttribute(sv,3));const spM=new TH.PointsMaterial({map:dot,color:'#fff0a0',size:.22,transparent:true,depthWrite:false,blending:TH.AdditiveBlending});const sp=new TH.Points(spG,spM);sp.frustumCulled=false;Gp.add(sp);
+ // 물
+ const EM=[];const arc=(n,o,v,col,size)=>{const pos=new Float32Array(n*3),P=[];for(let i=0;i<n;i++)P.push({y:-9,end:0,d:Math.random()*1.6});const g=new TH.BufferGeometry();g.setAttribute('position',new TH.BufferAttribute(pos,3));const m=new TH.Points(g,new TH.PointsMaterial({map:dot,color:col,size,transparent:true,opacity:.95,depthWrite:false}));m.frustumCulled=false;m.renderOrder=6;Gp.add(m);EM.push({g,pos,P,o,v,n});};
+ const R0=3.35;for(let i=0;i<4;i++){const a=i/4*Math.PI*2;arc(80,()=>[Math.cos(a)*(R0-.25),.9,Math.sin(a)*(R0-.25)],()=>{const k=1.6+Math.random()*.2;return [-Math.cos(a)*k,1.3+Math.random()*.2,-Math.sin(a)*k,.76];},'#9fd9ee',.17);}
+ arc(360,()=>{const a=Math.random()*6.283;return [Math.cos(a)*.95,2.95,Math.sin(a)*.95,a];},o=>{const a=o[3],k=.75+Math.random()*.25;return [Math.cos(a)*k,1.1+Math.random()*.4,Math.sin(a)*k,.76];},'#a9e2f2',.15);
+ const ringT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.strokeStyle='#fff';x.lineWidth=7;x.beginPath();x.arc(64,64,54,0,7);x.stroke();return new TH.CanvasTexture(c);})();
+ const RG=[];for(let i=0;i<6;i++){const m=new TH.Mesh(new TH.PlaneGeometry(1,1),new TH.MeshBasicMaterial({map:ringT,transparent:true,opacity:0,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.77;m.userData={t:3,p:[0,0]};m.renderOrder=6;Gp.add(m);RG.push(m);}
+ // 바뀌기
+ const ST={i:0,t:0,ph:0,k:1,cur:null,n:0};
+ const setSp=s=>{const t=tex(s.k);front.material.uniforms.map.value=t;backM.uniforms.map.value=t;const LF={st_whale:.42,st_bukang:.42,st_stur:.25,st_ray:.05}[s.k]||0;front.material.uniforms.lf.value=backM.uniforms.lf.value=LF;const a=asp[s.k]||(t.image&&t.image.width?t.image.width/t.image.height:1.7);const Wd=Math.min(3.5,2.3*a),Hd=Wd/a;
+  F.scale.set(Wd,Hd,1);F.rotation.z=s.k==='st_ray'?.12:.3;F.position.y=Hd*.5+.05;halo.scale.set(Wd*1.6,Wd*1.6,1);halo.position.y=Hd*.55;halo.material.color.set(s.glow);spM.color.set(s.glow).lerp(new TH.Color('#ffffff'),.45);plateTxt(s);ST.cur=s;};
+ setSp(SPL[0]);
+ const cv=new TH.Vector3(),wp=new TH.Vector3();let T0=0;
+ let LT=0,MS=0;const tick=()=>{const now=performance.now()/1000,rd=LT?Math.min(.5,now-LT):.016;LT=now;if(!ISL||!ISL.visible)return;const cam=G('cam');if(!cam)return;Gp.getWorldPosition(wp);if(cam.position.distanceTo(wp)>90)return;const t0=performance.now();let dt=Math.min(.05,rd);T0+=rd;
+  S.rotation.y=Math.atan2(cam.position.x-wp.x,cam.position.z-wp.z);S.position.y=3.02+Math.sin(T0*1.3)*.05;
+  // 5초마다: 0.4초 사라짐(반짝이 터짐) → 다음 물고기 → 0.4초 나타남
+  ST.t+=rd;if(ST.ph===0&&ST.t>=5&&SPL.length>1){ST.ph=1;ST.t=0;SD.forEach(d=>{d.b=1;});}
+  if(ST.ph===1){const q=Math.min(1,ST.t/.4);ST.k=1-q;if(q>=1){ST.i=(ST.i+1)%SPL.length;setSp(SPL[ST.i]);ST.ph=2;ST.t=0;ST.n++;}}
+  else if(ST.ph===2){const q=Math.min(1,ST.t/.45);ST.k=q;if(q>=1){ST.ph=0;ST.t=0;}}
+  const e=ST.k*ST.k*(3-2*ST.k);front.material.uniforms.op.value=e;backM.uniforms.op.value=e;F.scale.z=1;S.scale.setScalar(.82+.18*e);halo.material.opacity=(.3+Math.sin(T0*2)*.08)*(.4+.6*e)+(ST.ph?.25*(1-e):0);
+  const shv=((T0*.45)%2.2)-.4;front.material.uniforms.sh.value=shv;
+  for(let i=0;i<SPn;i++){const d=SD[i];if(d.b>0){d.b=Math.max(0,d.b-dt*1.2);}const a=d.a+T0*d.v,r=d.r+(1-d.b)*0+d.b*1.6*(1-d.b)*2;sv[i*3]=Math.cos(a)*r;sv[i*3+1]=2.7+((d.y+T0*.35*d.v)%3.2);sv[i*3+2]=Math.sin(a)*r;}spG.attributes.position.needsUpdate=true;spM.size=.22+(ST.ph?.12:0);
+  for(const em of EM){for(let i=0;i<em.n;i++){const q=em.P[i];if(q.d>0){q.d-=dt;em.pos[i*3+1]=-9;continue;}if(q.y<q.end){const o=em.o(),v=em.v(o);q.x=o[0];q.y=o[1];q.z=o[2];q.vx=v[0];q.vy=v[1];q.vz=v[2];q.end=v[3];if(Math.random()<.03){const r=RG.find(m=>m.userData.t>2.2);if(r){r.userData.t=0;r.userData.p=[q.x+q.vx*.6,q.z+q.vz*.6];}}}
+    q.vy-=5.4*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;em.pos[i*3]=q.x;em.pos[i*3+1]=q.y;em.pos[i*3+2]=q.z;}em.g.attributes.position.needsUpdate=true;}
+  for(const r of RG){r.userData.t+=dt;const k=Math.min(1,r.userData.t/2.2);r.position.x=r.userData.p[0];r.position.z=r.userData.p[1];const sc=.2+k*1.3;r.scale.set(sc,sc,1);r.material.opacity=(1-k)*.5;}MS=MS*.95+(performance.now()-t0)*.05;};
+ try{G('FHOOK').push(()=>{try{tick();}catch(e){if(!tick._e){tick._e=1;console.warn('[farm] statue tick',e);}}});}catch(e){}
+ W.__nkStatue={get ms(){return +MS.toFixed(3);},get i(){return ST.i;},get n(){return ST.n;},get cur(){return ST.cur&&ST.cur.k;},list:SPL.map(s=>s.k),G:Gp};}
 function buildIsland(){
  const mine=(F()||{}).lot|0;
  const plots=[];for(let i=0;i<50;i++)plots.push({vacant:true,padOut:true});/* v255: 빈 집터 흙판은 따로 — 집이 올라간 집터만 숨겨요 */
- const PV=W.NK_PLAZA_V||'dev';/* v260 분수 광장: 'dev' 다듬은 광장 · 'garden' 정원 · 'old' 예전 */
- I=W.NK_ISLAND50.build(T,{layout:'street',plots,mode:'merged',chunk:28,treeGrid:3.6,plazaV:PV});if(PV==='dev'&&I.layout.plaza)PLZ=I.layout.plaza.slice(0,2).concat([I.layout.plaza[2]+.35]);
+ const PV=W.NK_PLAZA_V||'statue';/* v260 분수 광장: 'dev' 다듬은 광장(3단 분수) · 'garden' 정원 · 'old' 예전 · vNEXT 'statue' 슈퍼초월 황금 동상 분수(기본) — 되돌리려면 'dev' */
+ I=W.NK_ISLAND50.build(T,{layout:'street',plots,mode:'merged',chunk:28,treeGrid:3.6,plazaV:PV});if((PV==='dev'||PV==='statue')&&I.layout.plaza)PLZ=I.layout.plaza.slice(0,2).concat([I.layout.plaza[2]+.35]);W.__nkPLZ=PLZ;
  try{plazaGLB(I.glb||[]);}catch(e){console.warn('[farm] plaza glb',e);}
  ISL=I.group;ISL.position.x=OX;ISL.userData.noMerge=1;ISL.name='houseIsland';
  ISL.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;}});
  G('scene').add(ISL);
+ if(PV==='statue'&&I.layout.plaza)try{statueFx(I.layout.plaza);}catch(e){console.warn('[farm] statue',e);}
  LAND=I.layout.lands[0];SLOTS=I.slots;PADS=I.pads||null;
  const pr=I.layout.piers[0];if(pr){const ex=pr.x+Math.sin(pr.ry)*pr.L;PIER={x0:Math.min(pr.x,ex)-.5,x1:Math.max(pr.x,ex)+2,z:pr.z,end:[ex,pr.z],start:[pr.x,pr.z]};}
  // 무료 전용 배 (선착장 끝에 묶여 있어요)
