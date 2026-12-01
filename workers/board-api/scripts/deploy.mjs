@@ -2,6 +2,7 @@
 // D1 바인딩 유지 + 이미 설정된 시크릿(ADMIN_KEY)은 keep_bindings 로 보존한다.
 // 사용: CLOUDFLARE_API_TOKEN=... node scripts/deploy.mjs
 import { readFile } from "node:fs/promises";
+import { collectModules } from "./modules.mjs";
 
 const ACCOUNT = "0dd46e415e6622db15aec7a31865b350";
 const SCRIPT = "fishcozy-board-api";
@@ -32,10 +33,14 @@ if (PW) {
 // v167: 카카오 로그인 클라이언트 시크릿 — GitHub 보안 비밀 KAKAO_SECRET
 if (process.env.KAKAO_SECRET) { metadata.bindings.push({ type: "secret_text", name: "KAKAO_SECRET", text: process.env.KAKAO_SECRET }); console.log("KAKAO_SECRET → 워커 시크릿"); }
 if (process.env.NAVER_SECRET) { metadata.bindings.push({ type: "secret_text", name: "NAVER_SECRET", text: process.env.NAVER_SECRET }); console.log("NAVER_SECRET → 워커 시크릿"); }
+// v276: 올릴 모듈을 손으로 적지 않고 index.js 에서 시작해 상대 경로 import 를 따라가며 모아요.
+const dir = new URL("../src/", import.meta.url);
+const modules = await collectModules(dir, "index.js");
+console.log("올릴 모듈:", modules.join(", "));
 const form = new FormData();
 form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
-for (const name of ["index.js", "profanity.js"]) {
-  const code = await readFile(new URL("../src/" + name, import.meta.url));
+for (const name of modules) {
+  const code = await readFile(new URL(name, dir));
   form.append(name, new Blob([code], { type: "application/javascript+module" }), name);
 }
 const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/workers/scripts/${SCRIPT}`, {

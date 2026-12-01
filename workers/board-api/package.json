@@ -7,7 +7,8 @@
     "deploy": "wrangler deploy",
     "db:create": "wrangler d1 create fishcozy-board",
     "db:migrate": "wrangler d1 migrations apply fishcozy-board --remote",
-    "db:migrate:local": "wrangler d1 migrations apply fishcozy-board --local"
+    "db:migrate:local": "wrangler d1 migrations apply fishcozy-board --local",
+    "test": "node --test test/veh-buy.test.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
