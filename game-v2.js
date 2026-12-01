@@ -8010,14 +8010,14 @@ function ckPlace(){const st=mySeat,pos=ckPosOf(),sp=ckSpot(st,pos);if(!sp)return
 {const _px=window.NK_POSE_EX;window.NK_POSE_EX=()=>{const o=_px()||{};try{if(CK.seat&&CK.g&&CK.g.visible)o.ck=(CK.pos||'ext')[0]+(CK.cook?'1':'0')+(CK.cook?'.'+String(CK.cook.f.k).replace(/[^\w-]/g,'').slice(0,16):'');}catch(e){}return Object.keys(o).length?o:null;};}
 const CKR=new Map();
 function ckrDrop(id){const x=CKR.get(id);if(!x)return;scene.remove(x.g);if(x.plat)scene.remove(x.plat);CKR.delete(id);}
-RHOOK.push((r,p,dt)=>{const v=p.ex&&p.ex.ck,st=p.seat!=null&&SEATS[p.seat],cm=opt('ckPos','ext');if(!v||cm==='off'||cm==='mine'||!ckOn()||!st||st.kind!=='stool'||st.virt){if(CKR.has(p.id))ckrDrop(p.id);return;}
+RHOOK.push((r,p,dt)=>{const v=p.ex&&p.ex.ck,st=p.seat!=null&&SEATS[p.seat],cm=opt('ckPos','ext');if(!v||HOUSEBOOT||cm==='off'||cm==='mine'||!ckOn()||!st||st.kind!=='stool'||st.virt){if(CKR.has(p.id))ckrDrop(p.id);return;}
  const pos={e:'ext',b:'back',s:'side'}[String(v)[0]]||'ext',cook=String(v)[1]==='1',fk=String(v).split('.')[1]||'';let x=CKR.get(p.id);const key=p.seat+'|'+pos;
  if(!x||x.key!==key){ckrDrop(p.id);const sp=ckSpot(st,pos);if(!sp)return;const g=ckGrillMesh();g.position.set(sp.x,.39,sp.z);g.rotation.y=sp.ry;scene.add(g);let plat=null;if(sp.plat){plat=ckPlatMesh();plat.position.set(sp.x,0,sp.z);plat.rotation.y=sp.ry;scene.add(plat);}x={g,plat,key,fk:''};CKR.set(p.id,x);}
  const u=x.g.userData;if((cook?fk:'')!==x.fk){if(u.fish){x.g.remove(u.fish);u.fish=null;}x.fk=cook?fk:'';if(x.fk){const fm=ckFishMesh({k:x.fk});if(fm){x.g.add(fm);u.fish=fm;}}}
  const T=performance.now()/1000,heat=cook?1:.55;u.glow.material.opacity=(.18+.12*Math.sin(T*3.1))*heat+.1;u.L.intensity=(.5+.3*Math.sin(T*5.3))*heat;u.smoke.forEach((sp,i)=>{const ph=(T*.35+sp.userData.ph)%1;sp.position.set(Math.sin(i*1.3+T)*.06+ph*.12,1.0+ph*1.1,Math.cos(i*1.7)*.05);sp.scale.setScalar(.2+ph*.5);sp.material.opacity=(cook?.5:.18)*(1-ph);});});
 FHOOK.push(()=>{for(const id of CKR.keys())if(!remotes.has(id))ckrDrop(id);});
 function ckHide(){if(CK.g)CK.g.visible=false;if(CK.plat)CK.plat.visible=false;CK.seat=null;}
-let ckT=0;FHOOK.push(dt=>{const on=ckOn()&&opt('ckPos','ext')!=='off'&&mySeat&&mySeat.kind==='stool'&&!mySeat.virt;if(!on){if(CK.seat||(CK.g&&CK.g.visible))ckHide();ckBtn(false);}else{if(CK.seat!==mySeat||CK.pos!==ckPosOf())ckPlace();ckBtn(!anyModal());}
+let ckT=0;FHOOK.push(dt=>{const on=!HOUSEBOOT/* v277: 하우징 섬에는 요리 작업대가 있어서 그릴을 빼요 */&&ckOn()&&opt('ckPos','ext')!=='off'&&mySeat&&mySeat.kind==='stool'&&!mySeat.virt;if(!on){if(CK.seat||(CK.g&&CK.g.visible))ckHide();ckBtn(false);}else{if(CK.seat!==mySeat||CK.pos!==ckPosOf())ckPlace();ckBtn(!anyModal());}
  if(CK.g&&CK.g.visible){const u=CK.g.userData,T=performance.now()/1000,c=CK.cook;const heat=c?1:.55;u.glow.material.opacity=(.18+.12*Math.sin(T*3.1))*heat+.1;u.L.intensity=(.5+.3*Math.sin(T*5.3))*heat;u.smoke.forEach((sp,i)=>{const ph=(T*.35+sp.userData.ph)%1;sp.position.set(Math.sin(i*1.3+T)*.06+ph*.12,1.0+ph*1.1,Math.cos(i*1.7)*.05);sp.scale.setScalar(.2+ph*.5);sp.material.opacity=(c?.5:.18)*(1-ph);});
 }
  if(CK.cook){const p=ckP(CK.cook);ckProg(p);if(p>=1)ckDone();}
