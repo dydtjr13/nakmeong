@@ -93,13 +93,13 @@ let PIER=null;
 function islBlocked(x,z){if(farmG&&F()){const lp=farmLocal(x,z),h=farmHalf()+.35;if(Math.abs(lp[0])<h&&Math.abs(lp[1])<h)return true;}if(rfBlock(x,z))return true;try{if(W.NK_HSTAGE&&W.NK_HSTAGE.block(x,z))return true;}catch(e){}try{if(W.NK_COOK2&&W.NK_COOK2.block(x,z))return true;}catch(e){}return false;}
 // v261 섬 안전망: 어떤 이유로든 섬 땅 밖(바다·섬 밖 빈 맵·숫자 오류)에 서 있으면 마지막으로 서 있던 땅으로 돌려놓고, 집·텃밭 안에 갇히면 가장 가까운 빈 땅으로 빼내요
 const ISF={lg:null,n:0,un:0,log:[]};
-function islSafe(){const me=G('me');if(!me||!me.o||!LAND)return;const p=me.o.position;const ok=isFinite(p.x)&&isFinite(p.z)&&p.x<-600&&onLand(p.x,p.z);
+function islSafe(){const me=G('me');if(!me||!me.o||!LAND)return;/* 집 안(실내 칸)은 섬 밖 좌표라 안전망은 쉬어요 — 방 안 안전은 house-room 이 맡아요 */try{if(W.NK_HROOM&&(W.NK_HROOM.inside||W.NK_HROOM.R.busy))return;}catch(e){}const p=me.o.position;const ok=isFinite(p.x)&&isFinite(p.z)&&p.x<-600&&onLand(p.x,p.z);
  if(ok&&!islBlocked(p.x,p.z)){ISF.lg=[p.x,p.z];return;}
  if(ok){/* 집·텃밭 안: 가까운 빈 땅 찾기 */for(let r=.4;r<=8;r+=.4)for(let a=0;a<24;a++){const x=p.x+Math.cos(a/24*6.283)*r,z=p.z+Math.sin(a/24*6.283)*r;if(onLand(x,z)&&!islBlocked(x,z)){p.x=x;p.z=z;ISF.un++;if(ISF.log.length<20)ISF.log.push(['out',+x.toFixed(1),+z.toFixed(1)]);return;}}return;}
  const to=ISF.lg||null;if(ISF.log.length<20)ISF.log.push(['back',+(+p.x).toFixed(1),+(+p.z).toFixed(1)]);ISF.n++;if(to){p.x=to[0];p.z=to[1];p.y=.1;}else{try{spawn();}catch(e){}}}
 W.__nkIslSafe=ISF;
 function onLand(wx,wz){if(!LAND)return false;const x=wx-OX,z=wz;if(PIER&&x<PIER.x1&&x>PIER.x0&&Math.abs(z-PIER.z)<1.1)return true;return inPoly(x,z,LAND)&&edgeD(x,z,LAND)>1.2;}
-function groundY(wx,wz){if(!onLand(wx,wz))return -.2;if(PLZ&&Math.hypot(wx-OX-PLZ[0],wz-PLZ[1])<PLZ[2]+.3)return .17;return .1;}
+function groundY(wx,wz){try{const ry=W.NK_HROOM&&W.NK_HROOM.y(wx,wz);if(ry!=null)return ry;}catch(e){}if(!onLand(wx,wz))return -.2;if(PLZ&&Math.hypot(wx-OX-PLZ[0],wz-PLZ[1])<PLZ[2]+.3)return .17;return .1;}
 let PLZ=null;
 // v260 광장·정원 켄니 모델: 모델(+부분 메시)마다 InstancedMesh 1개 (모델 데이터가 아직이면 잠깐 뒤 다시)
 let PGL=null;function plazaGLB(list,tries){if(!list.length)return;const GL=G('GLB');const need=[...new Set(list.map(q=>q[0]))];if(!GL||need.some(k=>!GL[k])){if((tries|0)<40)setTimeout(()=>plazaGLB(list,(tries|0)+1),500);else console.warn('[farm] glb missing',need.filter(k=>!GL||!GL[k]));if(!GL||need.every(k=>!GL[k]))return;}
@@ -182,7 +182,7 @@ function buildIsland(){
  /* v261 섬 밖으로 사라지던 문제: 게임 이동은 '지금 자리가 막혀 있으면(갇힘) 다음 자리를 검사하지 않고' 움직여요.
     섬에서는 내 집 창이 열려 있거나, 이웃이 들어와 그 집·텃밭이 내 발밑에 생기면 지금 자리가 막힘 → 땅 검사 없이 집 벽을 뚫고 바다·빈 맵까지 걸어 나갔어요.
     → 지금 서 있는 자리는 땅 위면 늘 '서 있을 수 있음'(갇힘 없음) · 막힌 칸 안에 있을 때는 땅 위로만 빠져나가요 · 집 창이 열린 동안은 안 움직여요 */
- try{W.__nkHF.wrapWalk(_w=>function(x,z){if(x<-600){if(!onLand(x,z))return false;const me=G('me'),c=me&&me.o&&me.o.position;if(c&&x===c.x&&z===c.z)return true;
+ try{W.__nkHF.wrapWalk(_w=>function(x,z){/* 집 안(house-room)이면 방 안 걷기만 */try{if(W.NK_HROOM&&W.NK_HROOM.inside)return W.NK_HROOM.walk(x,z);}catch(e){}if(x<-600){if(!onLand(x,z))return false;const me=G('me'),c=me&&me.o&&me.o.position;if(c&&x===c.x&&z===c.z)return true;
   try{if(W.NK_HSTAGE&&W.NK_HSTAGE.open_)return false;}catch(e){}if(islBlocked(x,z)&&!(c&&islBlocked(c.x,c.z)))return false;return true;}return _w.apply(this,arguments);});}catch(e){console.warn('[farm] walk',e);}
  try{const cam=G('cam');cam.far=Math.max(cam.far,700);cam.updateProjectionMatrix();}catch(e){}
  LOG('island',JSON.stringify(I.info));}
@@ -421,12 +421,13 @@ function hudBtns(){const st=G('started'),am=G('anyModal');const show=st&&!(am&&a
  let bag=$('hfBag');if(!bag){bag=document.createElement('button');bag.id='hfBag';bag.type='button';bag.onclick=()=>{$('hfBagP')&&$('hfBagP').classList.contains('on')?closePanels():openBag();};document.body.appendChild(bag);bagBtn();}
  back_.style.display=bag.style.display=show?'':'none';
  // 아래 가운데 버튼: 모두 수확 / 땅 사기
- let act=$('hfAct');if(!act){act=document.createElement('button');act.id='hfAct';act.type='button';act.onclick=()=>{const a=act.dataset.a;if(a==='house'){try{W.NK_HSTAGE.open();}catch(e){}return;}if(a==='cook'){try{W.NK_COOK2.open();}catch(e){}return;}if(a==='all')harvestAll();else if(a==='buy')askBuy(+act.dataset.n);};document.body.appendChild(act);}
+ let act=$('hfAct');if(!act){act=document.createElement('button');act.id='hfAct';act.type='button';act.onclick=()=>{const a=act.dataset.a;if(a==='room'){try{W.NK_HROOM.enter();}catch(e){}return;}if(a==='house'){try{W.NK_HSTAGE.open();}catch(e){}return;}if(a==='cook'){try{W.NK_COOK2.open();}catch(e){}return;}if(a==='all')harvestAll();else if(a==='buy')askBuy(+act.dataset.n);};document.body.appendChild(act);}
  const f=F(),me=G('me');let a='',html='';
  if(show&&me&&!panelOpen()){const p=me.o.position;
   const hAct=()=>{try{const q=W.NK_HSTAGE&&W.NK_HSTAGE.act(p);if(q){a='house';html=q;return true;}}catch(e){}return false;};
   /* v256: 요리 작업대 바로 앞이면 작업대 버튼이 먼저 */const cAct=()=>{try{const q=W.NK_COOK2&&W.NK_COOK2.act(p);if(q){a='cook';html=q;return true;}}catch(e){}return false;};
-  if(cAct()){}else
+  const rAct=()=>{try{const q=W.NK_HROOM&&W.NK_HROOM.act(p);if(q){a='room';html=q;return true;}}catch(e){}return false;};
+  if(rAct()){}else if(cAct()){}else
   if(f&&farmG&&p.distanceTo(farmG.position)<14){const r=readyIdx();if(r.length&&!(p.distanceTo(farmG.position)>8&&hAct())){a='all';html=`🧺 모두 수확 <i>${r.length}칸</i>`;}else if(!r.length)hAct();}
   else if(hAct()){}
   else if(!f){let best=0,bd=9;SLOTS.forEach((s,i)=>{const [x,z]=lw(s,0,-9.0);const d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;best=s.n;}});if(best){a='buy';act.dataset.n=best;html=`🌱 ${best}번 집터 농사 땅 사기 <i>${coinI}${num(STAGES[1].cost)}</i>`;}}}
@@ -439,6 +440,7 @@ function onDown(e){if(e.button>0)return;down={x:e.clientX,y:e.clientY,t:performa
 function onUp(e){if(!down)return;const d=down;down=null;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>9||performance.now()-d.t>600)return;tapAt(e.clientX,e.clientY);}
 function farmHitBox(){if(!farmG)return null;let b=farmG.userData.hitBox;const n=nPlots();if(!b||b.userData.n!==n){if(b){farmG.remove(b);b.geometry.dispose();}const h=farmHalf()*2+.3;b=new T.Mesh(new T.BoxGeometry(h,1.2,h),HTM||new T.MeshBasicMaterial({visible:false}));b.position.y=.6;b.userData.n=n;farmG.add(b);farmG.userData.hitBox=b;}return b;}
 function tapAt(cx,cy){const cam=G('cam');NV.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);RC.setFromCamera(NV,cam);const f=F();
+ /* 집 문을 누르면 집 안으로 */try{if(W.NK_HROOM&&W.NK_HROOM.tap(RC)){if(FC.req)zoomSet(false);return true;}}catch(e){}
  /* v255: 집을 누르면 집 창 */try{if(W.NK_HSTAGE&&W.NK_HSTAGE.tap(RC)){if(FC.req)zoomSet(false);return true;}}catch(e){}
  /* v256: 요리 작업대를 누르면 요리 화면 */try{if(W.NK_COOK2&&W.NK_COOK2.tap(RC)){if(FC.req)zoomSet(false);return true;}}catch(e){}
  if(f&&plotsV.length&&farmG){const me=G('me');const far=me&&me.o.position.distanceTo(farmG.position)>16;
