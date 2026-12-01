@@ -74,7 +74,7 @@ function parse(k,h){const body=h.querySelector('.tabs')?h.querySelector('.tabs')
     const any=opts.some(o=>o.own),eq=opts.some(o=>o.on);const prs=opts.map(o=>o.pr||0);
     add(tag({key:name,name,desc,sub,vis:(opts.find(o=>o.on)||opts.find(o=>o.own)||opts[0]||{}).img,price:Math.min(...prs),priceMax:Math.max(...prs),opts,acts:[].concat(...opts.map(o=>o.acts)),own:any,eq}));return;}
    if(ground){const nm=txt(c.querySelector('.robn')).replace(/\s*보유$/,'');const pr=pearlPay?pearlN:num(txt(c.querySelector('.robi small')));const ac=acts(c.querySelector('.robgo')||c);
-    add(tag({key:name,name,desc,sub,vis:visOf(c),price:pr,cols:[],curCol:nm,acts:ac,own:ac.some(a=>a.k==='use'||a.k==='sell')||!!c.querySelector('.robo'),eq:ac.some(a=>a.dis&&EQW.test(a.t))}));}});
+    add(tag({key:name,name,desc,sub,fk:c.dataset.fk||'',vis:visOf(c),price:pr,cols:[],curCol:nm,acts:ac,own:ac.some(a=>a.k==='use'||a.k==='sell')||!!c.querySelector('.robo'),eq:ac.some(a=>a.dis&&EQW.test(a.t))}));}});
   return {items:out,body,notes};}
  body.querySelectorAll('.dki').forEach(c=>add({key:'dk'+txt(c.querySelector('b')),name:txt(c.querySelector('b')),desc:'데크 판 색 · 앉아 있는 동안 모두에게 보여요',sub:'plank',vis:c.querySelector('svg,img'),price:num(txt(c.querySelector('small'))),free:/무료/.test(txt(c.querySelector('small'))),acts:acts(c)}));
  body.querySelectorAll('.nbshop').forEach(c=>add({key:'nb',name:txt(c.querySelector('.nbsi b')).replace(/^💡\s*/,''),desc:txt(c.querySelector('.nbsi small')),sub:'sign',vis:c.querySelector('.nbsv img'),wide:1,price:num(txt(c.querySelector('.nbsb span'))),acts:acts(c)}));
@@ -128,7 +128,7 @@ function mainBtn(o){if(o.curr==='pearl'&&o.pay!=='pearl')return o.soon?'<span cl
  if(o.eq)return `<span class="nb off">${o.tab==='fly'?'타는 중':'사용 중'}</span>`;
  if(o.own)return '<span class="nb off">보유 중</span>';
  if(o.buyAny)return '<span class="nb off">'+(o.pay==='pearl'?'진주 부족':'골드 부족')+'</span>';return '';}
-function swH(o){if(o.opts)return `<div class="sw">${o.opts.slice(0,6).map(x=>`<i class="si ${x.own?'own':''}"><img src="${esc(x.img&&x.img.src||'')}" alt=""></i>`).join('')}${o.opts.length>6?`<em>+${o.opts.length-6}</em>`:''}</div>`;
+function swH(o){if(o.opts)return `<div class="sw">${o.opts.slice(0,6).map(x=>`<i class="si ${x.own?'own':''}"><img src="${esc(x.img&&x.img.src||'')}" ${x.img&&x.img.dataset&&x.img.dataset.flyimg?`data-flyimg="${esc(x.img.dataset.flyimg)}"`:''} alt=""></i>`).join('')}${o.opts.length>6?`<em>+${o.opts.length-6}</em>`:''}</div>`;
  if(o.cols&&o.cols.length>1)return `<div class="sw">${o.cols.slice(0,7).map(x=>`<i class="sd ${x.own?'own':''}" style="background:${esc(x.dot||'#ccc')}"></i>`).join('')}${o.cols.length>7?`<em>+${o.cols.length-7}</em>`:''}</div>`;return '<div class="sw"></div>';}
 function card(o,sel){return `<div class="cd ${sel?'sel':''} ${o.lock&&!o.own?'lk':''}" data-nksel="${esc(o.id)}"><div class="th"><span class="bdg">${badges(o)}</span>${ownTag(o)}<span class="vi" data-vis="${esc(o.id)}"></span></div><b class="nm">${esc(o.name)}</b><small class="fx">${esc(o.tab==='wear'?o.desc:o.desc||o.info||'')}</small>${swH(o)}<div class="ft">${priceH(o)}${mainBtn(o)}</div></div>`;}
 const byId=id=>{for(const k in ST.M.P){const o=ST.M.P[k].items.find(x=>x.id===id);if(o)return o;}return null;};
@@ -142,7 +142,7 @@ function where(o){return {fly:'가방 › 탈것',pet:'가방 › 펫',deco:'데
 function detH(o){if(!o)return `<div class="dempty"><b>🛒</b></div>`;
  const x=optCur(o);const A=x?x.acts:o.acts;const buy=A.find(a=>a.k==='buy'),use=A.find(a=>a.k==='use'),sells=A.filter(a=>a.k==='sell');const pr=x?x.pr:o.price;
  const tags=String(o.desc||'').split(/\s*·\s*|,\s*/).filter(Boolean).slice(0,6).map(t=>`<i class="tg">${esc(t)}</i>`).join('');
- const colH=o.opts?`<div class="cols">${o.opts.map((y,i)=>`<button type="button" class="col ${y===x?'on':''}" data-nkcol="${i}"><img src="${esc(y.img&&y.img.src||'')}" alt=""><b>${esc(y.name)}</b><small>${y.own?'✔ 보유':o.pay==='pearl'?pearlIco(12)+fmt(y.pr):shortP(y.pr)}</small></button>`).join('')}</div>`
+ const colH=o.opts?`<div class="cols">${o.opts.map((y,i)=>`<button type="button" class="col ${y===x?'on':''}" data-nkcol="${i}"><img src="${esc(y.img&&y.img.src||'')}" ${y.img&&y.img.dataset&&y.img.dataset.flyimg?`data-flyimg="${esc(y.img.dataset.flyimg)}"`:''} alt=""><b>${esc(y.name)}</b><small>${y.own?'✔ 보유':o.pay==='pearl'?pearlIco(12)+fmt(y.pr):shortP(y.pr)}</small></button>`).join('')}</div>`
   :o.cols&&o.cols.length>1?`<div class="cols dots">${o.cols.map((y,i)=>`<button type="button" class="col ${y.on?'on':''}" data-nkrob="${i}"><i style="background:${esc(y.dot||'#ccc')}"></i><b>${esc(y.name)}</b><small>${y.own?'✔ 보유':y.on?shortP(o.price):''}</small></button>`).join('')}</div>`:'';
  const lvl=o.lock?`<i class="tg lk">🔒 ${esc(o.lock)}부터 ${o.tab==='bait'?'사용':'착용'}</i>`:'';
  const after=o.pay==='pearl'?(buy&&!buy.dis&&pr>0?`사고 나면 남는 진주 <b>${fmt(pearls()-pr)}</b>`:buy&&pr>pearls()?`<span class="short">진주가 <b>${fmt(pr-pearls())}</b> 모자라요</span>`:''):(buy&&!buy.dis&&pr>0?`사고 나면 남는 골드 <b>${fmt(coins()-pr)}</b>`:buy&&pr>coins()?`<span class="short">골드가 <b>${fmt(pr-coins())}</b> 모자라요</span>`:'');
