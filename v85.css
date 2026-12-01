@@ -1607,3 +1607,9 @@ body:has(.modal.show) #toast:has(.cc){z-index:auto}
 /* v266: 인터넷이 느려 게임 파일이 늦게 오면 예전 시작 화면 대신 '불러오는 중' 안내 */
 #start.sx2pre.sx2slow::after{content:"인터넷이 느려요 · 불러오는 중…";position:absolute;left:0;right:0;top:calc(124px + env(safe-area-inset-top));text-align:center;color:#fff;font-size:15px;font-weight:700;white-space:nowrap;text-shadow:0 2px 8px rgba(30,40,60,.6);animation:sx2slowP 1.4s ease-in-out infinite alternate}
 @keyframes sx2slowP{from{opacity:.55}to{opacity:1}}
+/* v270: 상점 탈것 타 보기 미리보기 (3D) */
+#shop .big.srv{position:relative}
+#shop .big.srv .srvcv{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit}
+#shop .big.srv .vi{visibility:hidden}
+#shop .big.srv .srvcap{position:absolute;left:50%;bottom:10px;transform:translate(-50%,6px);padding:5px 12px;border-radius:999px;background:rgba(20,28,58,.72);color:#fff;font-size:13px;font-weight:800;white-space:nowrap;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+#shop .big.srv .srvcap.on{opacity:1;transform:translate(-50%,0)}
