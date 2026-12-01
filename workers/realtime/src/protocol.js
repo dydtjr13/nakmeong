@@ -1163,6 +1163,7 @@ export function sanitizePlay(input, prev, opt) {
   if ("keepSc" in input) out.keepSc = pickOf(input.keepSc, ["on", "off"]);
   if ("shopRide" in input) out.shopRide = pickOf(input.shopRide, ["on", "adm", "off"]);
   if ("pearlSale" in input) out.pearlSale = pickOf(input.pearlSale, ["soon", "on"]);
+  if ("race" in input) out.race = pickOf(input.race, ["off", "adm", "on"]);
   if ("tfxPlus" in input) out.tfxPlus = pickOf(input.tfxPlus, ["on", "off"]);
   if ("balShop" in input) out.balShop = pickOf(input.balShop, ["off", "on"]);
   if ("nickLock" in input) out.nickLock = pickOf(input.nickLock, ["on", "off"]);
