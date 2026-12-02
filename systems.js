@@ -16,9 +16,10 @@ SYS.gearStats=(D,g)=>{const r=D.RODS.find(x=>x.k===(g?g.k:'bamboo')),m=g?(D.GEAR
   const B=SYS.enhBonus(D,g?g.enh:0);return {k:r.k,n:r.n,id:g&&g.id,star:g?g.star:0,enh:g?g.enh:0,q:g?g.q:1,size:(1+(r.size-1)*m)*(1+B.size),speed:1-(1-r.speed)*m,luck:r.luck*m+B.luck,coin:(r.coin||0)*m+B.coin,box:(r.box||0)+B.box,price:r.price,bt:B};};
 // v11 강화 돌파 보너스(+5/+10/+15/+20 누적)
 SYS.enhBonus=(D,lv)=>{const o={size:0,luck:0,coin:0,box:0};((D.ENH&&D.ENH.bt)||[]).forEach(b=>{if(lv>=b.lv)for(const k in o)o[k]+=b[k]||0;});return o;};
-SYS.charmSum=(D,S,noPassive)=>{const o={};for(const k in D.CHARM.opts)o[k]=0;(S.equip||[]).forEach(id=>{const c=(S.charms||[]).find(x=>x.id===id);if(c)c.opts.forEach(p=>o[p.k]+=p.v);});
-  const g=SYS.gearOf(S);if(g){g.extra.forEach(e=>o[e.k]+=e.v);const fx=(D.RODS.find(r=>r.k===g.k)||{}).fixed;if(fx)for(const k in fx)o[k]+=fx[k];}
-  /* v195 초월 부적: 공명(1개마다 모든 옵션 +합산상한×res) · 상한 돌파(1개마다 합산 상한 +cb) */const n6=SYS.txN(S),TX=D.CHARM.tx;if(n6&&TX)for(const k in o)o[k]+=R1(D.CHARM.opts[k].total*TX.res)*n6;
+/* v285 전체 밸런스: 부적·낚싯대 추가옵션·초월 공명은 옵션별 효율(D.CHARM.osc)을 곱해 더해요 — 최고 장비를 모두 갖추고 업그레이드해야 합산 상한에 닿아요 */SYS.osc=(D,k)=>{const s=D.CHARM&&D.CHARM.osc;return s&&s[k]!=null?s[k]:1;};SYS.ov=(D,k,v)=>R1((+v||0)*SYS.osc(D,k));
+SYS.charmSum=(D,S,noPassive)=>{const o={};for(const k in D.CHARM.opts)o[k]=0;(S.equip||[]).forEach(id=>{const c=(S.charms||[]).find(x=>x.id===id);if(c)c.opts.forEach(p=>o[p.k]+=p.v*SYS.osc(D,p.k));});
+  const g=SYS.gearOf(S);if(g){g.extra.forEach(e=>o[e.k]+=e.v*SYS.osc(D,e.k));const fx=(D.RODS.find(r=>r.k===g.k)||{}).fixed;if(fx)for(const k in fx)o[k]+=fx[k];}
+  /* v195 초월 부적: 공명(1개마다 모든 옵션 +합산상한×res) · 상한 돌파(1개마다 합산 상한 +cb) */const n6=SYS.txN(S),TX=D.CHARM.tx;if(n6&&TX)for(const k in o)o[k]+=R1(D.CHARM.opts[k].total*TX.res*SYS.osc(D,k))*n6;
   for(const k in o)o[k]=R1(Math.min(o[k],SYS.charmCap(D,S,k)));
   if(D.PASSIVE&&!noPassive){const P=SYS.passives(D,S).sum;for(const k in o)o[k]=R1(o[k]+P[k]);}return o;};
 // v195 초월 부적(tier 6) 도우미: 장착 수 · 옵션별 합산 상한(상한 돌파 포함) · 진행 보조 합계
