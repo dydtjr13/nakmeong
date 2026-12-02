@@ -2246,7 +2246,7 @@ const LAB=[
  {k:'hudSt',n:'💎 상단 상태바 강화석 표시',d:'골드 오른쪽에 강화석 개수를 같은 크기로 표시해요',scope:'me',o:[['old','기존 (강화석 없음)'],['H1','H1 한 줄 균등'],['H3','H3 컴팩트 링'],['H4','H4 알약 묶음']]},
  {k:'mapSt',n:'🗺 맵 시안',d:'데크·오리·상점·쉼터는 그대로 두고 주변 풍경만 바뀌어요. 기본은 🎄 눈 내리는 성탄 마을이에요. 🎄·🌻 시안은 시간(낮·노을·밤)과 날씨(눈·비·폭풍)에 따라 불빛·눈·바람이 바뀌고, 처음 고를 때 풍경을 따로 불러와요. 세부(구조물·디테일·밝기)는 설정 › 화면에서 조절해요',scope:'me',o:[['X','🎄 눈 내리는 성탄 마을 (기본)'],['old','기존'],['A','A 포근한 호숫가'],['B','B 숲속 비밀 호수'],['C','C 바닷가 항구'],['XM','🎄 성탄 아침 햇살'],['GB','🌻 황금빛 노을 보리밭']]},
  {k:'mobPerf',n:'📱 모바일 자동 화질',d:'휴대폰에서 1.5초마다 FPS를 재서 느리면 해상도를 조금씩 낮추고(최소 1배) 넉넉하면 다시 올려요. 운하에만 있던 기능을 호숫가·달에도 켜요. 휴대폰 「선명하게」는 최대 2배로 시작해요 (새로고침 후)',scope:'all',o:[['on','켜기 (기본)'],['off','끄기 (예전처럼)']]},
- {k:'tfxA',n:'🤖 트랜스 로봇카 새 모습',d:'트랜스 로봇카가 둥근 소형차(빨강·크림 투톤, 동그란 전조등 눈, 통통한 바퀴)로 바뀌어요. 멈추면 전조등 눈이 그대로 로봇 얼굴이 되는 작고 귀여운 로봇으로 변신하고, 작은 낚싯대를 들어요. 끄면 예전 모습',scope:'all',o:[['off','끄기 (예전 모습)'],['on','켜기 (새 모습)']]},
+ {k:'tfxA',n:'🤖 트랜스 로봇카 새 모습',d:'트랜스 로봇카가 힉스필드로 만든 3D 모델로 바뀌어요. 달릴 땐 빨강·크림 투톤의 동글동글한 소형차(전조등 눈), 멈추면 반짝이며 빙글 돌아 낚싯대를 든 로봇으로 변신해요. 골드·스텔스 색도 같은 모델이에요. 끄면 예전 모습',scope:'all',o:[['off','끄기 (예전 모습)'],['on','켜기 (새 모습)']]},
  {k:'tfxPlus',n:'🤖 트랜스 로봇카 로봇 다듬기',d:'트랜스 로봇카가 로봇으로 변신하면 헬멧 머리(빛나는 눈 띠·볏·안테나)·어깨 장갑·주먹·가슴 빛 코어·허리띠·무릎 장갑·발·등 추진기가 나타나요. 자동차 모습은 그대로예요. 끄면 예전 로봇',scope:'all',o:[['on','켜기 (기본)'],['off','끄기 (예전처럼)']]},
  {k:'notiB',n:'📱 모바일 알림 B안',d:'휴대폰에서 짧은 알림(골드·입질·잡은 물고기·작은 알림)은 내 캐릭터 머리 위에 떠올랐다 사라지고, 업적·목표·5성 소식은 위쪽 카드로 하나씩 보여 줘요 (카드가 뜨는 동안 할아버지 말풍선은 잠깐 접혀요). 끄면 예전 알림 자리',scope:'all',o:[['on','켜기 (기본)'],['off','끄기 (예전처럼)']]},
  {k:'shopRide',n:'🎬 상점 탈것 타 보기 미리보기',d:'상점 › 🚗 탈것에서 탈것을 고르면 큰 그림 칸에 내 캐릭터가 타고 있는 모습이 3D로 돌아가요. 빨아들이기·부스터·미사일·바다로 헤엄·여럿이 타기·변신도 보여 줘요',scope:'all',o:[['off','끄기 (기본)'],['adm','관리자만 (미리 보기)'],['on','모두 켜기']]},{k:'pearlSale',n:'💎 진주 상품 판매',d:'진주 충전(진주 상점)과 진주로 사는 탈것을 팔지, 「업데이트 예정」으로 막아 둘지 정해요. 이미 가진 탈것·색은 그대로 써요',scope:'all',o:[['soon','업데이트 예정 (기본)'],['on','판매하기']]},{k:'race',n:'🏁 하우징 섬 레이싱 (기록 도전)',d:'하우징 섬 고리길을 3바퀴 달려 기록을 재요. 섬 오른쪽 「🏁 레이싱」 버튼으로 시작해요. 관리자만: 운영자 계정에만 보여요',scope:'all',o:[['off','끄기'],['adm','관리자만 (미리 보기)'],['on','모두 켜기']]},{k:'npcHelp',n:'💁 안내원 NPC',d:'호숫가 상점 옆과 하우징 섬 광장에 안내원 소라가 서 있어요. 이름표를 누르면 자주 묻는 질문에 답해요 (질문 목록: npc-faq-v283.js)',scope:'all',o:[['off','끄기'],['adm','관리자만 (미리 보기)'],['on','모두 켜기']]},
@@ -6063,6 +6063,34 @@ function flyTfxA(cc){const P=TFA[cc]||TFA.crimson,T=THREE,root=new T.Group(),g=n
  g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
  root.userData.tf={parts,P,t:0,wheels:WH,petC:[0,1.2,-.25],petR:[-1.08,2.62,-.02]};root.userData.wheels=WH;root.userData.seat=[-.3,.58,-.3];root.userData.seat2=[.3,.58,-.3];root.userData.pose='drive';root.userData.hideRider=1;root.userData.tfA=1;tfxSet(root,0);return root;}
 FLYB.tfx=cc=>tfxAOn()?flyTfxA(cc):flyTfx(cc);window.NK89.tfx.flyTfxA=flyTfxA;
+/* v286 🤖 트랜스 로봇카 힉스필드 3D 모델 (LAB tfxA) — 승인 시안 A 그림을 힉스필드(Meshy)로 3D 모델로 만들었어요.
+   달릴 땐 자동차 모델, 멈추면 반짝이며 빙글 돌아 로봇 모델로 변신해요. 모델을 받기 전에는 직접 만든 새 모습(flyTfxA)을 잠깐 보여줘요 */
+const TFG={car:null,rob:null,busy:0,ok:0,fx:{}};
+const TFG_CFG={car:{u:'assets/veh/tfx-car.glb?v286',len:3.3,ry:Math.PI/2},rob:{u:'assets/veh/tfx-robot.glb?v286',h:3.3,ry:0}};
+function tfgNorm(o,c){o.rotation.y=c.ry||0;o.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(o),sz=bb.getSize(new THREE.Vector3());const k=c.len?c.len/Math.max(sz.x,sz.z):c.h/sz.y;const w=new THREE.Group();o.scale.multiplyScalar(k);o.updateMatrixWorld(true);const b2=new THREE.Box3().setFromObject(o),ct=b2.getCenter(new THREE.Vector3());o.position.x-=ct.x;o.position.z-=ct.z;o.position.y-=b2.min.y;w.add(o);
+ o.traverse(m=>{if(m.isMesh){m.castShadow=true;const mt=m.material;if(mt){mt.metalness=0;mt.roughness=.55;if(mt.map)mt.map.encoding=THREE.sRGBEncoding;}}});return w;}
+function tfgLoad(){if(TFG.busy||TFG.ok||!THREE.GLTFLoader)return;TFG.busy=1;const L=new THREE.GLTFLoader();let n=0;const done=()=>{if(++n<2)return;TFG.busy=0;if(TFG.car&&TFG.rob){TFG.ok=1;try{window.__nkTfxReload&&window.__nkTfxReload();}catch(e){}}};
+ ['car','rob'].forEach(k=>L.load(TFG_CFG[k].u,g=>{TFG[k]=tfgNorm(g.scene,TFG_CFG[k]);done();},undefined,e=>{console.warn('[tfx glb]',k,e);done();}));}
+/* 색: 크림슨=모델 그대로 · 골드·스텔스는 빨간 부분만 골라 색을 바꿔요 (크림색·바퀴·눈은 그대로) */const TFG_FILT={gold:{h:42,s:1.15,l:1.0},stealth:{h:218,s:.22,l:.5}};
+function tfgMat(mt,cc){const f=TFG_FILT[cc];if(!f||!mt||!mt.map||!mt.map.image)return mt;const key=cc+':'+mt.uuid;if(TFG.fx[key])return TFG.fx[key];const im=mt.map.image,cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const x=cv.getContext('2d');x.drawImage(im,0,0);
+ const D_=x.getImageData(0,0,cv.width,cv.height),a=D_.data;for(let i=0;i<a.length;i+=4){const r=a[i]/255,g=a[i+1]/255,b=a[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(d<.18||mx!==r)continue;let h=((g-b)/d)*60;if(h<0)h+=360;if(h>28&&h<335)continue;const s0=d/(1-Math.abs(2*l-1)||1);
+  const L=Math.min(.92,l*f.l),S=Math.min(1,s0*f.s),C=(1-Math.abs(2*L-1))*S,H=f.h/60,X=C*(1-Math.abs(H%2-1)),m=L-C/2;let R=0,G=0,B=0;if(H<1){R=C;G=X;}else if(H<2){R=X;G=C;}else if(H<3){G=C;B=X;}else if(H<4){G=X;B=C;}else if(H<5){R=X;B=C;}else{R=C;B=X;}a[i]=(R+m)*255;a[i+1]=(G+m)*255;a[i+2]=(B+m)*255;}
+ x.putImageData(D_,0,0);const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.flipY=mt.map.flipY;const m2=mt.clone();m2.map=t;TFG.fx[key]=m2;return m2;}
+function tfgClone(src,cc){const c=src.clone(true);if(TFG_FILT[cc])c.traverse(m=>{if(m.isMesh)m.material=Array.isArray(m.material)?m.material.map(x=>tfgMat(x,cc)):tfgMat(m.material,cc);});return c;}
+function flyTfxG(cc){if(!TFG.ok){tfgLoad();return flyTfxA(cc);}const T=THREE,root=new T.Group(),g=new T.Group();root.add(g);
+ const car=tfgClone(TFG.car,cc),rob=tfgClone(TFG.rob,cc);g.add(car);g.add(rob);
+ const glow=new T.Sprite(new T.SpriteMaterial({map:hyGlowTex(),color:'#bff4ff',transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0}));glow.position.set(0,1.4,0);glow.scale.set(4.2,4.2,1);g.add(glow);
+ const sp=[];for(let i=0;i<10;i++){const s=new T.Sprite(new T.SpriteMaterial({map:hyGlowTex(),color:i%2?'#fff3a8':'#9ff0ff',transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0}));s.userData.a=i/10*Math.PI*2;s.userData.h=.4+(i%5)*.55;g.add(s);sp.push(s);}
+ const rb=new T.Box3().setFromObject(rob),rh=rb.max.y,rw=rb.max.x;
+ const ease=k=>k*k*(3-2*k),back=k=>{const c=1.7;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
+ root.userData.tf={parts:[],P:{},t:0,wheels:[],petC:[0,1.25,-.3],petR:[-rw*.78,rh*.72,0]};root.userData.wheels=[];root.userData.seat=[-.3,.58,-.3];root.userData.seat2=[.3,.58,-.3];root.userData.pose='drive';root.userData.hideRider=1;root.userData.tfG=1;
+ root.userData.tfPlusSet=t=>{const kc=ease(Math.min(1,t/.55)),kr=Math.max(0,Math.min(1,(t-.42)/.58));car.visible=kc<.999;car.scale.setScalar(Math.max(.001,1-kc));car.rotation.y=kc*Math.PI*1.5;car.position.y=Math.sin(kc*Math.PI)*.5;
+  rob.visible=kr>.001;rob.scale.setScalar(Math.max(.001,back(kr)));rob.rotation.y=(1-kr)*-Math.PI*.8;
+  const fl=Math.max(0,Math.sin(Math.min(1,Math.max(0,(t-.15)/.75))*Math.PI));glow.material.opacity=fl*.9;glow.visible=fl>.01;const tw=performance.now()/1000;sp.forEach((s,i)=>{const a=s.userData.a+tw*2.2;s.position.set(Math.cos(a)*1.6,s.userData.h+fl*.6,Math.sin(a)*1.6);s.scale.setScalar(.35+.25*Math.sin(tw*9+i));s.material.opacity=fl;s.visible=fl>.01;});};
+ tfxSet(root,0);return root;}
+FLYB.tfx=cc=>tfxAOn()?flyTfxG(cc):flyTfx(cc);window.NK89.tfx.flyTfxG=flyTfxG;window.NK89.tfx.TFG=TFG;
+try{if(tfxAOn())tfgLoad();}catch(e){}addEventListener('nk-rt-play',()=>{try{if(tfxAOn())tfgLoad();}catch(e){}});
+
 
 // v159: 달리면 자동차, 멈춘 지 0.5초 지나면 로봇으로 변신 (약 1.6초) · 다시 움직이면 바로 자동차로
 const tfxOn=()=>!PREV&&opt('tfx','off')==='on';
@@ -7852,7 +7880,7 @@ function vmExport(k){const raw=FLYB_RAW[k];if(!raw)return null;const pal=vmPal(k
  ccs.slice(1).forEach(cc=>{one(cc).parts.forEach(q=>{if(!have.has(key(q))){q.only=cc;base.parts.push(q);}});});
  return {v:1,seat:base.seat,pose:base.pose,zoom:1,pal,groups:base.groups,parts:base.parts};}
 function vmRefresh(k){for(const key in FLYT)if(!k||vehBase(key)===k)delete FLYT[key];try{if(VW.me&&(!k||vehBase(VW.mk)===k))VW.mk='';for(const [id,e] of VW.peers)if(!k||vehBase(e.k)===k){scene.remove(e.g);VW.peers.delete(id);}}catch(e){}VMOD.ver++;}
-/* v285: 트랜스 로봇카 새 모습(tfxA)을 켜고 끄면 내 것·다른 사람 것·상점 그림을 새로 만들어요 */{let _ta=null;const _chk=()=>{try{const v=String(uiOpt('tfxA','off'));if(_ta!==null&&v!==_ta)vmRefresh('tfx');_ta=v;}catch(e){}};_chk();addEventListener('nk-rt-play',()=>setTimeout(_chk,60));}
+/* v285: 트랜스 로봇카 새 모습(tfxA)을 켜고 끄면 내 것·다른 사람 것·상점 그림을 새로 만들어요 */window.__nkTfxReload=()=>vmRefresh('tfx');{let _ta=null;const _chk=()=>{try{const v=String(uiOpt('tfxA','off'));if(_ta!==null&&v!==_ta)vmRefresh('tfx');_ta=v;}catch(e){}};_chk();addEventListener('nk-rt-play',()=>setTimeout(_chk,60));}
 for(const k in FLYB){const f=FLYB[k];FLYB[k]=function(cc){const d=vmGet(k);if(d){try{return slimGroup(vmBuild(d,cc));}catch(e){console.warn('vmod',e);}}return f.apply(this,arguments);};}
 addEventListener('nk-rt-vmod',e=>{VMOD.map=e.detail||{};vmRefresh();try{if($('shop')&&$('shop').classList.contains('show'))renderShop();}catch(_){}});
 try{if(window.NK_RT&&NK_RT.vmod)VMOD.map=NK_RT.vmod;}catch(e){}
