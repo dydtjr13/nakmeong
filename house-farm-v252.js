@@ -184,7 +184,7 @@ function buildIsland(){
     섬에서는 내 집 창이 열려 있거나, 이웃이 들어와 그 집·텃밭이 내 발밑에 생기면 지금 자리가 막힘 → 땅 검사 없이 집 벽을 뚫고 바다·빈 맵까지 걸어 나갔어요.
     → 지금 서 있는 자리는 땅 위면 늘 '서 있을 수 있음'(갇힘 없음) · 막힌 칸 안에 있을 때는 땅 위로만 빠져나가요 · 집 창이 열린 동안은 안 움직여요 */
  try{W.__nkHF.wrapWalk(_w=>function(x,z){/* 집 안(house-room)이면 방 안 걷기만 */try{if(W.NK_HROOM&&W.NK_HROOM.inside)return W.NK_HROOM.walk(x,z);}catch(e){}if(x<-600){if(!onLand(x,z))return false;const me=G('me'),c=me&&me.o&&me.o.position;if(c&&x===c.x&&z===c.z)return true;
-  try{if(W.NK_HSTAGE&&W.NK_HSTAGE.open_)return false;}catch(e){}if(islBlocked(x,z)&&!(c&&islBlocked(c.x,c.z)))return false;return true;}return _w.apply(this,arguments);});}catch(e){console.warn('[farm] walk',e);}
+  try{if(W.NK_HSTAGE&&W.NK_HSTAGE.open_)return false;}catch(e){}/* v283: 날아다니는 탈것은 집·나무·울타리 위로 지나가요 (섬 밖 바다로만 못 나가요) */try{if(W.__nkHF.flying&&W.__nkHF.flying())return true;}catch(e){}if(islBlocked(x,z)&&!(c&&islBlocked(c.x,c.z)))return false;return true;}return _w.apply(this,arguments);});}catch(e){console.warn('[farm] walk',e);}
  try{const cam=G('cam');cam.far=Math.max(cam.far,700);cam.updateProjectionMatrix();}catch(e){}
  LOG('island',JSON.stringify(I.info));}
 function farmLocal(x,z){const s=SLOTS[(F().lot|0)-1];const [fx,fz]=lw(s,0,-9.0);const dx=x-fx,dz=z-fz,c=Math.cos(s.ry),sn=Math.sin(s.ry);return [dx*c-dz*sn,dx*sn+dz*c];}
@@ -556,13 +556,14 @@ function rfBuild(r){const s=SLOTS[r.lot-1];if(!s)return;const n=STAGES[r.lv].n;c
  try{if(shs.length){const m=new T.Mesh(BG.mergeBufferGeometries(shs),SHM);g.add(m);}for(const k in byK){const q=byK[k];const m=new T.Mesh(BG.mergeBufferGeometries(q.L),rMat(q.c.k,q.c.st));g.add(m);}}catch(e){console.warn('[farm] rf merge',e);}
  shs.forEach(x=>x.dispose());for(const k in byK)byK[k].L.forEach(x=>x.dispose());
  G('scene').add(g);r.g=g;r.fbKey=n+':'+st.join(',');r.loaded=r.cs.every(c=>!c||(tex(c.k,c.st).image||{}).width);}
+function rfSweep(){/* v283: 다른 사람 텃밭이 넓어질 때 예전 텃밭이 남아 겹쳐 보이지 않게 — RF 에 없는 텃밭 그림은 지워요 */const live=new Set();for(const r of RF.values())if(r.g)live.add(r.g);const sc=G('scene');if(!sc)return;const old=[];sc.children.forEach(o=>{if(o.name==='rfFarm'&&!live.has(o))old.push(o);});old.forEach(o=>{sc.remove(o);o.traverse(x=>{if(x.geometry&&!SHARED(x.geometry))x.geometry.dispose();});});}
 function rfTick(){const RT=W.NK_RT;const ps=RT&&RT.status&&RT.status()==='on'&&RT.peers?RT.peers():[];const myLot=(F()||{}).lot|0;const used=new Set();if(myLot)used.add(myLot);const want=new Map();
  // 같은 집터를 여러 명이 골랐으면 접속 번호(id) 순서로 1명만 보여요 · 내 집터와 같으면 늘 내 텃밭
  [...ps].filter(p=>p&&p.id&&p.ex&&p.ex.hfl).sort((a,b)=>String(a.id)<String(b.id)?-1:1).forEach(p=>{const lot=Math.round(+p.ex.hfl);if(!(lot>=1&&lot<=SLOTS.length)||used.has(lot))return;used.add(lot);const lv=Math.max(1,Math.min(5,Math.round(+p.ex.hfv)||1));
   const q=(String(p.ex.hfa||'')+String(p.ex.hfb||'')).slice(0,STAGES[lv].n);want.set(p.id,{lot,lv,q,nick:String(p.nick||'낚시꾼').slice(0,10)});});
  for(const [id,r] of RF){const w=want.get(id);if(!w||w.lot!==r.lot||w.lv!==r.lv){rfDrop(r);RF.delete(id);}}
  for(const [id,w] of want){let r=RF.get(id);if(!r){r={lot:w.lot,lv:w.lv,q:null,nick:w.nick};RF.set(id,r);}r.nick=w.nick;if(r.q!==w.q||!r.loaded){r.q=w.q;r.cs=farmDecode(w.q);rfDrop(r);rfBuild(r);}}
- const hide=new Set(used);if(myLot)hide.delete(myLot);markHide(hide);}
+ rfSweep();const hide=new Set(used);if(myLot)hide.delete(myLot);markHide(hide);}
 // 이름표: 가까운 다른 사람 텃밭 위에 「○○님 텃밭」 (최대 3개)
 let rfW=null;
 function rfFrame(t){if(!RF.size){if(rfW)rfW.style.display='none';return;}if(!rfW){rfW=document.createElement('div');rfW.id='hfRF';document.body.appendChild(rfW);}
