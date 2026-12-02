@@ -1,0 +1,44 @@
+# 힉스필드에서 만든 3D 모델(GLB) 같은 에셋을 저장소로 가져와요 (작업 컨테이너는 외부 주소에 못 가서 Actions가 대신 받아요)
+# 실행: workflow_dispatch (url, path) → asset-fetch-<번호> 브랜치에 올려요. 허용 주소: 힉스필드 결과 CDN만
+name: Fetch asset
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "받을 파일 주소 (힉스필드 결과 https://d8j0ntlcm91z4.cloudfront.net/...)"
+        required: true
+      path:
+        description: "저장소 안 경로 (assets/ 아래)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 주소·경로 확인 후 받기
+        env:
+          URL: ${{ inputs.url }}
+          DEST: ${{ inputs.path }}
+        run: |
+          case "$URL" in https://d8j0ntlcm91z4.cloudfront.net/*) ;; *) echo "허용되지 않은 주소"; exit 1;; esac
+          case "$DEST" in assets/*) ;; *) echo "assets/ 아래만 돼요"; exit 1;; esac
+          case "$DEST" in *..*) echo "잘못된 경로"; exit 1;; esac
+          mkdir -p "$(dirname "$DEST")"
+          curl -fsSL --max-filesize 60000000 -o "$DEST" "$URL"
+          ls -la "$DEST"
+      - name: 브랜치에 올리기
+        env:
+          DEST: ${{ inputs.path }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          B="asset-fetch-${{ github.run_number }}"
+          git checkout -b "$B"
+          git add "$DEST"
+          git commit -m "asset: $DEST"
+          git push origin "$B"
