@@ -9,7 +9,7 @@
 (function(){'use strict';
 const W=window;
 const H=()=>W.__nkHF;
-const OX=-760,ZA=-26,ZB=26,ROAD=2.8,LAPS=3,SC=.68;
+const OX=-760,ZA=-26,ZB=26,ROAD=2.8,LAPS=3,SC=.68,WALL=ROAD+1.35,WALL_IN=WALL-.75;/* v287 양옆 벽 (경주 중에만) */
 W.__nkRaceSc=SC;
 const START_X=-30;/* 출발선 (섬 기준 x) */
 // ── 코스 중심선 (housing/island-v2.js 의 rrp 와 같은 모양) ──
@@ -40,9 +40,9 @@ function build3D(){const T=W.THREE;if(G3||!T)return;const sc=H().scene;if(!sc)re
  const chk=cvTex(64,16,(x)=>{for(let i=0;i<16;i++)for(let j=0;j<4;j++){x.fillStyle=(i+j)%2?'#26262c':'#ffffff';x.fillRect(i*4,j*4,4,4);}});chk.magFilter=T.NearestFilter;
  const line=new T.Mesh(new T.PlaneGeometry(ROAD*2,1.3),new T.MeshLambertMaterial({map:chk}));line.rotation.x=-Math.PI/2;line.rotation.z=st.dir;line.position.set(st.x,.135,st.z);G3.add(line);
  // 아치 (기둥 두 개 + 깃발 띠)
- const nx=st.nx,nz=st.nz;[-1,1].forEach(s=>{const p=new T.Mesh(new T.BoxGeometry(.45,6.6,.45),L('#e8573a'));p.position.set(st.x+nx*s*(ROAD+.9),3.3,st.z+nz*s*(ROAD+.9));G3.add(p);const b=new T.Mesh(new T.SphereGeometry(.38,14,10),L('#ffd34d'));b.position.set(p.position.x,6.75,p.position.z);G3.add(b);});
+ const nx=st.nx,nz=st.nz;[-1,1].forEach(s=>{const p=new T.Mesh(new T.BoxGeometry(.45,6.6,.45),L('#e8573a'));p.position.set(st.x+nx*s*WALL,3.3,st.z+nz*s*WALL);G3.add(p);const b=new T.Mesh(new T.SphereGeometry(.38,14,10),L('#ffd34d'));b.position.set(p.position.x,6.75,p.position.z);G3.add(b);});
  const ban=cvTex(512,96,(x,w,h)=>{x.fillStyle='#fff8ec';x.fillRect(0,0,w,h);for(let i=0;i<32;i++){x.fillStyle=i%2?'#26262c':'#fff';x.fillRect(i*16,0,16,12);x.fillStyle=i%2?'#fff':'#26262c';x.fillRect(i*16,h-12,16,12);}x.fillStyle='#e8573a';x.font='900 46px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('메이플길 그랑프리',w/2,h/2+2);});
- const bm=new T.MeshLambertMaterial({map:ban});const bw=(ROAD+.9)*2+.6;const banner=new T.Mesh(new T.PlaneGeometry(bw,1.15),bm);banner.position.set(st.x-Math.sin(st.dir)*.25,6.15,st.z-Math.cos(st.dir)*.25);banner.rotation.y=st.dir+Math.PI;G3.add(banner);
+ const bm=new T.MeshLambertMaterial({map:ban});const bw=WALL*2+.6;const banner=new T.Mesh(new T.PlaneGeometry(bw,1.15),bm);banner.position.set(st.x-Math.sin(st.dir)*.25,6.15,st.z-Math.cos(st.dir)*.25);banner.rotation.y=st.dir+Math.PI;G3.add(banner);
  const banner2=banner.clone();banner2.rotation.y=st.dir;banner2.position.set(st.x+Math.sin(st.dir)*.25,6.15,st.z+Math.cos(st.dir)*.25);G3.add(banner2);
  // 부스터 발판
  const arr=cvTex(64,64,(x)=>{x.fillStyle='#ff8a2a';x.fillRect(0,0,64,64);x.fillStyle='#fff3c4';for(let k=0;k<2;k++){x.beginPath();x.moveTo(8,14+k*22);x.lineTo(32,2+k*22);x.lineTo(56,14+k*22);x.lineTo(56,22+k*22);x.lineTo(32,10+k*22);x.lineTo(8,22+k*22);x.fill();}});
@@ -50,9 +50,16 @@ function build3D(){const T=W.THREE;if(G3||!T)return;const sc=H().scene;if(!sc)re
  // 코인
  const cg=new T.CylinderGeometry(.42,.42,.1,18);cg.rotateZ(Math.PI/2);const cm=new T.MeshLambertMaterial({color:'#ffcf3a',emissive:'#6a4500'});
  R.coins=COINR.map(c=>{const p=at(c.r);const m=new T.Mesh(cg,cm);m.position.set(p.x+p.nx*c.side,.85,p.z+p.nz*c.side);m.visible=false;G3.add(m);return {m,on:false};});
+ // v287 양옆 벽: 빨강·하양 줄무늬 낮은 벽 (경주 중에만 보여요) — 한 덩어리 모양으로 합쳐요 (섬 정리 기능이 크기를 제대로 재도록)
+ {const step=1.7,n=Math.ceil(LEN/step),base=new T.BoxGeometry(.34,.6,step*1.08).toNonIndexed(),bp=base.attributes.position.array,bn=base.attributes.normal.array,vc=bp.length/3;
+  const pos=new Float32Array(n*2*bp.length),nor=new Float32Array(n*2*bp.length),col=new Float32Array(n*2*bp.length),o=new T.Object3D(),v=new T.Vector3(),nm=new T.Matrix3(),cA=new T.Color('#e8473a'),cB=new T.Color('#fff6ea');let k=0;
+  for(let j=0;j<n;j++){const q=at(j*step);for(const sd of [-1,1]){o.position.set(q.x+q.nx*sd*WALL,.3,q.z+q.nz*sd*WALL);o.rotation.set(0,q.dir,0);o.updateMatrix();nm.getNormalMatrix(o.matrix);const c=j%2?cA:cB;
+   for(let t=0;t<vc;t++){v.set(bp[t*3],bp[t*3+1],bp[t*3+2]).applyMatrix4(o.matrix);pos.set([v.x,v.y,v.z],k*3);v.set(bn[t*3],bn[t*3+1],bn[t*3+2]).applyMatrix3(nm).normalize();nor.set([v.x,v.y,v.z],k*3);col.set([c.r,c.g,c.b],k*3);k++;}}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('color',new T.BufferAttribute(col,3));g.computeBoundingBox();g.computeBoundingSphere();base.dispose();
+  const im=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true}));im.receiveShadow=true;im.visible=false;G3.add(im);R.walls=im;}
  sc.add(G3);}
-function coinsReset(){R.coins.forEach(c=>{c.on=true;c.m.visible=true;});(R.pads||[]).forEach(m=>m.visible=true);}
-function trackIdle(){/* v284: 경주가 끝나면 도로 위 코인·부스터 발판을 치워요 */R.coins.forEach(c=>{c.on=false;c.m.visible=false;});(R.pads||[]).forEach(m=>m.visible=false);}
+function coinsReset(){if(R.walls)R.walls.visible=true;R.coins.forEach(c=>{c.on=true;c.m.visible=true;});(R.pads||[]).forEach(m=>m.visible=true);}
+function trackIdle(){/* v284: 경주가 끝나면 도로 위 코인·부스터 발판을 치워요 (v287 벽도) */if(R.walls)R.walls.visible=false;R.coins.forEach(c=>{c.on=false;c.m.visible=false;});(R.pads||[]).forEach(m=>m.visible=false);}
 // ── 화면 ──
 let css=false;function addCss(){if(css)return;css=true;const st=document.createElement('style');st.textContent=`
 #raceBtn{position:fixed;z-index:56;background:#d9482fe8;color:#fff;border:2px solid #fff8;border-radius:999px;padding:6px 14px;font:800 13px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px #0003;cursor:pointer;bottom:calc(310px + env(safe-area-inset-bottom));left:calc(14px + env(safe-area-inset-left))}
@@ -129,7 +136,7 @@ function hudMake(){if(hud)return;addCss();hud=document.createElement('div');hud.
  hud.innerHTML=`<div class="tl"><div class="rp lap">🏁 바퀴 <b data-r="lap">1</b> / ${LAPS}</div><div class="rp tm">⏱ <span data-r="t">00:00.00</span></div><div class="rp bst">🏆 <span data-r="best">--:--.--</span></div></div>
  <div class="rp map">${mapSvg()}</div><button type="button" class="x" data-r="x">✕ 그만하기</button>
  <div class="msg" data-r="msg"></div><div class="cd" data-r="cd"></div>
- <div class="rp gg"><div>🔥 부스터 게이지 · 🪙 <span data-r="coin">0</span></div><div class="bar"><i data-r="gg"></i></div><small>↑ W 가속 · ↓ S 브레이크 · ← → 핸들 · Shift 드리프트 · Space 부스터</small></div>
+ <div class="rp gg"><div>🔥 부스터 게이지 · 🪙 <span data-r="coin">0</span></div><div class="bar"><i data-r="gg"></i></div><small>↑ W 가속 · ↓ S 브레이크·후진 · ← → 핸들 · Shift 드리프트 · Space 부스터</small></div>
  <div class="dft" data-r="dft"></div><div class="spd"><b data-r="spd">0</b>km/h</div>
  <div class="bb brk" data-k="d">드리프트</div><div class="bb boost" data-k="boost">🔥<br>부스터</div>`;
  document.body.appendChild(hud);
@@ -149,7 +156,7 @@ function lobby(){const r=RS(),best=r.best?fmt(r.best):'아직 없어요',left=Ma
  <div class="row">🚗 탈것 고르기</div><div class="vp">${vehChips()}</div>
  <div class="row">🏆 내 최고 기록: ${best}</div>
  <div class="row">🎁 완주 보상 (오늘 ${left}번 남음)</div><div class="rw"><span>🪙 500</span><span>⭐ XP 30</span><span>✨ 최고 기록 깨면 표시</span></div>
- <div class="how">${mob()?'<div>🕹 이동 조이스틱: 위 가속 · 아래 브레이크 · 좌우 핸들</div><div>🌀 드리프트 누른 채 핸들 · 놓으면 미니 터보</div>':'<div>↑ W 가속 · ↓ S 브레이크 · ← → A D 핸들 · Space 부스터</div><div>🌀 Shift 누른 채 핸들 = 드리프트 · 놓으면 미니 터보</div>'}<div>도로 밖은 느려져요 · 길가 울타리에 부딪히면 밀려나요</div></div>
+ <div class="how">${mob()?'<div>🕹 이동 조이스틱: 위 가속 · 아래 브레이크·후진 · 좌우 핸들</div><div>🌀 드리프트 누른 채 핸들 · 놓으면 미니 터보</div>':'<div>↑ W 가속 · ↓ S 브레이크·후진 · ← → A D 핸들 · Space 부스터</div><div>🌀 Shift 누른 채 핸들 = 드리프트 · 놓으면 미니 터보</div>'}<div>양옆 벽에 부딪히면 살짝 튕겨요 · 아래로 당기면 후진</div></div>
  <div class="bt"><button type="button" class="sub" data-a="x">닫기</button><button type="button" data-a="go">🏁 출발선으로 가기</button></div>`);
  d.querySelectorAll('[data-vk]').forEach(b=>b.onclick=()=>{RS().car=b.dataset.vk;d.querySelectorAll('[data-vk]').forEach(x=>x.classList.toggle('on',x===b));});
  d.querySelector('[data-a="x"]').onclick=dlgClose;d.querySelector('[data-a="go"]').onclick=()=>{dlgClose();start();};}
@@ -162,7 +169,7 @@ function start(){const h=H();if(!h||!h.me)return;build3D();hudMake();try{h.stand
  R.car=vehPick().k;R.sc0=h.me.o.scale.x||1;
  const g=at(-7);const p=h.me.o.position;p.set(g.x,p.y,g.z);R.dir=g.dir;h.me.dir=g.dir;h.me.o.rotation.y=g.dir;
  R.v=0;R.mdir=g.dir;R.dr=0;R.dch=0;T.d=false;R.lap=1;R.laps=[];R.cp=0;R.hint=null;R.boost=0;R.gauge=30;R.coinN=0;R.wrongT=0;R.offT=0;R.lastS=rel(near(g.x,g.z).s);R.camP=null;R.camL=null;T.l=T.r=T.b=false;coinsReset();
- document.body.classList.add('raceOn');tags(false);R.st='count';R.cd0=performance.now();q('best').textContent=RS().best?fmt(RS().best):'--:--.--';q('lap').textContent='1';q('t').textContent='00:00.00';
+ try{document.querySelectorAll('.modal.show').forEach(m=>{if(m.id!=='start')m.classList.remove('show');});const hb=document.getElementById('hfBagP');if(hb)hb.classList.remove('on');}catch(e){}document.body.classList.add('raceOn');tags(false);R.st='count';R.cd0=performance.now();q('best').textContent=RS().best?fmt(RS().best):'--:--.--';q('lap').textContent='1';q('t').textContent='00:00.00';
  try{h.setYaw&&h.setYaw(g.dir+Math.PI);}catch(e){}}
 function useBoost(){if(R.st!=='run')return;if(R.gauge<50){msg('🔥 게이지가 반 이상 차야 써요',true,1200);return;}R.gauge-=50;R.boost=Math.max(R.boost,1.6);msg('🔥 부스터!',false,900);}
 function tags(on){/* 내 머리 위 이름표(me.tag)는 경주 중 숨겨요 — 앞이 가려서 (게임이 visible 을 다시 켜서 재질을 꺼요) */try{const me=H().me;if(me&&me.tag&&me.tag.material)me.tag.material.visible=!!on;}catch(e){}}
@@ -185,20 +192,36 @@ W.__nkRaceMove=(dt,mx,my)=>{if(R.st!=='count'&&R.st!=='run'&&R.st!=='done')retur
  const now=performance.now();
  if(R.st==='count'){const k=(now-R.cd0)/1000;const n=3-Math.floor(k);const cd=q('cd');if(cd)cd.textContent=k<3?String(n):k<3.7?'출발!':'';if(k>=3&&R.st==='count'){R.st='run';R.t0=now;R.lapT0=now;}if(R.st==='count'){me.dir=R.dir;return {moving:false};}}
  if(R.st==='run'){const cd=q('cd');if(cd&&(now-R.cd0)/1000>3.7&&cd.textContent)cd.textContent='';}
- const m=mob();/* v284: 휴대폰도 원래 이동 조이스틱(mx·my)을 그대로 써요 */const steer=Math.max(-1,Math.min(1,mx+((T.r?1:0)-(T.l?1:0))));
+ const m=mob();/* v287 조작감: 조이스틱은 가운데 미세 조정이 쉽게(곡선), 키보드는 부드럽게 꺾여요 */
+ const kb=(T.r?1:0)-(T.l?1:0),ax=Math.abs(mx)<.08?0:Math.sign(mx)*Math.pow(Math.min(1,(Math.abs(mx)-.08)/.92),1.35);const steer=Math.max(-1,Math.min(1,ax+kb));
  const thr=R.st==='done'?0:(my>.2?1:0),brk=R.st==='done'?1:(my<-.2?1:0);
  const p=me.o.position;const nr=near(p.x,p.z,R.hint);R.hint=nr.i;const off=nr.d>ROAD+.5;
- if(R.boost>0)R.boost-=dt;const vmax=R.boost>0?34:off?10:24;
- if(R.boost>0)R.v+=(vmax-R.v)*Math.min(1,dt*3.2);else if(thr)R.v+=(R.v<vmax?14:-18)*dt;else R.v-=4*dt;
- if(brk)R.v-=30*dt;if(R.v>vmax&&R.boost<=0)R.v=Math.max(vmax,R.v-18*dt);R.v=Math.max(0,R.v);
- const sr=Math.min(1,R.v/7);R.steer+=(steer-R.steer)*Math.min(1,dt*10);
+ if(R.boost>0)R.boost-=dt;const vmax=R.boost>0?34:off?12:24;
+ // 가속 · 브레이크 · 후진 (벽 앞에서 멈춰도 아래로 당기면 뒤로 빠져요)
+ if(R.boost>0)R.v+=(vmax-R.v)*Math.min(1,dt*3.2);
+ else if(thr)R.v+=(R.v<0?24:R.v<vmax?(R.v<10?16:12):-18)*dt;
+ else if(brk)R.v+=(R.v>.3?-30:R.st==='run'?-9:-30)*dt;
+ else R.v-=Math.sign(R.v)*Math.min(Math.abs(R.v),(R.v>0?4:8)*dt);
+ if(R.v>vmax&&R.boost<=0)R.v=Math.max(vmax,R.v-18*dt);R.v=Math.max(R.st==='run'?-7:0,R.v);if(R.st==='done')R.v=Math.max(0,R.v);
+ const sr=Math.max(-1,Math.min(1,R.v/6));R.steer+=(steer-R.steer)*Math.min(1,dt*(kb&&!ax?7:12));
+ // 빠를수록 핸들이 조금 덜 꺾여서 직진이 안정돼요
+ const turn=2.25-.65*Math.min(1,Math.abs(R.v)/24);
  // 드리프트: 누른 채 핸들 → 차는 안쪽으로 더 돌고, 실제 움직이는 방향(mdir)은 늦게 따라와서 옆으로 미끄러져요
  if(R.st==='run'&&!R.dr&&T.d&&R.v>9&&Math.abs(steer)>.3){R.dr=1;R.dsgn=Math.sign(steer);R.dch=0;}
  if(R.dr&&(!T.d||R.v<6||R.st!=='run')){const c=R.dch;R.dr=0;if(R.st==='run'){if(c>=1.6){R.boost=Math.max(R.boost,1.1);msg('🔥 주황 터보!',false,900);}else if(c>=.8){R.boost=Math.max(R.boost,.6);msg('💨 파랑 터보!',false,800);}}}
  if(R.dr){R.dir-=(R.dsgn*.95+R.steer*.6)*2.05*sr*dt;R.v-=2.6*dt;let a=R.dir-R.mdir;a=Math.atan2(Math.sin(a),Math.cos(a));R.mdir+=a*Math.min(1,dt*2.3);R.dch+=dt*(Math.abs(a)>.12?1:.35);if(off)R.dch=Math.max(0,R.dch-dt*2);}
- else{R.dir-=R.steer*1.85*sr*dt*(R.boost>0?.85:1);let a=R.dir-R.mdir;a=Math.atan2(Math.sin(a),Math.cos(a));R.mdir+=a*Math.min(1,dt*12);}
+ else{R.dir-=R.steer*turn*sr*dt*(R.boost>0?.85:1);
+  // 손을 떼면 길 방향으로 살짝 맞춰 줘요 (도로 위 · 앞으로 갈 때만)
+  if(Math.abs(steer)<.05&&R.v>6&&!off&&R.st==='run'){const g=SEG[nr.i],td=Math.atan2(g.dx,g.dz);let e=td-R.dir;e=Math.atan2(Math.sin(e),Math.cos(e));if(Math.abs(e)<.5)R.dir+=e*Math.min(1,dt*1.6);}
+  let a=R.dir-R.mdir;a=Math.atan2(Math.sin(a),Math.cos(a));R.mdir+=a*Math.min(1,dt*14);}
  let nx=p.x+Math.sin(R.mdir)*R.v*dt,nz=p.z+Math.cos(R.mdir)*R.v*dt;
- const n2=near(nx,nz,nr.i);if(n2.d>7.2){/* 길 옆 벽(집터 울타리 앞)에 부딪히면 길 쪽으로 밀어요 */const k=7.2/n2.d;nx=n2.px+(nx-n2.px)*k;nz=n2.pz+(nz-n2.pz)*k;R.v*=.86;if(now-R.bumpT>900){R.bumpT=now;msg('💥 쿵! 길로 돌아가요',true,1000);}}
+ let n2=near(nx,nz,nr.i);
+ if(n2.d>WALL_IN){/* v287 양옆 벽: 벽 안쪽으로 되돌리고, 벽 쪽으로 가던 힘만 살짝 튕겨내요 (벽을 따라 미끄러지며 계속 달릴 수 있어요) */
+  const ox=(nx-n2.px)/n2.d,oz=(nz-n2.pz)/n2.d;nx=n2.px+ox*WALL_IN;nz=n2.pz+oz*WALL_IN;
+  let vx=Math.sin(R.mdir)*R.v,vz=Math.cos(R.mdir)*R.v;const vn=vx*ox+vz*oz;
+  if(vn>0){vx-=(1+.3)*vn*ox;vz-=(1+.3)*vn*oz;const sp=Math.hypot(vx,vz)*.94;const sg=R.v<0?-1:1;R.v=sg*sp;if(sp>.2){const md=Math.atan2(vx*sg,vz*sg);let e=md-R.dir;e=Math.atan2(Math.sin(e),Math.cos(e));R.mdir=md;R.dir+=e*.55;}
+   if(R.dr&&vn>5){R.dr=0;R.dch=0;}if(vn>5&&now-R.bumpT>900){R.bumpT=now;msg('💥 쿵!',true,700);try{H().sfx&&H().sfx('bump');}catch(e){}}}
+  n2=near(nx,nz,n2.i);}
  p.x=nx;p.z=nz;me.dir=R.dir;me.o.rotation.y=R.dir+(R.dr?R.dsgn*.1:0);
  if(R.st==='run'){
   // 진행 · 바퀴
@@ -214,7 +237,7 @@ W.__nkRaceMove=(dt,mx,my)=>{if(R.st!=='count'&&R.st!=='run'&&R.st!=='done')retur
   for(const c of R.coins){if(c.on&&Math.hypot(nx-c.m.position.x,nz-c.m.position.z)<1.5){c.on=false;c.m.visible=false;R.coinN++;R.gauge=Math.min(100,R.gauge+12);try{H().coin&&H().coin();}catch(e){}}}
   R.gauge=Math.min(100,R.gauge+3*dt);
  }
- return {moving:R.v>.3};};
+ return {moving:Math.abs(R.v)>.3};};
 // 카메라: 차 뒤에서 따라가요
 function fxTick(dt){/* 드리프트 연기 · 불꽃 */const Tm=W.THREE,sc=H().scene,me=H().me;if(!Tm||!sc||!me)return;
  if(!R.fxG){R.fxG=new Tm.Group();R.fxG.name='raceFx';sc.add(R.fxG);const g=new Tm.IcosahedronGeometry(.32,0),sg=new Tm.OctahedronGeometry(.13,0);for(let i=0;i<36;i++){const sp=i%3===2;const m=new Tm.Mesh(sp?sg:g,new Tm.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false}));m.visible=false;m.userData={t:0,life:0,sp,vx:0,vy:0,vz:0};R.fxG.add(m);R.fx.push(m);}}
@@ -224,7 +247,7 @@ function fxTick(dt){/* 드리프트 연기 · 불꽃 */const Tm=W.THREE,sc=H().s
 function camTick(dt){try{fxTick(dt);}catch(e){}if(R.st!=='count'&&R.st!=='run'&&R.st!=='done')return;const h=H(),me=h.me;if(!me)return;if(me.tag&&me.tag.material&&me.tag.material.visible)me.tag.material.visible=false;{const k=(R.sc0||1)*SC;if(Math.abs(me.o.scale.x-k)>1e-3)me.o.scale.setScalar(k);}const p=me.o.position;let da=R.dir-R.mdir;da=Math.atan2(Math.sin(da),Math.cos(da));const cdir=R.mdir+da*.35;/* 드리프트 땐 미끄러지는 방향 쪽에서 비스듬히 봐요 */const sx=Math.sin(cdir),sz=Math.cos(cdir);const bk=(R.boost>0?8.8:7.6)*.78,up=(mob()&&innerHeight>innerWidth?4.8:4.0)*.78;
  const want=[p.x-sx*bk,p.y+up,p.z-sz*bk],look=[p.x+sx*7,p.y+1.1,p.z+sz*7];if(!R.camP){R.camP=want.slice();R.camL=look.slice();}const k=Math.min(1,dt*6),kl=Math.min(1,dt*9);
  for(let i=0;i<3;i++){R.camP[i]+=(want[i]-R.camP[i])*k;R.camL[i]+=(look[i]-R.camL[i])*kl;}try{h.setCamOv([...R.camP,...R.camL]);}catch(e){}}
-function hudTick(){if(!hud||(R.st!=='run'&&R.st!=='count'))return;const now=performance.now();if(R.st==='run')q('t').textContent=fmt((now-R.t0)/1000);q('spd').textContent=String(Math.round(R.v*3.6));
+function hudTick(){if(!hud||(R.st!=='run'&&R.st!=='count'))return;const now=performance.now();if(R.st==='run')q('t').textContent=fmt((now-R.t0)/1000);q('spd').textContent=String(Math.round(Math.abs(R.v)*3.6));
  q('gg').style.width=R.gauge.toFixed(0)+'%';q('coin').textContent=String(R.coinN);const b=hud.querySelector('.boost');b.classList.toggle('off',R.gauge<50);b.classList.toggle('on',R.boost>0);
  {const d=q('dft');if(d){const on=!!R.dr;d.classList.toggle('on',on);d.classList.toggle('b1',on&&R.dch>=.8&&R.dch<1.6);d.classList.toggle('b2',on&&R.dch>=1.6);if(on)d.textContent=R.dch>=1.6?'🔥 주황 터보 준비!':R.dch>=.8?'💨 파랑 터보 준비':'🌀 드리프트';}}
  if(now>R.msgT){const m=q('msg');m&&m.classList.remove('on');}
