@@ -74,7 +74,12 @@ function tierOf(f){if(!f||f.sx)return -1;const vr=f.vr?fzVK(f.vr):'';if(vr){cons
 function sellEst(f){if(!f)return 0;try{const p=sellP(f);if(p>=0)return p|0;}catch(e){}return Math.round((f.v|0)*0.6);}
 function resultGhost(a,c){if(!a||!c)return null;const t=tierOf(a);if(t<0||t>=9||tierOf(c)!==t)return null;const r=t+1,F=FI(a.k);if(!F)return null;const cm=Math.max(+a.cm||0,+c.cm||0),g=Math.max(a.g|0,c.g|0),st=r>=5?4:r,vr=r>=5?VK[r-5]:null;let v=0;try{v=Math.round(valueOf(F,cm,g)*(1+.5*st)*(vr?FZV[vr].m:1));}catch(e){v=Math.max(a.v|0,c.v|0)*2;}const nf={k:a.k,cm,g,v,st};if(vr)nf.vr=vr;return nf;}
 function mergeGain(a,c){const nf=resultGhost(a,c);if(!nf)return 0;return sellEst(nf)-sellEst(a)-sellEst(c);}
-function mergeCost(a,c){const table=tableCost(a,c);if(Math.max((a&&a.g)|0,(c&&c.g)|0)<5)return table;try{const nf=resultGhost(a,c);if(!nf)return table;const gain=sellEst(nf)-sellEst(a)-sellEst(c);if(!(gain>0))return table;return Math.max(table,Math.ceil(gain*MB_TX_GAIN/1000)*1000);}catch(e){return table;}}
+/* v284: 합성 비용 완화 — 두 재료 판매가 합의 30%(백 골드 단위 올림), 예전 등급표 값보다 비싸지지 않아요.
+   예) 신화 붕어 ★1 두 마리: 4,000 → 약 400 · 초월 향어 ★1 두 마리: 16,000 → 약 7천. 일반+일반은 그대로 0.
+   초월·슈퍼가 끼고 합성 후 값이 더 커지면(이득) 이득의 1.1배를 받는 규칙은 그대로예요 (돈 복사 방지). */
+const MB_COST_RATE=.3;
+function baseCost(a,c){const table=tableCost(a,c);if(!table)return 0;const v=(sellEst(a)+sellEst(c))*MB_COST_RATE;return Math.min(table,Math.max(100,Math.ceil(v/100)*100));}
+function mergeCost(a,c){const base=baseCost(a,c);if(Math.max((a&&a.g)|0,(c&&c.g)|0)<5)return base;try{const nf=resultGhost(a,c);if(!nf)return base;const gain=sellEst(nf)-sellEst(a)-sellEst(c);if(!(gain>0))return base;return Math.max(base,Math.ceil(gain*MB_TX_GAIN/1000)*1000);}catch(e){return base;}}
 
 function pool(){const M=new Map();try{fzPool().forEach(f=>{if(f&&!f.sx&&FI(f.k)&&tierOf(f)>=0)M.set(f.id,f);});}catch(e){}return M;}
 /* v200: 🪵 합성판 레벨 — 누적 합성 횟수가 늘면 판이 커져요 (Lv.1 5×5 → Lv.2 6×6 → Lv.3 7×7)

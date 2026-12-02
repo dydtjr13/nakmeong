@@ -356,13 +356,15 @@ const ROOM_SLOTS=[
  {id:'f6',t:'floor',p:[-2.555,0,.1],ry:Math.PI/2},{id:'w3',t:'wall',p:[-2.4,2.15,-2.46],ry:0},{id:'f7',t:'floor',p:[1.865,0,1.45],ry:-2.3},
  {id:'f8',t:'floor',p:[.8,0,-2.358],ry:0},{id:'w4',t:'wall',p:[-2.971,2.57,1.1],ry:Math.PI/2},{id:'f9',t:'floor',p:[2.65,.04,1.95],ry:0},
  {id:'f10',t:'floor',p:[2.3,0,.1],ry:0},{id:'w5',t:'wall',p:[-.25,2.62,-2.453],ry:0}];
+/* v284: 집 안을 1.5배 넓혀요 (6×5m → 9×7.5m). 가구 크기는 그대로, 자리만 넓게 퍼져요. 벽에 거는 소품은 벽에서 떨어진 거리 그대로 */
+const ROOM_S=1.5,ROOM_W0=6,ROOM_D0=5;ROOM_SLOTS.forEach(s=>{const p=s.p;if(s.t==='wall'){if(Math.abs(s.ry)<.01){p[2]=-ROOM_D0*ROOM_S/2+(p[2]+ROOM_D0/2);p[0]*=ROOM_S;}else{p[0]=-ROOM_W0*ROOM_S/2+(p[0]+ROOM_W0/2);p[2]*=ROOM_S;}}else{p[0]=+(p[0]*ROOM_S).toFixed(3);p[2]=+(p[2]*ROOM_S).toFixed(3);}});
 const SLOT_OPEN={floor:[3,5,7,9,10],wall:[1,2,3,4,5],yard:[1,2,4,6,8]};
 /* v260 마당 칸 8개 새 자리 (집 몸통·데크·헛간·울타리와 안 겹침, 칸 이름 y1~y8 그대로라 놓은 소품 유지) */const YARD_SLOTS=[[2.2,5.3,-.2],[-2.2,5.3,.2],[4.6,2.6,-.6],[-4.6,2.6,.6],[3.0,2.6,-.5],[-1.4,-3.0,Math.PI],[1.2,-3.0,Math.PI],[0,-3.9,Math.PI]].map((a,i)=>({id:'y'+(i+1),t:'yard',p:[a[0],0,a[1]],ry:a[2]}));
 /* v261 마당도 소품마다 제자리 (사면 알아서 놓여요) — yard5.js: 집 1~5단계 부품·집터 소품·서로 겹침 0 · y8은 빈 자리 */const YARD_FIXED={y1:'lampPost',y2:'smallTree',y3:'flowerBed',y4:'bench',y5:'barrel',y6:'birdbath',y7:'dryRack'};
 function openSlots(list,stage){const c={floor:0,wall:0,yard:0};return list.filter(s=>{c[s.t]++;return c[s.t]<=SLOT_OPEN[s.t][Math.max(1,Math.min(5,stage))-1];});}
 
-function roomShell(b,style){const RW=6,RD=5,WH=3.0;
- b.boxB('logD',RW+.3,.3,RD+.3,0,-.36,0);const n=12;for(let i=0;i<n;i++)b.box(i%2?'plank':'plankD',RW,.06,RD/n-.02,0,-.03,-RD/2+(i+.5)*RD/n);
+function roomShell(b,style){const RW=ROOM_W0*ROOM_S,RD=ROOM_D0*ROOM_S,WH=3.0;
+ b.boxB('logD',RW+.3,.3,RD+.3,0,-.36,0);const n=18;for(let i=0;i<n;i++)b.box(i%2?'plank':'plankD',RW,.06,RD/n-.02,0,-.03,-RD/2+(i+.5)*RD/n);
  if(style==='A'){const r=.19,st=.37;for(let i=0;i<8;i++){const y=r+i*st;b.cyl(i%2?'logL':'logD',r,r,RW+.4,8,0,y,-RD/2-.15,0,0,Math.PI/2);b.cyl(i%2?'logD':'logL',r,r,RD+.3,8,-RW/2-.15,y+st/2,0,Math.PI/2,0,0);b.cyl('logE',r*.7,r*.7,RD+.34,8,-RW/2-.15,y+st/2,0,Math.PI/2,0,0);}}
  else{const wc={B:'cream',C:'skyw',D:'stem'}[style]||'cream',lc={B:'shutT',C:'plankG',D:'stemD'}[style]||'plank';
   b.boxB(wc,RW+.3,WH,.3,0,0,-RD/2-.15);b.boxB(wc,.3,WH,RD,-RW/2-.15,0,0);b.boxB(lc,RW,.9,.05,0,0,-RD/2+.02);b.boxB(lc,.05,.9,RD,-RW/2+.02,0,0);b.box('white',RW,.07,.08,0,.92,-RD/2+.03);b.box('white',.08,.07,RD,-RW/2+.03,.92,0);}
@@ -385,7 +387,7 @@ function glowMaterial(T){if(GM)return GM;const A=atlas(T);GM=new T.ShaderMateria
 const CACHE={};
 function houseGeo(T,style,stage){const k=style+stage;if(CACHE[k])return CACHE[k];const b=Builder(T);STYLES[style].fn(b,stage);return CACHE[k]=b.done();}
 
-const NK_HOUSE={PAL,STYLES,ITEMS,ROOM_SLOTS,ROOM_FIXED,YARD_SLOTS,YARD_FIXED,SLOT_OPEN,PROF,K,atlas,Builder,
+const NK_HOUSE={ROOM_S,ROOM_W:ROOM_W0*ROOM_S,ROOM_D:ROOM_D0*ROOM_S,PAL,STYLES,ITEMS,ROOM_SLOTS,ROOM_FIXED,YARD_SLOTS,YARD_FIXED,SLOT_OPEN,PROF,K,atlas,Builder,
  // 집 1채: style 'A'|'B'|'C'|'D', stage 1~5, yard {y1:'bench',...} (마당 꾸미기는 같은 메시에 병합)
  build(T,o){o=o||{};const style=o.style||'A',stage=Math.max(1,Math.min(5,o.stage|0||1));let res;
   const yard=o.yard&&Object.keys(o.yard).length?o.yard:null;
