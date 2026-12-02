@@ -586,7 +586,7 @@ function boot(){GC.cam=G('cam');GC.scene=G('scene');mkTex();PG=new T.PlaneGeomet
  const cv=G('R')&&G('R').domElement||$('world');(cv||document).addEventListener('pointerdown',onDown,{passive:true});(cv||document).addEventListener('pointerup',onUp,{passive:true});
  try{G('FHOOK').push(()=>{try{frame();}catch(e){if(!frame._e){frame._e=1;console.warn('[farm] frame',e);}}});}catch(e){setInterval(frame,33);}
  /* v259: 섬 반짝임(깊이 겹침) — 카메라가 높을수록 앞 자르기 면(near)을 멀리 둬서 깊이 정밀도를 올려요. 걸을 때 0.3 안팎, 하늘 탈것 45m에서 2.3 (0.1이면 먼 바닥 층이 서로 번갈아 보였어요) */
- try{G('FHOOK').push(()=>{try{const cam=G('cam');if(!cam||cam.position.x>-500)return;const n=Math.max(.1,Math.min(2.5,(cam.position.y-.1)*.05));if(Math.abs(n-cam.near)>cam.near*.06){cam.near=n;cam.updateProjectionMatrix();}}catch(e){}});}catch(e){}
+ try{G('FHOOK').push(()=>{try{const cam=G('cam');if(!cam||cam.position.x>-500)return;/* v284: 걸을 때 near 를 조금 더 멀리(0.35~) · 15% 넘게 바뀔 때만 바꿔서 이동 중 텃밭·바닥이 반짝이지 않게 */const n=Math.max(.35,Math.min(3,(cam.position.y-.1)*.07));if(Math.abs(n-cam.near)>cam.near*.15){cam.near=n;cam.updateProjectionMatrix();}}catch(e){}});}catch(e){}
  /* v260 섬 하늘 그라데이션 돔 + 바다 깊이 그라데이션 (시안 그대로) — 색은 그때그때 하늘색(낮·노을·밤)에서 만들어요. 바다는 정점 1개짜리 평면 + 픽셀 계산이라 가벼워요 */
  try{const SK={};const T3=W.THREE;const c0=new T3.Color(),c1=new T3.Color(),hsl={h:0,s:0,l:0};
   G('FHOOK').push(()=>{try{const cam=G('cam'),sc=G('scene');if(!cam||!sc)return;const on=cam.position.x<-500;

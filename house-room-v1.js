@@ -14,8 +14,9 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const HS=()=>W.NK_HSTAGE,FU=()=>W.NK_FARM_UI;
 // 실내 칸
 const anchor=lot=>{const i=Math.max(1,Math.min(50,lot|0))-1;return [-885+(i%25)*9.6,104+((i/25)|0)*16];};
-const lotAt=(x,z)=>{const r=Math.abs(z-104)<4?0:Math.abs(z-120)<4?1:-1;if(r<0)return 0;const c=Math.round((x+885)/9.6);if(c<0||c>24)return 0;const lot=r*25+c+1;const [ax,az]=anchor(lot);return Math.abs(x-ax)<3.4&&Math.abs(z-az)<3.0?lot:0;};
-const FY=.1,RX=2.7,RZ0=-2.2,RZ1=2.32,SPAWN=[0,1.45];
+const lotAt=(x,z)=>{const r=Math.abs(z-104)<4?0:Math.abs(z-120)<4?1:-1;if(r<0)return 0;const c=Math.round((x+885)/9.6);if(c<0||c>24)return 0;const lot=r*25+c+1;const [ax,az]=anchor(lot);return Math.abs(x-ax)<Math.min(4.75,RWH+.4)&&Math.abs(z-az)<RDH+.5?lot:0;};
+/* v284: 방이 1.5배 (9×7.5m) — 걷는 범위·문 매트·카메라도 같이 */const RWH=((W.NK_HOUSE&&W.NK_HOUSE.ROOM_W)||6)/2,RDH=((W.NK_HOUSE&&W.NK_HOUSE.ROOM_D)||5)/2;
+const FY=.1,RX=RWH-.3,RZ0=-RDH+.3,RZ1=RDH-.18,SPAWN=[0,RDH*.58];
 const R={in:false,lot:0,host:true,owner:'',st:1,deco:{},root:null,room:null,key:'',boxes:[],hid:[],t:0,mat:0,busy:false,door:null,doorHit:null};
 const doorLocal=st=>[0,(st>=2?3.25:1.75)+.95];
 function myDoor(){const h=HS();const g=h&&h.MY&&h.MY.g;if(!g)return null;const st=(h.H()||{}).st|0;const d=doorLocal(st);const v=new THREE.Vector3(d[0],0,d[1]);g.localToWorld(v);return [v.x,v.z,g.rotation.y];}
@@ -33,12 +34,12 @@ function walk(x,z){if(!R.in)return true;try{if(HS()&&HS().open_)return false;}ca
 function y(wx,wz){return lotAt(wx,wz)?FY:null;}
 // 방 만들기
 function mkRoom(){const T=THREE,N=W.NK_HOUSE;const root=new T.Group();root.name='houseRoom';const [ax,az]=anchor(R.lot);root.position.set(ax,0,az);
- const bg=new T.Mesh(new T.BoxGeometry(70,34,70),new T.MeshBasicMaterial({color:'#3a2c26',side:T.BackSide,fog:false}));bg.position.y=12;root.add(bg);
- const fl=new T.Mesh(new T.CircleGeometry(34,40),new T.MeshBasicMaterial({color:'#4a3830',fog:false}));fl.rotation.x=-Math.PI/2;fl.position.y=.03;fl.renderOrder=-4;root.add(fl);/* 바다(y 0)보다 위 — 바다가 방 둘레로 비치지 않게 */
- const L=new T.PointLight('#ffd9a0',.9,13,1.6);L.position.set(.4,FY+2.8,.6);root.add(L);
+ /* v284: 방이 넓어져 카메라가 멀어졌어요 — 배경 상자·바닥을 넓혀 바다가 틈으로 보이지 않게 */const bg=new T.Mesh(new T.BoxGeometry(90,40,90),new T.MeshBasicMaterial({color:'#3a2c26',side:T.BackSide,fog:false}));bg.position.y=15;root.add(bg);
+ const fl=new T.Mesh(new T.PlaneGeometry(90,90),new T.MeshBasicMaterial({color:'#4a3830',fog:false}));fl.rotation.x=-Math.PI/2;fl.position.y=.03;fl.renderOrder=-4;root.add(fl);/* 바다(y 0)보다 위 — 바다가 방 둘레로 비치지 않게 */
+ const L=new T.PointLight('#ffd9a0',.9,17,1.6);L.position.set(.4,FY+2.8,.6);root.add(L);const L2=new T.PointLight('#ffd9a0',.55,12,1.6);L2.position.set(-RWH*.55,FY+2.6,-RDH*.4);root.add(L2);
  // 문 매트 (앞쪽 가운데)
  const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle='#a64a3a';x.fillRect(0,0,256,128);x.strokeStyle='#e8c995';x.lineWidth=8;x.strokeRect(10,10,236,108);x.fillStyle='#fff3dc';x.font='bold 40px sans-serif';x.textAlign='center';x.fillText('🚪 나가기',128,80);
- const mt=new T.CanvasTexture(c);mt.encoding=T.sRGBEncoding;const mat=new T.Mesh(new T.PlaneGeometry(1.15,.58),new T.MeshStandardMaterial({map:mt,roughness:.9}));mat.rotation.x=-Math.PI/2;mat.position.set(0,FY+.012,2.28);root.add(mat);
+ const mt=new T.CanvasTexture(c);mt.encoding=T.sRGBEncoding;const mat=new T.Mesh(new T.PlaneGeometry(1.15,.58),new T.MeshStandardMaterial({map:mt,roughness:.9}));mat.rotation.x=-Math.PI/2;mat.position.set(0,FY+.012,RDH-.22);root.add(mat);
  G('scene').add(root);return root;}
 function buildFurn(){const N=W.NK_HOUSE;if(R.room){R.root.remove(R.room);R.room.traverse(o=>{if(o.geometry&&o.geometry!==N._shared)try{o.geometry.dispose();}catch(e){}});R.room=null;}
  const B=N.buildRoom(THREE,{style:'A',stage:R.st,deco:R.deco,mode:'merge'});const g=B.group;g.position.y=FY;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});R.root.add(g);R.room=g;R.boxes=furnBoxes(R.st,R.deco);R.key=R.st+JSON.stringify(R.deco);}
@@ -66,9 +67,9 @@ function exit(silent){if(!R.in||R.busy)return;R.busy=true;fade(()=>{hideOut(fals
 const cv={};function frame(dt){if(!R.in||R.busy)return;const me=G('me');if(!me)return;R.t+=dt||.016;const p=me.o.position,[ax,az]=anchor(R.lot);
  /* 혹시 칸 밖으로 나갔으면 가운데로 */if(!isFinite(p.x)||!isFinite(p.z)||Math.abs(p.x-ax)>RX+1||p.z-az<RZ0-1||p.z-az>RZ1+1){p.x=ax+SPAWN[0];p.z=az+SPAWN[1];}
  p.y=Math.max(p.y,FY);
- const port=innerHeight>innerWidth,k=port?1.8:1,f=port?.25:.45,tx=ax+(p.x-ax)*f+(port?.25:0),tz=az+(p.z-az)*f*.9-.1,d=8.2*k;
+ const port=innerHeight>innerWidth,k=(port?1.8:1)*1.28,f=port?.4:.6,tx=ax+(p.x-ax)*f+(port?.25:0),tz=az+(p.z-az)*f*.9-.1,d=8.2*k;
  const want=[tx+d*.6,FY+d*(port?.86:.74),tz+d*.86,tx,FY+.85,tz];if(!cv.c)cv.c=want.slice();else{const a=Math.min(1,(dt||.016)*4);for(let i=0;i<6;i++)cv.c[i]+=(want[i]-cv.c[i])*a;}try{G('setCamOv')(cv.c.slice());}catch(e){}
- const onMat=R.t>1&&Math.abs(p.x-ax)<.62&&p.z-az>2.02;R.mat=onMat?R.mat+(dt||.016):0;if(R.mat>.3){exit();return;}
+ const onMat=R.t>1&&Math.abs(p.x-ax)<.62&&p.z-az>RDH-.48;R.mat=onMat?R.mat+(dt||.016):0;if(R.mat>.3){exit();return;}
  if(R.host){const hh=HS()&&HS().H();if(hh){const key=(hh.st|0)+JSON.stringify(hh.deco||{});if(key!==R.key){R.st=hh.st|0;R.deco=Object.assign({},hh.deco||{});buildFurn();}}}
  {const nw=performance.now();if(nw-(R._u||0)>700){R._u=nw;ui();}}/* v282: 느린 기기에서도 사람 수가 늦지 않게 (시계 기준) */}
 // 다른 유저: 집 안에 있는 사람은 같은 집 안에서만 보여요 (밖에선 바다 위에 서 있는 것처럼 보이지 않게)
