@@ -5530,7 +5530,10 @@ function pasReq(id,pn,ok){const r=remotes.get(id);if(!r)return;const RT=window.N
 function pasAskUI(){let box=$('pasAskQ');if(!PASK.size){if(box)box.remove();return;}if(!box){box=document.createElement('div');box.id='pasAskQ';document.body.appendChild(box);
   box.addEventListener('click',e=>{const b=e.target.closest('button[data-pk]');if(!b)return;e.stopPropagation();pasAnswer(b.dataset.id,b.dataset.pk==='ok');});}
  const vn=(()=>{const k=vehBase(VW.mk||'');return k==='yacht'?'요트':k==='cat'?'카타마란':/^taxi/.test(k)?'택시':k==='hyper'?'하이퍼카':k==='tfx'?'로봇카':'자동차';})();
- box.innerHTML=[...PASK.entries()].slice(0,3).map(([id,q])=>{const left=Math.max(0,Math.ceil((PREQ_MS-(Date.now()-q.t))/1000));return `<div class="pq"><div class="tx">🙋 <b>${escRT(q.nm)}</b>님이 내 ${vn}에 타고 싶어 해요 <small>${left}초</small></div><div class="bt"><button type="button" class="ok" data-pk="ok" data-id="${escRT(id)}">태우기</button><button type="button" data-pk="no" data-id="${escRT(id)}">거절</button></div></div>`;}).join('');}
+ const L=[...PASK.entries()].slice(0,3),key=L.map(([id])=>id).join('|')+'#'+vn;const sec=q=>Math.max(0,Math.ceil((PREQ_MS-(Date.now()-q.t))/1000));
+ /* t195: 카드는 요청이 바뀔 때만 새로 그리고, 남은 초만 바꿔요 — 매번 새로 그리면 누르는 순간 버튼이 바뀌어 「태우기」가 안 눌려요 */
+ if(box.dataset.k!==key){box.dataset.k=key;box.innerHTML=L.map(([id,q])=>`<div class="pq"><div class="tx">🙋 <b>${escRT(q.nm)}</b>님이 내 ${vn}에 타고 싶어 해요 <small>${sec(q)}초</small></div><div class="bt"><button type="button" class="ok" data-pk="ok" data-id="${escRT(id)}">태우기</button><button type="button" data-pk="no" data-id="${escRT(id)}">거절</button></div></div>`).join('');}
+ else{const sm=box.querySelectorAll('.pq small');L.forEach(([id,q],i)=>{const t=sec(q)+'초';if(sm[i]&&sm[i].textContent!==t)sm[i].textContent=t;});}}
 function pasAnswer(id,yes){const q=PASK.get(id);if(!q)return;PASK.delete(id);const key=String(id).slice(0,7);
  if(yes){const cap=VW.me?Math.max(1,seatCap(VW.me)):1;if(!VW.me||!S.vehRide||!vehPas(VW.mk)){miniToast('지금은 태울 수 없어요',1400);PREJ.set(key,Date.now());}else if(PACC.size>=cap){miniToast('자리가 다 찼어요',1400);PREJ.set(key,Date.now());}else{PACC.set(key,{t:Date.now(),s:0,id});miniToast(`🙋 ${escRT(q.nm)}님을 태워요`,1400);}}
  else{PREJ.set(key,Date.now());miniToast(`🙅 ${escRT(q.nm)}님의 탑승 요청을 거절했어요`,1400);}pasAskUI();}
