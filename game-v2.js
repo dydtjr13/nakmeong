@@ -6327,7 +6327,7 @@ addEventListener('nk-rt-pk',e=>{const m=e.detail||{};const k=String(m.k||'');if(
 const BSPOT={i:-1,boat:1,ca:1,sa:0,tip:{x:0,z:0}};
 /* v183: 🐢 거북이가 물 위에 있으면 배처럼 낚시할 수 있어요 */const bOK=()=>boatNow()||pasBoat()||!!(window.__nkTurNow&&__nkTurNow()&&me&&NK89.turtle&&NK89.turtle.turWater(me.o.position.x,me.o.position.z));
 /* t195: 요트·카타마란 옆자리에 탄 손님도 배 위에서 낚시해요 (배가 움직이면 줄을 감아요) */function pasBoat(){if(!VPAS.id)return false;const e=VW.peers.get(VPAS.id);return !!(e&&e.g&&e.g.userData&&e.g.userData.boat);}window.__nkPasBoat=pasBoat;
-FHOOK.push(()=>{try{if(VPAS.id&&fishing.state!=='off'&&fishing.d===BSPOT&&me){const d=Math.hypot(me.o.position.x-castTo.x,me.o.position.z-castTo.z);if(d>9){endFish();miniToast('🛥 배가 움직여서 낚싯줄을 감았어요',1600);}}}catch(e){}});
+FHOOK.push(()=>{try{if(VPAS.id&&fishing.state!=='off'&&fishing.d===BSPOT&&me){/* 던질 때 배 자리를 기억하고, 배가 3m 넘게 움직이면 줄을 감아요 */const e=VW.peers.get(VPAS.id),g=e&&e.g;if(!g)return;const q=g.position;if(!fishing.pb)fishing.pb={x:q.x,z:q.z};else if(Math.hypot(q.x-fishing.pb.x,q.z-fishing.pb.z)>3){endFish();miniToast('🛥 배가 움직여서 낚싯줄을 감았어요',1600);}}}catch(e){}});
 window.__nkBoatSpot=function(){try{if(PREV||!me)return null;if(fishing.state!=='off'&&fishing.boatF&&!bOK()){endFish();return null;}if(!bOK())return null;const p=me.o.position;if(window.__nkSeaF&&!window.__nkSeaF(p.x,p.z))return null;BSPOT.tip.x=p.x;BSPOT.tip.z=p.z;return BSPOT;}catch(e){return null;}};
 FHOOK.push(()=>{try{if(fishing.state==='cast'&&fishing.d===BSPOT&&!fishing.boatF){fishing.boatF=1;const p=me.o.position,a0=me.dir||0;let hit=null;
  for(const da of [0,.5,-.5,1,-1,1.6,-1.6,2.4,-2.4,Math.PI]){for(const L of [4.5,3.5,2.6]){const a=a0+da,x=p.x+Math.sin(a)*L,z=p.z+Math.cos(a)*L;if(boatWater(x,z)){hit=[x,z];break;}}if(hit)break;}
