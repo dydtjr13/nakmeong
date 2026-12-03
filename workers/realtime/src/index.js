@@ -1247,7 +1247,7 @@ export class LakeRoom extends DurableObject {
     }
     // v79: '운영자'·'관리자' 칭호는 진짜 운영자·관리자만 달 수 있어요
     if (play.tt && typeof play.tt === "object" && !prev.admin && !helloAdmin && !prev.op && /운영자|관리자|gm/i.test(String(play.tt.n || ""))) play = Object.assign({}, play, { tt: null });
-    const others = this.readyOthers(ws).map((a) => ({ id: a.id, seatKey: a.seatKey }));
+    const others = this.readyOthers(ws).map((a) => ({ id: a.id, seatKey: a.seatKey, ex: a.ex || null }));
     const next = reduce(prev, play, Date.now(), others);
     if (next.drop) return;
     if (play.cid) next.att.cid = play.cid;
