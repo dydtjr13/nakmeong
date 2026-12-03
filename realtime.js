@@ -270,11 +270,6 @@
       try { dispatchEvent(new CustomEvent("nk-rt-mbr", { detail: m })); } catch (e) { /* ignore */ }
       return true;
     }
-    // v294: 👥 친구 요청·수락·💬 귓속말 알림
-    if (m.t === "fr") {
-      try { dispatchEvent(new CustomEvent("nk-rt-fr", { detail: m })); } catch (e) { /* ignore */ }
-      return true;
-    }
     if (m.t === "spam" || m.t === "reportRes" || m.t === "staffAddRes") {
       try { dispatchEvent(new CustomEvent("nk-rt-" + m.t.toLowerCase(), { detail: m })); } catch (e) { /* ignore */ }
       return true;
@@ -688,8 +683,6 @@
   RT.dropAdminKeep = function () { keepSet(""); };
   RT.isAdmin = function () { return !!RT.admin; };
   RT.chat = function (text) { if (RT.mode === "on") send({ t: "chat", text: String(text || "").slice(0, 80) }); };
-  // v294: 👥 친구 — 게시판 API 가 준 내 계정 표를 이 연결에 알려요 (위치·귓속말 알림 받기)
-  RT.frKey = function (tok) { if (RT.mode === "on" && tok) { send({ t: "fk", tok: String(tok) }); return true; } return false; };
   RT.like = function (to) { if (RT.mode === "on" && to) send({ t: "like", to: String(to) }); };
   // v93: 프로필·어항 엿보기
   RT.peek = function (to, k) { if (RT.mode === "on" && to) send({ t: "pk", to: String(to), k: k || "prof" }); };

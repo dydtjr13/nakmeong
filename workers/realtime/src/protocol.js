@@ -1552,8 +1552,6 @@ export function parseClient(raw) {
   if (msg.t === "ping") return { t: "ping" };
   // v93: 프로필·어항 엿보기
   // v119: 🚕 택시 요금 요청(tx + 금액) · 답은 {ok, why}만
-  // v294: 👥 친구 — 게시판 API 가 서명한 내 친구 id 표 (확인은 index.js)
-  if (msg.t === "fk") return typeof msg.tok === "string" && msg.tok.length <= 800 ? { t: "fk", tok: msg.tok } : null;
   if (msg.t === "pk") { const to = cleanId(msg.to, 40); return to ? { t: "pk", to, k: peekKey(msg.k) } : null; }
   if (msg.t === "pka") { const to = cleanId(msg.to, 40); if (!to) return null; const k = peekKey(msg.k); if (k.startsWith("tx")) { const d = msg.d && typeof msg.d === "object" ? msg.d : {}; return { t: "pka", to, k, d: { ok: d.ok ? 1 : 0, ...(d.why === "fare" ? { why: "fare" } : {}) } }; } return { t: "pka", to, k, d: cleanPeek(msg.d) }; }
   // v55: 초성·밸런스 게임

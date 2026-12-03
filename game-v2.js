@@ -6654,7 +6654,7 @@ mkWish({m:'moon',style:'B',needM:1,j:['을','은','으로'],btn:'wishBtnM',ic:'�
    - 밖에는 ☰ 목록 버튼 하나만 (늘 맨 오른쪽) · 시간 바꾸기 버튼은 유저 설정이 아니라서 숨겨요
    - 나머지(합성·모험·도감·사진첩 / 게시판·가이드북·홈페이지 / 작은 창·저장·설정 / 후원)는 묶음별로 목록 안에 */
 (function(){if(window.NK_PREV)return;
- const G=[['놀이 · 모으기',['bFuse','bAdv','bDex','bShots','bMs','bFriend','bVb']],['소식 · 도움',['bBoard','bGuide','bSite']],['설정',['bPip','bSave','bSet','bOpM']],['',['bDon']]];
+ const G=[['놀이 · 모으기',['bFuse','bAdv','bDex','bShots','bMs','bVb']],['소식 · 도움',['bBoard','bGuide','bSite']],['설정',['bPip','bSave','bSet','bOpM']],['',['bDon']]];
  const css=document.createElement('style');css.textContent=`#mSys #bTime{display:none!important}
 #mDrop51>.mh{font-size:11px;font-weight:800;color:#8a7f86;letter-spacing:.05em;padding:8px 12px 2px;white-space:nowrap}
 #mDrop51>.mh:empty{height:1px;padding:0;margin:4px 8px;background:#eadfce}
@@ -9094,7 +9094,6 @@ window.NK_NPC={open:npcOpen,close:npcClose,find:npcFind,fish:npcFishHits,line:np
  get yaw(){return yaw;},get pitch(){return pitch;},get dist(){return dist;},setCamOv:v=>{camOverride=v;},get camOv(){return camOverride;},
  setYaw:v=>{yaw=v;},setCam:(p,d)=>{if(Number.isFinite(p))pitch=p;if(Number.isFinite(d)){dist=d;distT=null;}},wrapWalk:f=>{walk=f(walk);},flying:()=>{try{return flyNow();}catch(e){return false;}},/* v283: 하우징 섬에서 날고 있으면 집·나무에 막히지 않게 */wrapBoxFx:f=>{boxFx=f(boxFx);},/* v255 집 */cloud:()=>{try{return cloudSave(true);}catch(e){return null;}},boxAdd:t=>{S.boxes.push(t);S.newBox=(S.newBox||0)+1;try{updBagBadge();}catch(e){}},alertBox:(h,ok)=>alertBox(h,ok),openM:id=>openM(id),closeM:id=>closeM(id),/* v256 요리 */FI:k=>FI(k),GR:g=>GR(g),openFood:()=>{bagTab='food';S.newFood=0;openBag('bag');},updBag:()=>{try{updBagBadge();}catch(e){}}};
 /* v255: 집 효과 확인용 (로컬 개발 서버에서만 — 라이브에는 없어요) */if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname)){const _t=f=>{try{return f();}catch(e){return 'ERR:'+e.message;}};window.__nkHXT={day:()=>_t(()=>{try{localStorage.removeItem('nk_sched_cache');}catch(e){}pinAuto(false);pinTime(.12);S.wxOv='clear';S.__wx='clear';return 1;}),cap:()=>_t(()=>cap()),tankB:()=>_t(()=>lvTankBonus()),foodMax:()=>_t(()=>ckFoodMax()),xpCatch:(f,F)=>_t(()=>xpCatch(f,F,false)),catchFish:()=>_t(()=>catchFish()),ckEat:id=>_t(()=>ckEat(id)),ckS:()=>_t(()=>ckS()),FI:k=>FI(k),myLv:()=>myLv(),bc:()=>_t(()=>boxEarlyMul()*stEff('box')*SYS.mods(D,S,rod(),bait()).box*(S.autoFish?D.AUTO.boxMul:1)*(V14?V14.fx.boxMul():1)*(V14?V14.evMul().box:1))};}
-/* v294: 👥 친구·귓속말(friends-v294.js)이 쓰는 다리 — 저장 코드·캐릭터 그림·서버 이동 */try{Object.defineProperties(window.__nkHF,{KINDS:{get:()=>KINDS},SV:{get:()=>SV},mapLeave:{get:()=>mapLeave},escRT:{get:()=>escRT}});}catch(e){}
 /* v182 🧪 관리자 › 테스트 기능 — 시안 C: 켜진 것/전체 · 분류 · 끄기/나만/모두에게 · 정식 기능으로 (세부 설정 상자와 예전 목록은 아래 접기 안에 그대로) */
 {const LC={f:'on',c:'',q:'',open:{}};
  const CATS=[['first','처음 유저','#5b3fa6',/처음|가이드|튜토|tut|guide|wel|할아버지/i],['veh','탈것 · 펫','#2e7a46',/탈것|펫|veh|pet|turtle|거북|boats|배 |요트|ufo/i],['tank','어항 · 합성 · 요리','#8a6510',/어항|합성|요리|음식|tank|fuse|정수|cook/i],['map','맵 · 날씨','#2f7a8a',/맵|날씨|운하|달 |하늘|map|wx|sea|moon|sky|눈|비 |오로라|연등/i],['fish','낚시','#b5532a',/낚시|미끼|낚싯대|rod|bait|입질|챔질|reel/i],['ui','화면 · 메뉴','#2f5b9a',/화면|메뉴|ui|hud|버튼|창|채팅|카드|lay/i]];
