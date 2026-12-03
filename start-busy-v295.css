@@ -1,0 +1,12 @@
+/* v295: 시작하기를 누르면 바로 반응해요 — 눌린 모습 + 도는 찌 + 「불러오는 중…」 (기존 주황 버튼 색 그대로) */
+#stV2 .sx2go.sx2busy,#stV2 .sx2go.sx2busy:disabled{opacity:1;display:flex;align-items:center;justify-content:center;gap:10px;background:#e98a50;box-shadow:0 1px 0 #c96a33;transform:translateY(3px);cursor:progress}
+#stV2 .sx2go.sx2busy span{overflow:hidden;text-overflow:ellipsis}
+.sx2spin,#go.nkBusy::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;box-sizing:border-box;animation:nkSpin .8s linear infinite;will-change:transform}
+#stV2 .sx2ldp{margin:8px 0 0;text-align:center;font-size:12.5px;font-weight:700;color:#9a8f86;white-space:nowrap;animation:nkLdp 1.4s ease-in-out infinite alternate}
+#stV2 .sx2busyC .sx2bk,#stV2 .sx2busyC .sx2ch,#stV2 .sx2busyC .sx2more{pointer-events:none}
+#stV2 .sx2busyC .sx2grid{opacity:.6;transition:opacity .2s}
+#go.nkBusy{display:inline-flex;align-items:center;justify-content:center;gap:9px;transform:translateY(2px);filter:saturate(.9);cursor:progress;pointer-events:none}
+@keyframes nkSpin{to{transform:rotate(360deg)}}
+@keyframes nkLdp{from{opacity:.55}to{opacity:1}}
+/* 처음 연 브라우저: 게임 파일을 받는 동안 「인터넷이 느려요」 대신 더 빨리(2.5초) 부드러운 안내 */
+html #start.sx2pre.sx2slow::after{content:"🎣 낚시터 불러오는 중…"}
