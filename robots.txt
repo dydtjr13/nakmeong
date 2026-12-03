@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
 
+# 검색에 올릴 필요 없는 개발·기록 문서
+Disallow: /docs/
+
 Sitemap: https://fishcozy.com/sitemap.xml
