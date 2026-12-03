@@ -2246,7 +2246,7 @@ const LAB=[
  {k:'hudSt',n:'💎 상단 상태바 강화석 표시',d:'골드 오른쪽에 강화석 개수를 같은 크기로 표시해요',scope:'me',o:[['old','기존 (강화석 없음)'],['H1','H1 한 줄 균등'],['H3','H3 컴팩트 링'],['H4','H4 알약 묶음']]},
  {k:'mapSt',n:'🗺 맵 시안',d:'데크·오리·상점·쉼터는 그대로 두고 주변 풍경만 바뀌어요. 기본은 🎄 눈 내리는 성탄 마을이에요. 🎄·🌻 시안은 시간(낮·노을·밤)과 날씨(눈·비·폭풍)에 따라 불빛·눈·바람이 바뀌고, 처음 고를 때 풍경을 따로 불러와요. 세부(구조물·디테일·밝기)는 설정 › 화면에서 조절해요',scope:'me',o:[['X','🎄 눈 내리는 성탄 마을 (기본)'],['old','기존'],['A','A 포근한 호숫가'],['B','B 숲속 비밀 호수'],['C','C 바닷가 항구'],['XM','🎄 성탄 아침 햇살'],['GB','🌻 황금빛 노을 보리밭']]},
  {k:'mobPerf',n:'📱 모바일 자동 화질',d:'휴대폰에서 1.5초마다 FPS를 재서 느리면 해상도를 조금씩 낮추고(최소 1배) 넉넉하면 다시 올려요. 운하에만 있던 기능을 호숫가·달에도 켜요. 휴대폰 「선명하게」는 최대 2배로 시작해요 (새로고침 후)',scope:'all',o:[['on','켜기 (기본)'],['off','끄기 (예전처럼)']]},
- {k:'tfxA',n:'🤖 트랜스 로봇카 새 모습',d:'트랜스 로봇카가 힉스필드로 만든 3D 모델로 바뀌어요. 달릴 땐 빨강·크림 투톤의 동글동글한 소형차(전조등 눈), 멈추면 반짝이며 빙글 돌아 낚싯대를 든 로봇으로 변신해요. 골드·스텔스 색도 같은 모델이에요. 끄면 예전 모습',scope:'all',o:[['off','끄기 (예전 모습)'],['on','켜기 (새 모습)']]},
+ {k:'tfxA',n:'🤖 트랜스 로봇카 새 모습',d:'트랜스 로봇카가 힉스필드로 만든 3D 모델로 바뀌어요. 달릴 땐 빨강·크림 투톤 소형차(가끔 눈을 깜빡여요), 멈추면 바퀴·문·보닛·앞부분이 하나씩 날아가 다리→허리→가슴→팔→머리 순서로 맞춰지며 낚싯대를 든 로봇으로 변신해요. 로봇 얼굴 화면은 가끔 표정이 바뀌어요. 끄면 예전 모습',scope:'all',o:[['off','끄기 (예전 모습)'],['on','켜기 (새 모습)']]},
  {k:'tfxPlus',n:'🤖 트랜스 로봇카 로봇 다듬기',d:'트랜스 로봇카가 로봇으로 변신하면 헬멧 머리(빛나는 눈 띠·볏·안테나)·어깨 장갑·주먹·가슴 빛 코어·허리띠·무릎 장갑·발·등 추진기가 나타나요. 자동차 모습은 그대로예요. 끄면 예전 로봇',scope:'all',o:[['on','켜기 (기본)'],['off','끄기 (예전처럼)']]},
  {k:'notiB',n:'📱 모바일 알림 B안',d:'휴대폰에서 짧은 알림(골드·입질·잡은 물고기·작은 알림)은 내 캐릭터 머리 위에 떠올랐다 사라지고, 업적·목표·5성 소식은 위쪽 카드로 하나씩 보여 줘요 (카드가 뜨는 동안 할아버지 말풍선은 잠깐 접혀요). 끄면 예전 알림 자리',scope:'all',o:[['on','켜기 (기본)'],['off','끄기 (예전처럼)']]},
  {k:'shopRide',n:'🎬 상점 탈것 타 보기 미리보기',d:'상점 › 🚗 탈것에서 탈것을 고르면 큰 그림 칸에 내 캐릭터가 타고 있는 모습이 3D로 돌아가요. 빨아들이기·부스터·미사일·바다로 헤엄·여럿이 타기·변신도 보여 줘요',scope:'all',o:[['off','끄기 (기본)'],['adm','관리자만 (미리 보기)'],['on','모두 켜기']]},{k:'pearlSale',n:'💎 진주 상품 판매',d:'진주 충전(진주 상점)과 진주로 사는 탈것을 팔지, 「업데이트 예정」으로 막아 둘지 정해요. 이미 가진 탈것·색은 그대로 써요',scope:'all',o:[['soon','업데이트 예정 (기본)'],['on','판매하기']]},{k:'race',n:'🏁 하우징 섬 레이싱 (기록 도전)',d:'하우징 섬 고리길을 3바퀴 달려 기록을 재요. 섬 오른쪽 「🏁 레이싱」 버튼으로 시작해요. 관리자만: 운영자 계정에만 보여요',scope:'all',o:[['off','끄기'],['adm','관리자만 (미리 보기)'],['on','모두 켜기']]},{k:'npcHelp',n:'💁 안내원 NPC',d:'호숫가 상점 옆과 하우징 섬 광장에 안내원 소라가 서 있어요. 이름표를 누르면 자주 묻는 질문에 답해요 (질문 목록: npc-faq-v283.js)',scope:'all',o:[['off','끄기'],['adm','관리자만 (미리 보기)'],['on','모두 켜기']]},
@@ -6066,7 +6066,7 @@ FLYB.tfx=cc=>tfxAOn()?flyTfxA(cc):flyTfx(cc);window.NK89.tfx.flyTfxA=flyTfxA;
 /* v286 🤖 트랜스 로봇카 힉스필드 3D 모델 (LAB tfxA) — 승인 시안 A 그림을 힉스필드(Meshy)로 3D 모델로 만들었어요.
    달릴 땐 자동차 모델, 멈추면 반짝이며 빙글 돌아 로봇 모델로 변신해요. 모델을 받기 전에는 직접 만든 새 모습(flyTfxA)을 잠깐 보여줘요 */
 const TFG={car:null,rob:null,busy:0,ok:0,fx:{}};
-const TFG_CFG={car:{u:'assets/veh/tfx-car.glb?v286',len:3.3,ry:Math.PI/2},rob:{u:'assets/veh/tfx-robot.glb?v286',h:3.3,ry:0}};
+const TFG_CFG={car:{u:'assets/veh/tfx-car.glb?v289',len:3.3,ry:Math.PI/2,eyes:[[-.58,.85,.2,1.57],[.58,.85,.2,1.57]]},rob:{u:'assets/veh/tfx-robot.glb?v289',h:3.3,ry:0}};
 function tfgNorm(o,c){o.rotation.y=c.ry||0;o.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(o),sz=bb.getSize(new THREE.Vector3());const k=c.len?c.len/Math.max(sz.x,sz.z):c.h/sz.y;const w=new THREE.Group();o.scale.multiplyScalar(k);o.updateMatrixWorld(true);const b2=new THREE.Box3().setFromObject(o),ct=b2.getCenter(new THREE.Vector3());o.position.x-=ct.x;o.position.z-=ct.z;o.position.y-=b2.min.y;w.add(o);
  o.traverse(m=>{if(m.isMesh){m.castShadow=true;const mt=m.material;if(mt){mt.metalness=0;mt.roughness=.55;if(mt.map)mt.map.encoding=THREE.sRGBEncoding;}}});return w;}
 function tfgLoad(){if(TFG.busy||TFG.ok||!THREE.GLTFLoader)return;TFG.busy=1;const L=new THREE.GLTFLoader();let n=0;const done=()=>{if(++n<2)return;TFG.busy=0;if(TFG.car&&TFG.rob){TFG.ok=1;try{window.__nkTfxReload&&window.__nkTfxReload();}catch(e){}}};
@@ -6077,16 +6077,91 @@ function tfgMat(mt,cc){const f=TFG_FILT[cc];if(!f||!mt||!mt.map||!mt.map.image)r
   const L=Math.min(.92,l*f.l),S=Math.min(1,s0*f.s),C=(1-Math.abs(2*L-1))*S,H=f.h/60,X=C*(1-Math.abs(H%2-1)),m=L-C/2;let R=0,G=0,B=0;if(H<1){R=C;G=X;}else if(H<2){R=X;G=C;}else if(H<3){G=C;B=X;}else if(H<4){G=X;B=C;}else if(H<5){R=X;B=C;}else{R=C;B=X;}a[i]=(R+m)*255;a[i+1]=(G+m)*255;a[i+2]=(B+m)*255;}
  x.putImageData(D_,0,0);const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.flipY=mt.map.flipY;const m2=mt.clone();m2.map=t;TFG.fx[key]=m2;return m2;}
 function tfgClone(src,cc){const c=src.clone(true);if(TFG_FILT[cc])c.traverse(m=>{if(m.isMesh)m.material=Array.isArray(m.material)?m.material.map(x=>tfgMat(x,cc)):tfgMat(m.material,cc);});return c;}
-function flyTfxG(cc){if(!TFG.ok){tfgLoad();return flyTfxA(cc);}const T=THREE,root=new T.Group(),g=new T.Group();root.add(g);
- const car=tfgClone(TFG.car,cc),rob=tfgClone(TFG.rob,cc);g.add(car);g.add(rob);
- const glow=new T.Sprite(new T.SpriteMaterial({map:hyGlowTex(),color:'#bff4ff',transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0}));glow.position.set(0,1.4,0);glow.scale.set(4.2,4.2,1);g.add(glow);
- const sp=[];for(let i=0;i<10;i++){const s=new T.Sprite(new T.SpriteMaterial({map:hyGlowTex(),color:i%2?'#fff3a8':'#9ff0ff',transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0}));s.userData.a=i/10*Math.PI*2;s.userData.h=.4+(i%5)*.55;g.add(s);sp.push(s);}
- const rb=new T.Box3().setFromObject(rob),rh=rb.max.y,rw=rb.max.x;
- const ease=k=>k*k*(3-2*k),back=k=>{const c=1.7;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);};
+/* v289 🤖 부품별 변신: 힉스필드 모델을 부위별 조각으로 나눠요. 멈추면 차 조각(바퀴·문·보닛·앞부분…)이 하나씩 날아가
+   로봇의 다리 → 허리 → 가슴 → 팔 → 머리 순서로 맞춰지며 변신해요 (예전 로봇카처럼). 달리기 시작하면 거꾸로 접혀 차가 돼요 */
+function tfgSplit(w,cls){const out={};w.updateMatrixWorld(true);w.traverse(m=>{if(!m.isMesh)return;const g=m.geometry.clone();g.applyMatrix4(m.matrixWorld);const pos=g.attributes.position,idx=g.index?g.index.array:null,nt=(idx?idx.length:pos.count)/3,v=(i)=>idx?idx[i]:i;
+  const bb=new THREE.Box3().setFromBufferAttribute(pos),S=bb.getSize(new THREE.Vector3()),B={x0:bb.min.x,y0:bb.min.y,z0:bb.min.z,W:S.x,H:S.y,L:S.z};const lists={};
+  for(let t=0;t<nt;t++){const a=v(t*3),b=v(t*3+1),c=v(t*3+2);const x=(pos.getX(a)+pos.getX(b)+pos.getX(c))/3,y=(pos.getY(a)+pos.getY(b)+pos.getY(c))/3,z=(pos.getZ(a)+pos.getZ(b)+pos.getZ(c))/3;
+   const k=cls((x-B.x0)/B.W-.5,(y-B.y0)/B.H,(z-B.z0)/B.L-.5);(lists[k]||(lists[k]=[])).push(a,b,c);}
+  for(const k in lists){const ix=lists[k],ng=new THREE.BufferGeometry();for(const an in g.attributes)ng.setAttribute(an,g.attributes[an]);ng.setIndex(ix);ng.computeBoundingBox();ng.computeBoundingSphere();
+   const ctr=ng.boundingBox.getCenter(new THREE.Vector3());(out[k]||(out[k]=[])).push({geo:ng,ctr,mat:m.material});}});
+ const r={};for(const k in out){const L=out[k],c=new THREE.Vector3();L.forEach(p=>c.add(p.ctr));c.multiplyScalar(1/L.length);r[k]={pieces:L,ctr:c};}return r;}
+/* 자동차 부위: x=좌우(-.5~.5) y=높이(0~1) z=앞뒤(-.5 뒤 ~ .5 앞) */
+const TFG_CAR=(x,y,z)=>{if(y<.42&&Math.abs(x)>.3&&Math.abs(z)>.14&&Math.abs(z)<.43)return 'w'+(z>0?'f':'r')+(x<0?'l':'r');if(z>.3)return 'front';if(z>.06)return y>.5?'hood':(x<0?'doorL':'doorR');if(z<-.3)return 'rear';if(y>.56)return 'cabin';return x<0?'doorL':'doorR';};
+/* 로봇 부위 (앞 +z) */
+const TFG_ROB=(x,y,z)=>{if(y>.64)return 'head';if(y<.3)return x<0?'legL':'legR';if(Math.abs(x)>.26)return x<0?'armL':'armR';return y<.43?'waist':'chest';};
+/* 차 조각 → 로봇 자리, 로봇 조각 ← 차 자리 · 순서(시작·끝) */
+const TFG_MAP={car:{wrl:['legL',0,.42,'x',1],wrr:['legR',.04,.46,'x',1],rear:['waist',.12,.55,'x',-.5],wfl:['armL',.3,.72,'z',.5],wfr:['armR',.34,.76,'z',-.5],hood:['chest',.24,.66,'x',-.5],cabin:['chest',.2,.64,'y',1],doorL:['armL',.38,.8,'z',.5],doorR:['armR',.42,.84,'z',-.5],front:['head',.52,.95,'x',-.5]},
+ rob:{legL:['wrl',.08,.5,'x',.5],legR:['wrr',.12,.54,'x',.5],waist:['rear',.22,.62,'y',1],chest:['hood',.32,.74,'x',.5],armL:['doorL',.46,.88,'z',-.5],armR:['doorR',.5,.92,'z',.5],head:['front',.6,1,'y',1]}};
+function tfgParts(){if(TFG.pc)return TFG.pc;TFG.pc={car:tfgSplit(TFG.car,TFG_CAR),rob:tfgSplit(TFG.rob,TFG_ROB)};return TFG.pc;}
+/* v289 😊 표정: 자동차는 가끔 눈을 깜빡이고, 로봇은 가끔 얼굴 화면 표정이 바뀌어요 (웃음·윙크·하트·놀람·졸림) */
+function tfgPix(mat){if(!mat||!mat.map||!mat.map.image)return null;if(mat.__px)return mat.__px;const im=mat.map.image,cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const x=cv.getContext('2d');x.drawImage(im,0,0);mat.__px={d:x.getImageData(0,0,cv.width,cv.height).data,w:cv.width,h:cv.height,fy:mat.map.flipY};return mat.__px;}
+function tfgScan(ch,test,nz){const pts=[];ch.pieces.forEach(p=>{const px=tfgPix(Array.isArray(p.mat)?p.mat[0]:p.mat);if(!px)return;const g=p.geo,P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,I=g.index.array;if(!N||!U)return;
+  for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2];const n=(N.getZ(a)+N.getZ(b)+N.getZ(c))/3;if(n<nz)continue;let u=(U.getX(a)+U.getX(b)+U.getX(c))/3,v=(U.getY(a)+U.getY(b)+U.getY(c))/3;u=u-Math.floor(u);v=v-Math.floor(v);if(px.fy)v=1-v;
+   const ix=(Math.min(px.h-1,Math.max(0,Math.floor(v*px.h)))*px.w+Math.min(px.w-1,Math.max(0,Math.floor(u*px.w))))*4;if(!test(px.d[ix],px.d[ix+1],px.d[ix+2]))continue;
+   pts.push([(P.getX(a)+P.getX(b)+P.getX(c))/3,(P.getY(a)+P.getY(b)+P.getY(c))/3,(P.getZ(a)+P.getZ(b)+P.getZ(c))/3,u,v]);}});return pts;}
+function tfgBox(pts){if(pts.length<6)return null;const s=k=>pts.map(p=>p[k]).sort((a,b)=>a-b),q=(arr,f)=>arr[Math.floor((arr.length-1)*f)];const X=s(0),Y=s(1),Z=s(2);return {x0:q(X,.04),x1:q(X,.96),y0:q(Y,.04),y1:q(Y,.96),z:q(Z,.9),n:pts.length};}
+function tfgEye(pts){if(pts.length<6)return null;const md=k=>pts.map(p=>p[k]).sort((a,b)=>a-b)[pts.length>>1];const cx=md(0),cy=md(1);const ds=pts.map(p=>Math.hypot(p[0]-cx,p[1]-cy)).sort((a,b)=>a-b),r=ds[Math.floor(ds.length*.8)];const near=pts.filter(p=>Math.hypot(p[0]-cx,p[1]-cy)<r*.5);const z=near.length?Math.max(...near.map(p=>p[2])):md(2);return {x0:cx-r,x1:cx+r,y0:cy-r,y1:cy+r,z,n:pts.length,u:md(3),v:md(4),uvs:pts.filter(p=>Math.hypot(p[0]-cx,p[1]-cy)<r*1.1).map(p=>[p[3],p[4]])};}
+function tfgFeat(PC){const F={};try{
+  // 자동차 눈: 앞쪽 하얀 부분 (좌·우)
+  /* 이 모델의 눈 자리 (실제 화면에서 재서 맞췄어요) */const E=TFG_CFG.car.eyes;if(E)F.eyes=E.map(e=>({x0:e[0]-e[2],x1:e[0]+e[2],y0:e[1]-e[2],y1:e[1]+e[2],z:e[3]}));
+  // 로봇 얼굴 화면: 머리 앞쪽 청록·남색 부분
+  const hd=PC.rob.head;if(hd){const S=tfgScan(hd,(r,g,b)=>g>r+28&&b>r+28,.35);const zz=S.map(p=>p[2]).sort((a,b)=>b-a),zt=zz[Math.floor(zz.length*.05)]||0;F.screen=tfgBox(S.filter(p=>p[2]>zt-.35));}
+ }catch(e){console.warn('[tfx face]',e);}return F;}
+const TFG_FACES=['happy','wink','heart','wow','sleepy','smile'];
+function tfgFaceTex(kind){TFG.ft=TFG.ft||{};if(TFG.ft[kind])return TFG.ft[kind];const cv=document.createElement('canvas');cv.width=256;cv.height=160;const x=cv.getContext('2d');
+ x.fillStyle='#0e2c3a';x.beginPath();x.roundRect?x.roundRect(4,4,248,152,46):x.rect(4,4,248,152);x.fill();x.strokeStyle='#5ff3ff';x.fillStyle='#5ff3ff';x.lineWidth=13;x.lineCap='round';x.lineJoin='round';x.shadowColor='#5ff3ff';x.shadowBlur=14;
+ const eye=(cx,k)=>{x.beginPath();if(k==='happy'){x.arc(cx,72,22,Math.PI*1.1,Math.PI*1.9);x.stroke();}else if(k==='closed'){x.moveTo(cx-22,70);x.lineTo(cx+22,70);x.stroke();}else if(k==='heart'){x.save();x.translate(cx,66);x.beginPath();x.moveTo(0,22);x.bezierCurveTo(-34,-2,-18,-28,0,-10);x.bezierCurveTo(18,-28,34,-2,0,22);x.fillStyle='#ff6fa8';x.shadowColor='#ff6fa8';x.fill();x.restore();}else if(k==='O'){x.arc(cx,66,17,0,Math.PI*2);x.stroke();}else if(k==='sleepy'){x.moveTo(cx-22,74);x.quadraticCurveTo(cx,86,cx+22,74);x.stroke();}else{x.arc(cx,66,14,0,Math.PI*2);x.fill();}};
+ const mouth=k=>{x.beginPath();if(k==='O'){x.arc(128,116,13,0,Math.PI*2);x.stroke();}else if(k==='flat'){x.moveTo(110,116);x.lineTo(146,116);x.stroke();}else{x.arc(128,100,24,Math.PI*.2,Math.PI*.8);x.stroke();}};
+ if(kind==='happy'){eye(80,'happy');eye(176,'happy');mouth();}else if(kind==='wink'){eye(80,'dot');eye(176,'closed');mouth();}else if(kind==='heart'){eye(80,'heart');eye(176,'heart');mouth();}else if(kind==='wow'){eye(80,'O');eye(176,'O');mouth('O');}else if(kind==='sleepy'){eye(80,'sleepy');eye(176,'sleepy');mouth('flat');x.shadowBlur=0;x.font='900 30px system-ui';x.fillText('z',214,40);}else{eye(80,'dot');eye(176,'dot');mouth();}
+ const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;TFG.ft[kind]=t;return t;}
+function tfgBlinkTex(mat,eyes){TFG.bt=TFG.bt||{};const key=mat.uuid;if(key in TFG.bt)return TFG.bt[key];TFG.bt[key]=null;try{const im=mat.map.image,W=im.width,H=im.height,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.drawImage(im,0,0);const D_=x.getImageData(0,0,W,H),a=D_.data;
+  const red=i=>a[i]>a[i+1]+55&&a[i]>a[i+2]+45,fy=mat.map.flipY,R=Math.round(W*.07);
+  const seen=new Uint8Array(W*H),comps=[];
+  eyes.forEach(e=>(e.uvs||[[e.u,e.v]]).forEach(([u,v])=>{const sx=Math.floor(u*W),sy=Math.floor((fy?1-v:v)*H),s0=sy*W+sx;if(sx<0||sy<0||sx>=W||sy>=H||seen[s0]||red(s0*4))return;
+   const st=[s0];let x0=1e9,x1=-1,y0=1e9,y1=-1,rr=0,gg=0,bb=0,nb=0;const mask=[];
+   while(st.length){const p=st.pop();if(seen[p])continue;const px=p%W,py=(p/W)|0;if(Math.abs(px-sx)>R||Math.abs(py-sy)>R)continue;seen[p]=1;const i=p*4;if(red(i)){rr+=a[i];gg+=a[i+1];bb+=a[i+2];nb++;continue;}
+    mask.push(p);if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py;if(px>0)st.push(p-1);if(px<W-1)st.push(p+1);if(py>0)st.push(p-W);if(py<H-1)st.push(p+W);}
+   if(nb&&mask.length>=12)comps.push({mask,x0,x1,y0,y1,c:[rr/nb,gg/nb,bb/nb]});}));
+  if(!comps.length)return null;const big=Math.max(...comps.map(c=>c.mask.length));
+  comps.forEach(C=>{C.mask.forEach(p=>{const i=p*4,py=(p/W)|0,sh=.86+.14*(py-C.y0)/Math.max(1,C.y1-C.y0);a[i]=C.c[0]*sh;a[i+1]=C.c[1]*sh;a[i+2]=C.c[2]*sh;});});x.putImageData(D_,0,0);
+  comps.forEach(C=>{if(C.mask.length<big*.35)return;const cx=(C.x0+C.x1)/2,cy=(C.y0+C.y1)/2,w=(C.x1-C.x0)*.42,hh=(C.y1-C.y0);x.strokeStyle='#4a1a1c';x.lineWidth=Math.max(3,hh*.09);x.lineCap='round';x.beginPath();x.moveTo(cx-w,cy);x.quadraticCurveTo(cx,cy+hh*.22,cx+w,cy);x.stroke();});
+  const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.flipY=mat.map.flipY;TFG.bt[key]=t;return t;}catch(err){console.warn('[tfx blink]',err);return null;}}
+function tfgFaceAttach(PC,grpOf,cc){const F=TFG.feat||(TFG.feat=tfgFeat(PC));const T=THREE,seed=Math.random()*10;
+ // 자동차 눈 깜빡임: 눈(흰자·눈동자·테두리) 모양 그대로 몸 색 덮개를 만들어 3~5초마다 0.14초 덮고, 감은 눈 선을 그려요 (가끔 두 번 연속)
+ if(F.eyes){const g=grpOf.car.front;if(g){const lids=[];let drv=null;const lidMat=new T.MeshLambertMaterial({color:cc==='gold'?'#efbb2e':cc==='stealth'?'#3d4458':'#ee5146',polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});const lashMat=new T.MeshBasicMaterial({color:'#4a1a1c'});
+  g.children.forEach(m=>{if(!m.isMesh)return;drv=drv||m;const geo=m.geometry,P=geo.attributes.position,N=geo.attributes.normal,I=geo.index.array,px=tfgPix(Array.isArray(m.material)?m.material[0]:m.material),U=geo.attributes.uv;const ix=[];
+   for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2],x=(P.getX(a)+P.getX(b)+P.getX(c))/3,y=(P.getY(a)+P.getY(b)+P.getY(c))/3,nz=(N.getZ(a)+N.getZ(b)+N.getZ(c))/3,z=(P.getZ(a)+P.getZ(b)+P.getZ(c))/3+m.position.z+g.position.z;if(nz<-.15)continue;
+    const e=F.eyes.find(e=>{const r=(e.x1-e.x0)/2,dy=y+m.position.y+g.position.y-(e.y0+e.y1)/2;return z>e.z-.42&&dy>-r*1.05&&Math.hypot(x+m.position.x+g.position.x-(e.x0+e.x1)/2,dy)<r*1.3;});if(!e)continue;
+    if(px&&U){let u=(U.getX(a)+U.getX(b)+U.getX(c))/3,v=(U.getY(a)+U.getY(b)+U.getY(c))/3;u-=Math.floor(u);v-=Math.floor(v);if(px.fy)v=1-v;const k=(Math.min(px.h-1,Math.floor(v*px.h))*px.w+Math.min(px.w-1,Math.floor(u*px.w)))*4;const d=px.d;if(d[k]>d[k+1]+60&&d[k]>d[k+2]+50)continue;}
+    ix.push(a,b,c);}
+   if(ix.length){const lg=new T.BufferGeometry();lg.setAttribute('position',P);lg.setAttribute('normal',N);lg.setIndex(ix);const lm=new T.Mesh(lg,lidMat);lm.position.copy(m.position);lm.visible=false;g.add(lm);lids.push(lm);}});
+  F.eyes.forEach(e=>{const cx=(e.x0+e.x1)/2,cy=(e.y0+e.y1)/2,r=(e.x1-e.x0)/2,pts=[];for(let k=0;k<=8;k++){const f=k/8-.5;pts.push(new T.Vector3(cx+f*r*1.6-g.position.x,cy-Math.cos(f*Math.PI)*r*.22-r*.02-g.position.y,e.z+.05-Math.abs(f)*r*.5-g.position.z));}
+   const ls=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),12,Math.max(.012,r*.06),6),lashMat);ls.visible=false;g.add(ls);lids.push(ls);});
+  if(drv&&lids.length){drv.onBeforeRender=()=>{const t=performance.now()/1000+seed,ph=t%4.3,dbl=Math.floor(t/4.3)%3===1;const on=!!(window.__tfgForce||ph<.14||(dbl&&ph>.26&&ph<.4));if(lids[0].visible!==on)lids.forEach(l=>l.visible=on);};}}}
+ // 로봇 얼굴 화면: 평소엔 원래 얼굴, 5~8초마다 1.4초 동안 다른 표정
+ if(F.screen){const g=grpOf.rob.head;if(g){const s=F.screen,w=(s.x1-s.x0)*1.04,h=(s.y1-s.y0)*1.04;const mt=new T.MeshBasicMaterial({map:tfgFaceTex('smile'),transparent:true,opacity:0,depthWrite:false});const pl=new T.Mesh(new T.PlaneGeometry(w,h),mt);pl.position.set((s.x0+s.x1)/2-g.position.x,(s.y0+s.y1)/2-g.position.y,s.z+.02-g.position.z);pl.frustumCulled=false;pl.renderOrder=3;g.add(pl);
+  let cur=-1;pl.onBeforeRender=()=>{const t=performance.now()/1000+seed,P=6.5,ph=t%P,n=Math.floor(t/P);if(n!==cur){cur=n;mt.map=tfgFaceTex(TFG_FACES[(n*7+3)%TFG_FACES.length]);mt.needsUpdate=true;}const a=window.__tfgForce?1:ph<1.6?Math.min(1,ph/.12,(1.6-ph)/.12):0;mt.opacity=a;};}}}
+function flyTfxG(cc){if(!TFG.ok){tfgLoad();return flyTfxA(cc);}const T=THREE,root=new T.Group(),g=new T.Group();root.add(g);const PC=tfgParts();
+ const grpOf={car:{},rob:{}};const mk=(src)=>{const grp=new T.Group();src.pieces.forEach(p=>{const mt=Array.isArray(p.mat)?p.mat.map(x=>tfgMat(x,cc)):tfgMat(p.mat,cc);const m=new T.Mesh(p.geo,mt);m.position.copy(p.ctr).negate();m.castShadow=true;grp.add(m);});grp.position.copy(src.ctr);g.add(grp);return grp;};
+ const fallback=(o,k)=>o[k]||o[Object.keys(o)[0]];
+ const CP=[],RP=[];
+ for(const k in PC.car){const m=TFG_MAP.car[k]||['chest',.3,.7,'y',.5],dst=fallback(PC.rob,m[0]).ctr;const grp=mk(PC.car[k]);grpOf.car[k]=grp;CP.push({grp,a:PC.car[k].ctr.clone(),b:dst.clone(),d0:m[1],d1:m[2],ax:new T.Vector3(m[3]==='x'?1:0,m[3]==='y'?1:0,m[3]==='z'?1:0),sp:m[4]||.5});}
+ for(const k in PC.rob){const m=TFG_MAP.rob[k]||['cabin',.3,.8,'y',.5],src=fallback(PC.car,m[0]).ctr;const grp=mk(PC.rob[k]);grpOf.rob[k]=grp;RP.push({grp,a:src.clone(),b:PC.rob[k].ctr.clone(),d0:m[1],d1:m[2],ax:new T.Vector3(m[3]==='x'?1:0,m[3]==='y'?1:0,m[3]==='z'?1:0),sp:m[4]||.5});}
+ try{tfgFaceAttach(PC,grpOf,cc);}catch(e){console.warn('[tfx face]',e);}
+ const sp=[];for(let i=0;i<12;i++){const s=new T.Sprite(new T.SpriteMaterial({map:hyGlowTex(),color:i%2?'#fff3a8':'#9ff0ff',transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0}));s.visible=false;g.add(s);sp.push(s);}
+ const rb=new T.Box3().setFromObject(TFG.rob),rh=rb.max.y,rw=rb.max.x;
+ const ease=k=>k*k*(3-2*k),cl=k=>Math.max(0,Math.min(1,k)),q0=new T.Quaternion(),qq=new T.Quaternion();
  root.userData.tf={parts:[],P:{},t:0,wheels:[],petC:[0,1.25,-.3],petR:[-rw*.78,rh*.72,0]};root.userData.wheels=[];root.userData.seat=[-.3,.58,-.3];root.userData.seat2=[.3,.58,-.3];root.userData.pose='drive';root.userData.hideRider=1;root.userData.tfG=1;
- root.userData.tfPlusSet=t=>{const kc=ease(Math.min(1,t/.55)),kr=Math.max(0,Math.min(1,(t-.42)/.58));car.visible=kc<.999;car.scale.setScalar(Math.max(.001,1-kc));car.rotation.y=kc*Math.PI*1.5;car.position.y=Math.sin(kc*Math.PI)*.5;
-  rob.visible=kr>.001;rob.scale.setScalar(Math.max(.001,back(kr)));rob.rotation.y=(1-kr)*-Math.PI*.8;
-  const fl=Math.max(0,Math.sin(Math.min(1,Math.max(0,(t-.15)/.75))*Math.PI));glow.material.opacity=fl*.9;glow.visible=fl>.01;const tw=performance.now()/1000;sp.forEach((s,i)=>{const a=s.userData.a+tw*2.2;s.position.set(Math.cos(a)*1.6,s.userData.h+fl*.6,Math.sin(a)*1.6);s.scale.setScalar(.35+.25*Math.sin(tw*9+i));s.material.opacity=fl;s.visible=fl>.01;});};
+ root.userData.tfPlusSet=t=>{let si=0;const tw=performance.now()/1000;
+  // 차 조각: 제자리 → (위로 살짝 떠서 빙글) → 로봇 자리로 가며 작아져 사라져요
+  CP.forEach(p=>{const k=ease(cl((t-p.d0)/(p.d1-p.d0)));const G=p.grp;if(k<=0){G.visible=true;G.position.copy(p.a);G.quaternion.identity();G.scale.setScalar(1);return;}
+   const f=Math.min(1,k/.7),s=1-ease(cl((k-.45)/.55));G.visible=s>.01;G.position.lerpVectors(p.a,p.b,f);G.position.y+=Math.sin(f*Math.PI)*.8;qq.setFromAxisAngle(p.ax,f*Math.PI*p.sp);G.quaternion.copy(qq);G.scale.setScalar(Math.max(.001,s));
+   if(k>0&&k<1&&si<sp.length){const S=sp[si++];S.visible=true;S.position.copy(G.position);S.scale.setScalar(.5+.3*Math.sin(tw*12+si));S.material.opacity=Math.sin(k*Math.PI)*.9;}});
+  // 로봇 조각: 차 자리에서 작게 나타나 → 빙글 돌며 → 제자리에 '착' 끼워져요
+  RP.forEach(p=>{const k=ease(cl((t-p.d0)/(p.d1-p.d0)));const G=p.grp;if(k<=0){G.visible=false;return;}G.visible=true;
+   const f=cl((k-.15)/.85),s=ease(cl(k/.45));G.position.lerpVectors(p.a,p.b,ease(f));G.position.y+=Math.sin(f*Math.PI)*.6;qq.setFromAxisAngle(p.ax,(1-ease(f))*Math.PI*p.sp);G.quaternion.copy(qq);G.scale.setScalar(Math.max(.001,s*(1+.12*Math.sin(cl((k-.85)/.15)*Math.PI))));});
+  for(;si<sp.length;si++){sp[si].visible=false;}};
  tfxSet(root,0);return root;}
 FLYB.tfx=cc=>tfxAOn()?flyTfxG(cc):flyTfx(cc);window.NK89.tfx.flyTfxG=flyTfxG;window.NK89.tfx.TFG=TFG;
 try{if(tfxAOn())tfgLoad();}catch(e){}addEventListener('nk-rt-play',()=>{try{if(tfxAOn())tfgLoad();}catch(e){}});
