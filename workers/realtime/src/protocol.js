@@ -1800,6 +1800,18 @@ export function reduce(prev, msg, now, others) {
     denied = true;
   }
 
+  // t195: 다른 유저 탈것 옆자리(ps)는 운전자가 수락한 사람(운전자 ex.pa 에 내 id 앞 7자)만 앉을 수 있어요 — 아니면 ps·pn 을 지워요
+  if (pose.ex && pose.ex.ps) {
+    const ps = String(pose.ex.ps);
+    const drv = (others || []).find((o) => o && o.id && o.id !== att.id && String(o.id).startsWith(ps));
+    const pa = drv && drv.ex && typeof drv.ex.pa === "string" ? drv.ex.pa.split(".") : [];
+    if (!drv || !pa.includes(String(att.id || "").slice(0, 7))) {
+      const ex = { ...pose.ex };
+      delete ex.ps;
+      delete ex.pn;
+      pose.ex = Object.keys(ex).length ? ex : null;
+    }
+  }
   if (msg.t === "hello" && cleanHome(msg.home)) att.home = cleanHome(msg.home);
   att.nick = nick;
   att.ki = pose.ki;

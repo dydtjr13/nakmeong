@@ -3427,7 +3427,7 @@ function frameBody(now){if(S.fpsCap&&now-last<1000/S.fpsCap-1.5){nextF();return;
     me.play(mySeat?'sit':(window.__nkVehSit&&__nkVehSit())||(fishing.state!=='off'?'holding-right':moving?'walk':sitting?'sit':'idle'));me.rod.visible=fishing.state!=='off'||nearSpot!=null;turn(me,dt);
     nearSpot=DW?(mySeat&&mySeat.kind==='stool'&&mySeat.deck?mySeat.deck:null):decks.find(d=>canFishAt(d)&&Math.hypot(pp.x-d.tip.x,pp.z-d.tip.z)<2.4)||null;
     {const bs=window.__nkBoatSpot&&__nkBoatSpot();if(bs)nearSpot=bs;}// v134: 배 위에서는 배 자리가 낚시 자리
-    if(window.__nkPasNow&&__nkPasNow()){nearSpot=null;if(fishing.state!=='off')try{endFish();}catch(e){}}$('fishBtn').style.display=nearSpot||fishing.state!=='off'?'block':'none';V14.fishBtn(fishing.state);$('fishBtn').classList.toggle('far',!(nearSpot||fishing.state!=='off'));
+    if(window.__nkPasNow&&__nkPasNow()&&!(window.__nkPasBoat&&__nkPasBoat())/* t195: 배 옆자리 손님은 낚시 가능 */){nearSpot=null;if(fishing.state!=='off')try{endFish();}catch(e){}}$('fishBtn').style.display=nearSpot||fishing.state!=='off'?'block':'none';V14.fishBtn(fishing.state);$('fishBtn').classList.toggle('far',!(nearSpot||fishing.state!=='off'));
     const nearShop=Math.hypot(pp.x-SHOP.x,pp.z-SHOP.z)<7,nd=decks.find(d=>Math.hypot(pp.x-d.tank.x,pp.z-d.tank.z)<2.6);
     $('prompt').style.display=(nearShop||nd)&&fishing.state==='off'&&!(mySeat&&mySeat.kind==='train')?'block':'none';$('prompt').textContent=nearShop?'E · 상점 열기':nd?(nd.i===0?'F/E · 내 어항 보기':nd.owner?`E · ${nd.owner}님 어항 구경·구매`:'빈 데크 · 낚시 가능'):'';
     // 낚시 진행
@@ -5468,7 +5468,7 @@ function vehAdmHTML(){const c=vehCfg(),e=S.vehEd2&&S.vehEd2.how?S.vehEd2:(S.vehE
 // 타기 버튼 (옆자리 손님이면 내리기)
 const VPAS={id:null,at:0};
 const vehCan=()=>vehOn()&&started&&me&&S.vehOn&&vehOwn()[S.vehOn]&&!mySeat&&!TR.riding&&(fishing.state==='off'||!!(fishing.d&&fishing.d.boat))&&!VPAS.id;
-function pasOff(msg){if(!VPAS.id)return;VPAS.id=null;if(me){const p=me.o.position,d=me.o.rotation.y,x0=p.x,z0=p.z;/* v98: 물에 빠지지 않게 걸을 수 있는 자리를 찾아 내려요 */let spot=null;const ok=(x,z)=>{try{return walk(x,z);}catch(e){return true;}};
+function pasOff(msg){if(!VPAS.id)return;/* t195: 옆자리에서 낚시하던 중이면 줄부터 감아요 */try{if(fishing.state!=='off'&&fishing.d&&fishing.d.boat)endFish();}catch(e){}VPAS.id=null;if(me){const p=me.o.position,d=me.o.rotation.y,x0=p.x,z0=p.z;/* v98: 물에 빠지지 않게 걸을 수 있는 자리를 찾아 내려요 */let spot=null;const ok=(x,z)=>{try{return walk(x,z);}catch(e){return true;}};
  for(const r of [1.4,2,2.8,3.6,4.6,6])for(let k=0;k<16&&!spot;k++){const a=d+(k%2?-1:1)*Math.ceil(k/2)*Math.PI/8,x=x0+Math.cos(a)*r,z=z0-Math.sin(a)*r;if(ok(x,z))spot=[x,z];}
  if(!spot&&ok(x0,z0))spot=[x0,z0];if(!spot){let b=null;try{const dk=decks.map(q=>[q,Math.hypot(q.cx-x0,q.cz-z0)]).sort((m,n)=>m[1]-n[1])[0];if(dk)b=[dk[0].cx,dk[0].cz];}catch(e){}spot=b||[x0,z0];}
  p.x=spot[0];p.z=spot[1];p.y=inDeck(p.x,p.z)?.39:Math.max(H(p.x,p.z),.1);}if(msg)miniToast(msg,1600);}
@@ -5504,21 +5504,70 @@ function aimLeg(c,bone){if(!bone||!bone.parent)return;bone.getWorldPosition(_lv3
 function rideLegs(c){aimLeg(c,c._legL||(c._legL=c.o.getObjectByName('leg-left')));aimLeg(c,c._legR||(c._legR=c.o.getObjectByName('leg-right')));}
 PHOOK.push((dt,moving)=>{if(typeof scene==='undefined')return;const _rv=window.__nkRaceVeh&&window.__nkRaceVeh();/* v279 경주 차 */const want=_rv||(vehCan()&&S.vehRide?vehKey(S.vehOn):'');
  if(want!==VW.mk||!!_rv!==!!VW.rs){VW.rs=!!_rv;if(VW.me){scene.remove(VW.me);VW.me=null;}VW.mk=want;if(want){VW.me=vehMesh(want);/* v283 레이싱: 경주 땐 차·사람을 함께 작게 (도로에 맞게) */if(_rv&&window.__nkRaceSc){const k=+window.__nkRaceSc||1;VW.me.scale.multiplyScalar(k);VW.me.userData.sc*=k;}scene.add(VW.me);}if(!want&&me){me._post=null;if(!VPAS.id){const p=me.o.position;p.y=inDeck(p.x,p.z)?.39:Math.max(H(p.x,p.z),.1);}}}
- if(VPAS.id){const e=VW.peers.get(VPAS.id);if(!e||!vehPas(e.k)||!remotes.has(VPAS.id)){pasOff('🚗 운전자가 내려서 옆자리에서 내렸어요');me._post=null;return;}const pn=VPAS.pn||1,st=vehSeat(e.g,pn);me.o.position.copy(st);me.o.rotation.y=e.g.rotation.y+seatRy(e.g,pn);me.dir=me.o.rotation.y;me.play('sit');me._post=null;if(me.rod)me.rod.visible=false;return;}
+ if(VPAS.id){const e=VW.peers.get(VPAS.id);if(!e||!vehPas(e.k)||!remotes.has(VPAS.id)){pasOff('🚗 운전자가 내려서 옆자리에서 내렸어요');me._post=null;return;}const pn=VPAS.pn||1,st=vehSeat(e.g,pn);me.o.position.copy(st);me.o.rotation.y=e.g.rotation.y+seatRy(e.g,pn);me.dir=me.o.rotation.y;me.play('sit');me._post=null;if(me.rod)me.rod.visible=fishing.state!=='off'&&!!(fishing.d&&fishing.d.boat);return;}
  if(!VW.me)return;const p=me.o.position,gy=inDeck(p.x,p.z)?.39:Math.max(H(p.x,p.z),.1);VW.me.position.set(p.x,gy,p.z);VW.me.rotation.y=me.o.rotation.y;const st=vehSeat(VW.me);
  VW.me.position.x+=p.x-st.x;VW.me.position.z+=p.z-st.z;const bob=vehAnim(VW.me,dt,moving);VW.me.position.y+=bob;p.y=st.y+bob;rideAnim(me,VW.mk);/* v162: 배·거북이 위에서 낚시할 땐 낚싯대를 들고 있어요 (줄이 허공에서 나오지 않게) */if(me.rod)me.rod.visible=fishing.state!=='off'&&!!(fishing.d&&fishing.d.boat);});
 RHOOK.push((r,p,dt)=>{const ps=vehOn()&&p.ex&&p.ex.ps;
- if(ps){let g=null;const myId=window.NK_RT&&NK_RT.id;if(myId&&String(myId).startsWith(ps)&&VW.me&&vehPas(VW.mk))g=VW.me;else for(const [id,e] of VW.peers)if(String(id).startsWith(ps)&&vehPas(e.k)){g=e.g;break;}
-  if(g){const pn=+(p.ex&&p.ex.pn)||1,st=vehSeat(g,pn);r.c.o.position.copy(st);r.c.o.rotation.y=g.rotation.y+seatRy(g,pn);r.c._ao='sit';r.c.play('sit');r.c._post=null;if(r.c.rod)r.c.rod.visible=false;if(g===VW.me&&r._psT!==ps){r._psT=ps;miniToast(`🚗 ${escRT(r.c.name||'')}님이 옆자리에 탔어요`,1800);}}return;}
+ if(ps){let g=null,did=null;const myId=window.NK_RT&&NK_RT.id;if(myId&&String(myId).startsWith(ps)&&VW.me&&vehPas(VW.mk)){g=VW.me;did=myId;}else for(const [id,e] of VW.peers)if(String(id).startsWith(ps)&&vehPas(e.k)){g=e.g;did=id;break;}
+  /* t195: 운전자가 수락한 손님만 옆자리에 앉혀 보여요 · 배(요트·카타마란) 옆자리 손님은 낚싯대를 들고 낚시해요 */if(g&&!pasOK(p.id,did))g=null;
+  if(g){const pn=+(p.ex&&p.ex.pn)||1,st=vehSeat(g,pn);r.c.o.position.copy(st);r.c.o.rotation.y=g.rotation.y+seatRy(g,pn);r.c._ao='sit';r.c.play('sit');r.c._post=null;const fz=!!(p.fish&&p.fish!=='off')&&!!(g.userData&&g.userData.boat);if(r.c.rod)r.c.rod.visible=fz;if(fz)try{const f=r.rf;if(f&&f.ln.visible&&r.c.tip){r.c.o.updateMatrixWorld(true);r.c.tip.getWorldPosition(RF_V);const a=f.g.attributes.position;a.setXYZ(0,RF_V.x,RF_V.y,RF_V.z);a.needsUpdate=true;}}catch(_){}if(g===VW.me&&r._psT!==ps){r._psT=ps;const k=vehBase(VW.mk);miniToast(k==='yacht'||k==='cat'?`🛥 ${escRT(r.c.name||'')}님이 탔어요`:`🚗 ${escRT(r.c.name||'')}님이 옆자리에 탔어요`,1800);}return;}}
  r._psT=null;if(!ps&&!(p.ex&&p.ex.vh))r.c._ao=null;const k=vehOn()&&p.ex&&p.ex.vh,ok=k&&VEHS.some(v=>v.k===vehBase(k))&&p.seat==null&&!(p.ex&&p.ex.ts!=null);let e=VW.peers.get(p.id);if(!ok){r.c._ao=null;r.c._post=null;if(e){scene.remove(e.g);VW.peers.delete(p.id);}return;}
  if(!e||e.k!==k){if(e)scene.remove(e.g);e={k,g:vehMesh(k,1)/* v236: 다른 유저 탈것은 가벼운 버전(지원하는 모델만) */,lp:r.c.o.position.clone()};scene.add(e.g);VW.peers.set(p.id,e);}/* v182: 맵 숨김(달·운하·기차길)에 같이 숨겨지지 않게 */if(!e.g.visible)e.g.visible=true;const o=r.c.o.position,mv=Math.hypot(o.x-e.lp.x,o.z-e.lp.z)>dt*.6;e.lp.copy(o);const gy=inDeck(o.x,o.z)?.39:Math.max(H(o.x,o.z),.1);e.g.position.set(o.x,gy,o.z);e.g.rotation.y=r.c.o.rotation.y;const st=vehSeat(e.g);e.g.position.x+=o.x-st.x;e.g.position.z+=o.z-st.z;const bob=vehAnim(e.g,dt,mv);e.g.position.y+=bob;o.y=st.y+bob;rideAnim(r.c,k);if(r.c.rod)r.c.rod.visible=!!(p.fish&&p.fish!=='off');try{const f=r.rf;if(f&&f.ln.visible&&r.c.tip){r.c.o.updateMatrixWorld(true);r.c.tip.getWorldPosition(RF_V);const a=f.g.attributes.position;a.setXYZ(0,RF_V.x,RF_V.y,RF_V.z);a.needsUpdate=true;}}catch(_){}});
 FHOOK.push(()=>{for(const [id,e] of VW.peers)if(!remotes.has(id)){scene.remove(e.g);VW.peers.delete(id);}});
 {const _px=window.NK_POSE_EX;window.NK_POSE_EX=()=>{const o=_px()||{};if(VW.me&&VW.mk)o.vh=VW.mk;if(VPAS.id){o.ps=String(VPAS.id).slice(0,24);if((VPAS.pn||1)>1)o.pn=VPAS.pn;}return Object.keys(o).length?o:null;};}
+/* t195 🙋 탑승 요청 · 수락 — 다른 유저 탈것을 눌러도 바로 타지 않고, 탈것 주인이 「태우기」를 눌러야 타요.
+   손님 ex.pq = 운전자 id 앞 8자.자리번호 · 운전자 ex.pa = 수락한 손님 id 앞 7자 (점으로, 최대 3) · ex.pr = 거절 (8초 동안)
+   서버(워커)도 운전자 pa 에 없는 옆자리(ps)는 지워요. 다른 유저 화면도 pa 에 있을 때만 옆자리에 앉혀 보여요. */
+const PREQ={id:null,pn:0,t:0,ok:null,nm:''},PACC=new Map(),PREJ=new Map(),PASK=new Map();const PREQ_MS=25000;
+const myPid=n=>String((window.NK_RT&&NK_RT.id)||'').slice(0,n);
+function rtPeer(id){try{return (NK_RT.peers()||[]).find(pp=>pp&&pp.id===id)||null;}catch(e){return null;}}
+function pasReqUI(){let el=$('pasReq');if(!PREQ.id){if(el)el.remove();return;}if(!el){el=document.createElement('div');el.id='pasReq';el.innerHTML='<span class="t"></span><button type="button">요청 취소</button>';el.querySelector('button').onclick=e=>{e.stopPropagation();pasReqEnd('🙋 탑승 요청을 취소했어요');};document.body.appendChild(el);}
+ const left=Math.max(0,Math.ceil((PREQ_MS-(Date.now()-PREQ.t))/1000));el.querySelector('.t').innerHTML=`🙋 <b>${escRT(PREQ.nm)}</b>님에게 탑승 요청 중… <small>${left}초</small>`;}
+function pasReqEnd(msg){PREQ.id=null;PREQ.ok=null;pasReqUI();if(msg)miniToast(msg,1800);}
+function pasReq(id,pn,ok){const r=remotes.get(id);if(!r)return;const RT=window.NK_RT;if(!RT||RT.status()!=='on'||!RT.id){miniToast('지금은 탈 수 없어요 (연결 중)',1500);return;}
+ PREQ.id=id;PREQ.pn=pn;PREQ.t=Date.now();PREQ.ok=ok;PREQ.nm=r.c.name||'';pasReqUI();miniToast(`🙋 ${escRT(PREQ.nm)}님에게 탑승 요청을 보냈어요 · 주인이 수락하면 타요`,2000);}
+/* 운전자 쪽 요청 카드 */
+function pasAskUI(){let box=$('pasAskQ');if(!PASK.size){if(box)box.remove();return;}if(!box){box=document.createElement('div');box.id='pasAskQ';document.body.appendChild(box);
+  box.addEventListener('click',e=>{const b=e.target.closest('button[data-pk]');if(!b)return;e.stopPropagation();pasAnswer(b.dataset.id,b.dataset.pk==='ok');});}
+ const vn=(()=>{const k=vehBase(VW.mk||'');return k==='yacht'?'요트':k==='cat'?'카타마란':/^taxi/.test(k)?'택시':k==='hyper'?'하이퍼카':k==='tfx'?'로봇카':'자동차';})();
+ box.innerHTML=[...PASK.entries()].slice(0,3).map(([id,q])=>{const left=Math.max(0,Math.ceil((PREQ_MS-(Date.now()-q.t))/1000));return `<div class="pq"><div class="tx">🙋 <b>${escRT(q.nm)}</b>님이 내 ${vn}에 타고 싶어 해요 <small>${left}초</small></div><div class="bt"><button type="button" class="ok" data-pk="ok" data-id="${escRT(id)}">태우기</button><button type="button" data-pk="no" data-id="${escRT(id)}">거절</button></div></div>`;}).join('');}
+function pasAnswer(id,yes){const q=PASK.get(id);if(!q)return;PASK.delete(id);const key=String(id).slice(0,7);
+ if(yes){const cap=VW.me?Math.max(1,seatCap(VW.me)):1;if(!VW.me||!S.vehRide||!vehPas(VW.mk)){miniToast('지금은 태울 수 없어요',1400);PREJ.set(key,Date.now());}else if(PACC.size>=cap){miniToast('자리가 다 찼어요',1400);PREJ.set(key,Date.now());}else{PACC.set(key,{t:Date.now(),s:0,id});miniToast(`🙋 ${escRT(q.nm)}님을 태워요`,1400);}}
+ else{PREJ.set(key,Date.now());miniToast(`🙅 ${escRT(q.nm)}님의 탑승 요청을 거절했어요`,1400);}pasAskUI();}
+/* 다른 유저 화면·내 화면: 옆자리가 진짜인지 (운전자가 수락했는지) */
+function pasOK(pid,drvId){const k=String(pid||'').slice(0,7);if(!k)return false;const myId=window.NK_RT&&NK_RT.id;if(myId&&drvId===myId)return PACC.has(k);const d=rtPeer(drvId);return !!(d&&d.ex&&typeof d.ex.pa==='string'&&d.ex.pa.split('.').includes(k));}
+{const _px=window.NK_POSE_EX;window.NK_POSE_EX=()=>{const o=_px()||{};if(PREQ.id)o.pq=String(PREQ.id).slice(0,8)+'.'+(PREQ.pn||1);if(PACC.size)o.pa=[...PACC.keys()].slice(0,3).join('.');if(PREJ.size)o.pr=[...PREJ.keys()].slice(-3).join('.');return Object.keys(o).length?o:null;};}
+setInterval(()=>{try{const now=Date.now(),myId=window.NK_RT&&NK_RT.id;
+ // 손님: 수락·거절·시간 초과 확인
+ if(PREQ.id){const d=rtPeer(PREQ.id),me7=myPid(7);const on=d&&d.ex&&d.ex.vh&&vehPas(d.ex.vh);
+  if(!d||!remotes.has(PREQ.id))pasReqEnd('🙋 상대가 떠나서 탑승 요청을 취소했어요');
+  else if(!on)pasReqEnd('🙋 상대가 탈것에서 내려서 요청을 취소했어요');
+  else if(d.ex.pa&&String(d.ex.pa).split('.').includes(me7)){const f=PREQ.ok;PREQ.id=null;PREQ.ok=null;pasReqUI();if(mySeat||TR.riding||fishing.state!=='off'){miniToast('지금은 탈 수 없어요',1400);}else try{f&&f();}catch(e){console.warn(e);}}
+  else if(d.ex.pr&&String(d.ex.pr).split('.').includes(me7))pasReqEnd(`🙅 ${escRT(PREQ.nm)}님이 탑승을 거절했어요`);
+  else if(now-PREQ.t>PREQ_MS)pasReqEnd('⏰ 응답이 없어서 탑승 요청을 취소했어요');
+  else pasReqUI();}
+ // 손님: 타고 있는데 운전자가 수락 목록에서 뺐으면 내려요 (탄 직후 2초는 기다려요)
+ if(VPAS.id&&now-(VPAS.at||0)>2500){const d=rtPeer(VPAS.id);if(d&&!(d.ex&&typeof d.ex.pa==='string'&&d.ex.pa.split('.').includes(myPid(7))))pasOff('🚗 운전자가 자리를 정리해서 내렸어요');}
+ // 운전자: 요청 모으기 · 수락 목록 정리
+ const drv=!!(VW.me&&S.vehRide&&vehPas(VW.mk));if(!drv){PACC.clear();PASK.clear();}
+ const pre=myPid(8);for(const pp of ((window.NK_RT&&NK_RT.peers())||[])){if(!pp||!pp.id||!pp.ex||!pp.ex.pq)continue;const [dp]=String(pp.ex.pq).split('.');if(!drv||!pre||dp!==pre)continue;const k=String(pp.id).slice(0,7);if(PACC.has(k)||PREJ.has(k)||PASK.has(pp.id))continue;const r=remotes.get(pp.id);PASK.set(pp.id,{t:now,nm:(r&&r.c&&r.c.name)||pp.nick||'손님'});try{sfx.pop&&sfx.pop();}catch(e){}}
+ for(const [id,q] of PASK){const pp=rtPeer(id);const still=pp&&pp.ex&&pp.ex.pq&&String(pp.ex.pq).split('.')[0]===pre;if(!still||now-q.t>PREQ_MS)PASK.delete(id);}
+ for(const [k,a] of PACC){const pp=rtPeer(a.id);const sat=!!(pp&&pp.ex&&pp.ex.ps&&myId&&String(myId).startsWith(String(pp.ex.ps)));if(!pp){PACC.delete(k);continue;}if(sat)a.s=1;else if(a.s||now-a.t>20000)PACC.delete(k);}
+ for(const [k,t] of PREJ)if(now-t>8000)PREJ.delete(k);
+ pasAskUI();}catch(e){if(!PREQ._e){PREQ._e=1;console.warn('[pasReq]',e);}}},500);
+{const st=document.createElement('style');st.textContent=`#pasReq{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));z-index:60;display:flex;align-items:center;gap:8px;background:#fffdf8;color:#4a3520;border-radius:999px;padding:6px 6px 6px 14px;box-shadow:0 6px 18px #0003;font:600 13px/1.3 system-ui,'Noto Sans KR',sans-serif;white-space:nowrap;max-width:calc(100vw - 20px)}
+#pasReq .t{overflow:hidden;text-overflow:ellipsis}#pasReq small{color:#b0703a;margin-left:2px}#pasReq button{border:0;border-radius:999px;background:#f1e6d6;color:#6b4a2a;font:800 12px system-ui,sans-serif;padding:6px 10px;cursor:pointer;flex:none}
+#pasAskQ{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));z-index:60;display:flex;flex-direction:column;gap:6px;width:min(380px,calc(100vw - 20px))}
+#pasAskQ .pq{background:#fffdf8;color:#4a3520;border-radius:16px;padding:10px 12px;box-shadow:0 8px 22px #0003;border:2px solid #ffd59a;font:600 13.5px/1.35 system-ui,'Noto Sans KR',sans-serif;animation:pqIn .25s ease-out}
+#pasAskQ .pq small{color:#b0703a}#pasAskQ .bt{display:flex;gap:6px;margin-top:8px}#pasAskQ button{flex:1;border:0;border-radius:12px;padding:8px 0;font:900 13.5px system-ui,sans-serif;cursor:pointer;background:#f1e6d6;color:#6b4a2a}#pasAskQ button.ok{background:linear-gradient(90deg,#ff8a3d,#ff5d5d);color:#fff}
+@keyframes pqIn{from{opacity:0;transform:translateY(-8px)}}
+body:has(.modal.show) #pasReq{display:none}`;document.head.appendChild(st);}
+window.NK89.preq={PREQ,PACC,PREJ,PASK,pasOK,pasAnswer};
 // 자동차 옆자리: 다른 유저 자동차를 누르면 옆에 탈 수 있어요 (한 명까지)
 function pasAsk(id,e){const r=remotes.get(id);if(!r)return;let m=$('vehAsk');if(!m){m=document.createElement('div');m.id='vehAsk';m.className='modal';document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m)m.classList.remove('show');});}
  const cc=vehCc(e.k),yt=vehBase(e.k)==='yacht';m.innerHTML=yt?`<div class="card petpop" style="--c:#2f7a9a"><div class="ppg">🛥 요트 · 4인승</div><h3>${escRT(r.c.name||'')}님의 요트</h3><p class="small muted">같이 타면 운전자를 따라 같이 다녀요<br>「내리기」로 언제든 내려요</p><div class="two"><button type="button" class="acc" data-pa="go">같이 타기</button><button type="button" data-pa="x">취소</button></div></div>`:`<div class="card petpop" style="--c:#c2547a"><div class="ppg">🚗 ${CARN[cc]} 자동차</div><img class="ppi carimg cc-${cc}" src="img/veh/car.png" alt=""><h3>${escRT(r.c.name||'')}님의 자동차</h3><p class="small muted">옆자리에 타면 운전자를 따라 같이 다녀요<br>「옆자리에서 내리기」로 언제든 내려요</p><div class="two"><button type="button" class="acc" data-pa="go">옆자리에 타기</button><button type="button" data-pa="x">취소</button></div></div>`;
  m.querySelector('[data-pa="x"]').onclick=()=>m.classList.remove('show');m.querySelector('[data-pa="go"]').onclick=()=>{m.classList.remove('show');const cap=Math.max(1,seatCap(e.g)),used=new Set();try{(NK_RT.peers()||[]).forEach(pp=>{if(pp&&pp.ex&&pp.ex.ps&&String(id).startsWith(pp.ex.ps))used.add(+pp.ex.pn||1);});}catch(_){}let pn=0;for(let i=1;i<=cap;i++)if(!used.has(i)){pn=i;break;}if(!pn){miniToast(cap>1?'자리가 다 찼어요':'옆자리에 벌써 다른 사람이 타고 있어요',1600);return;}VPAS.pn=pn;
-  if(mySeat||TR.riding){miniToast('지금은 탈 수 없어요',1400);return;}if(fishing.state!=='off'){miniToast('낚시 중에는 탈 수 없어요',1400);return;}S.vehRide=0;VPAS.id=id;VPAS.at=Date.now();miniToast(`🚗 ${escRT(r.c.name||'')}님 자동차 옆자리에 탔어요`,1800);};m.classList.add('show');}
+  if(mySeat||TR.riding){miniToast('지금은 탈 수 없어요',1400);return;}if(fishing.state!=='off'){miniToast('낚시 중에는 탈 수 없어요',1400);return;}/* t195: 바로 타지 않고 운전자에게 탑승 요청 → 수락하면 타요 */pasReq(id,pn,()=>{S.vehRide=0;VPAS.id=id;VPAS.pn=pn;VPAS.at=Date.now();miniToast(yt?`🛥 ${escRT(r.c.name||'')}님 요트에 탔어요`:vehBase(e.k)==='cat'?`🚤 ${escRT(r.c.name||'')}님 카타마란에 탔어요`:`🚗 ${escRT(r.c.name||'')}님 자동차 옆자리에 탔어요`,1800);});};m.classList.add('show');}
 (window.__nkPick=window.__nkPick||[]).push(ray=>{if(!vehOn()||VPAS.id||!me)return false;let best=null;for(const [id,e] of VW.peers){if(!vehPas(e.k))continue;const h=ray.intersectObject(e.g,true)[0];if(h&&(!best||h.distance<best[0]))best=[h.distance,id,e];}if(!best)return false;
  const d=Math.hypot(best[2].g.position.x-me.o.position.x,best[2].g.position.z-me.o.position.z);const yb=vehBase(best[2].k)==='yacht';if(d>(isFly(best[2].k)?16:yb?11:7)){miniToast(yb?'🛥 요트 가까이 가서 눌러 주세요':vehBase(best[2].k)==='car'?'🚗 자동차 가까이 가서 눌러 주세요':'🚗 택시 가까이 가서 눌러 주세요',1400);return true;}pasAsk(best[1],best[2]);return true;});
 (window.__nkPostSync=window.__nkPostSync||[]).push(()=>{if(!VPAS.id||!me)return;const e=VW.peers.get(VPAS.id);if(!e||!vehPas(e.k))return;const st=vehSeat(e.g,1);me.o.position.copy(st);me.o.rotation.y=e.g.rotation.y;me.dir=e.g.rotation.y;});
@@ -6188,8 +6237,9 @@ RHOOK.push((r,p)=>{if(r)r._tf=p.ex&&p.ex.tf!=null?Math.max(0,+p.ex.tf||0):0;});
  m.querySelector('[data-pa="go"]').onclick=()=>{m.classList.remove('show');const cap=Math.max(1,seatCap(e.g)),used=new Set();try{(NK_RT.peers()||[]).forEach(pp=>{if(pp&&pp.ex&&pp.ex.ps&&String(id).startsWith(pp.ex.ps))used.add(+pp.ex.pn||1);});}catch(_){}let pn=0;for(let i=1;i<=cap;i++)if(!used.has(i)){pn=i;break;}if(!pn){miniToast(cap>1?'자리가 다 찼어요':'옆자리에 벌써 다른 사람이 타고 있어요',1600);return;}VPAS.pn=pn;
   if(mySeat||TR.riding){miniToast('지금은 탈 수 없어요',1400);return;}if(fishing.state!=='off'){miniToast('낚시 중에는 탈 수 없어요',1400);return;}
   const board=paid=>{S.vehRide=0;VPAS.id=id;VPAS.at=Date.now();if(paid){S.coins-=paid;save();hud();try{sfx.coin();}catch(_){}}miniToast(`🚗 ${escRT(r.c.name||'')}님 택시에 탔어요${paid?` · 🪙 ${paid.toLocaleString()} 냈어요`:''}`,1800);};
-  if(!fare){board(0);return;}if(S.coins<fare){miniToast('골드가 모자라요',1400);return;}
-  miniToast('🚗 운전자에게 요금을 보내는 중…',1200);peekAsk(id,'tx'+fare,d=>{if(!d||!d.ok){miniToast(d&&d.why==='fare'?'요금이 바뀌었어요. 다시 눌러 주세요':'운전자가 지금은 태울 수 없어요',1800);return;}if(S.coins<fare){miniToast('골드가 모자라요',1400);return;}board(fare);});};
+  if(fare&&S.coins<fare){miniToast('골드가 모자라요',1400);return;}
+  /* t195: 먼저 탑승 요청 → 운전자가 수락하면 요금 내고 타요 */pasReq(id,pn,()=>{VPAS.pn=pn;if(!fare){board(0);return;}if(S.coins<fare){miniToast('골드가 모자라요',1400);return;}
+  miniToast('🚗 운전자에게 요금을 보내는 중…',1200);peekAsk(id,'tx'+fare,d=>{if(!d||!d.ok){miniToast(d&&d.why==='fare'?'요금이 바뀌었어요. 다시 눌러 주세요':'운전자가 지금은 태울 수 없어요',1800);return;}if(S.coins<fare){miniToast('골드가 모자라요',1400);return;}board(fare);});});};
  m.classList.add('show');};try{NK89.veh.pasAsk=pasAsk;}catch(_){}}
 // 운전자: 요금 받기 (택시를 타고 있고 요금이 맞을 때만)
 addEventListener('nk-rt-pk',e=>{const m=e.detail||{};const k=String(m.k||'');if(!/^tx\d+$/.test(k)||!m.from)return;e.stopImmediatePropagation();const fare=+k.slice(2);let d={ok:0};
@@ -6197,12 +6247,14 @@ addEventListener('nk-rt-pk',e=>{const m=e.detail||{};const k=String(m.k||'');if(
  try{NK_RT.peekAns(m.from,k,d);}catch(_){}},true);
 // v134 ── ⛵ 배 위에서 낚시: 배를 타고 멈춰 있으면 낚시 버튼이 생기고, 배 앞쪽 물에 찌를 던져요
 const BSPOT={i:-1,boat:1,ca:1,sa:0,tip:{x:0,z:0}};
-/* v183: 🐢 거북이가 물 위에 있으면 배처럼 낚시할 수 있어요 */const bOK=()=>boatNow()||!!(window.__nkTurNow&&__nkTurNow()&&me&&NK89.turtle&&NK89.turtle.turWater(me.o.position.x,me.o.position.z));
+/* v183: 🐢 거북이가 물 위에 있으면 배처럼 낚시할 수 있어요 */const bOK=()=>boatNow()||pasBoat()||!!(window.__nkTurNow&&__nkTurNow()&&me&&NK89.turtle&&NK89.turtle.turWater(me.o.position.x,me.o.position.z));
+/* t195: 요트·카타마란 옆자리에 탄 손님도 배 위에서 낚시해요 (배가 움직이면 줄을 감아요) */function pasBoat(){if(!VPAS.id)return false;const e=VW.peers.get(VPAS.id);return !!(e&&e.g&&e.g.userData&&e.g.userData.boat);}window.__nkPasBoat=pasBoat;
+FHOOK.push(()=>{try{if(VPAS.id&&fishing.state!=='off'&&fishing.d===BSPOT&&me){const d=Math.hypot(me.o.position.x-castTo.x,me.o.position.z-castTo.z);if(d>9){endFish();miniToast('🛥 배가 움직여서 낚싯줄을 감았어요',1600);}}}catch(e){}});
 window.__nkBoatSpot=function(){try{if(PREV||!me)return null;if(fishing.state!=='off'&&fishing.boatF&&!bOK()){endFish();return null;}if(!bOK())return null;const p=me.o.position;if(window.__nkSeaF&&!window.__nkSeaF(p.x,p.z))return null;BSPOT.tip.x=p.x;BSPOT.tip.z=p.z;return BSPOT;}catch(e){return null;}};
 FHOOK.push(()=>{try{if(fishing.state==='cast'&&fishing.d===BSPOT&&!fishing.boatF){fishing.boatF=1;const p=me.o.position,a0=me.dir||0;let hit=null;
  for(const da of [0,.5,-.5,1,-1,1.6,-1.6,2.4,-2.4,Math.PI]){for(const L of [4.5,3.5,2.6]){const a=a0+da,x=p.x+Math.sin(a)*L,z=p.z+Math.cos(a)*L;if(boatWater(x,z)){hit=[x,z];break;}}if(hit)break;}
  if(!hit)hit=[p.x*.85,p.z*.85];castTo.set(hit[0],-.05,hit[1]);me.dir=Math.atan2(castTo.x-p.x,castTo.z-p.z);}}catch(e){}});
-/* v162: 탈것 위에서는 캐릭터 높이가 낚싯줄 계산 뒤에 정해져서, 줄 시작점을 낚싯대 끝에 다시 맞춰요 */{const _tv=new THREE.Vector3();PHOOK.push(()=>{try{if(!line||!line.visible||!me||!me.tip||!VW.me)return;me.o.updateMatrixWorld(true);me.tip.getWorldPosition(_tv);const a=lineG.attributes.position;a.setXYZ(0,_tv.x,_tv.y,_tv.z);a.needsUpdate=true;}catch(e){}});}
+/* v162: 탈것 위에서는 캐릭터 높이가 낚싯줄 계산 뒤에 정해져서, 줄 시작점을 낚싯대 끝에 다시 맞춰요 */{const _tv=new THREE.Vector3();PHOOK.push(()=>{try{if(!line||!line.visible||!me||!me.tip||!(VW.me||VPAS.id))return;me.o.updateMatrixWorld(true);me.tip.getWorldPosition(_tv);const a=lineG.attributes.position;a.setXYZ(0,_tv.x,_tv.y,_tv.z);a.needsUpdate=true;}catch(e){}});}
 window.NK89.taxi={flyTaxi,flyBoat,taxiFareDlg,boatWater,waterSpot,landSpot,boatNow,taxiFare,raw:(x,z)=>rawWalk?rawWalk(x,z):null,TXLAND};
 // v158 ── 🐢 거북이 탈것 (테스트 기능 'turtle'): 땅에선 느리게 걷고, 물에 들어가면 다리가 지느러미로 바뀌며 빠르게 헤엄쳐요 (물가에서 자연스럽게 바뀌어요)
 const turtleOn=()=>!PREV&&opt('turtle','off')==='on';

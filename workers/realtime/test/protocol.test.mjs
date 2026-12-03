@@ -991,3 +991,24 @@ test("v267 배포 모듈 목록에 veh-catalog.mjs 등 모든 상대 import 가 
   const mods = await _v267collect(dir, "index.js");
   for (const m of ["index.js", "protocol.js", "game.js", "veh-catalog.mjs"]) assert.ok(mods.includes(m), m + " 누락");
 });
+
+test("t195: passenger seat (ex.ps) needs the driver's acceptance (ex.pa)", () => {
+  const drv = "d1b2c3d4-0000-4000-8000-000000000001";
+  const pas = "p9a8b7c6-0000-4000-8000-000000000002";
+  const pose = (ex) => parseClient(JSON.stringify({ t: "hello", nick: "손님", x: 5, z: 6, y: 1.2, d: 0, fish: "cast", anim: "sit", ki: 1, lv: 3, ex }));
+  const ps = drv.slice(0, 24);
+  // 운전자가 아직 수락 안 함 → ps·pn 지움 (요청 pq 는 그대로)
+  const r1 = reduce({ id: pas, ready: false }, pose({ ps, pn: 2, pq: drv.slice(0, 8) + ".2" }), 1000, [{ id: drv, seatKey: null, ex: { vh: "yacht.white" } }]);
+  assert.equal(r1.att.ex.ps, undefined);
+  assert.equal(r1.att.ex.pn, undefined);
+  assert.equal(r1.att.ex.pq, drv.slice(0, 8) + ".2");
+  // 수락함 → 그대로
+  const r2 = reduce({ id: pas, ready: false }, pose({ ps, pn: 2 }), 1000, [{ id: drv, seatKey: null, ex: { vh: "yacht.white", pa: "xxxxxxx." + pas.slice(0, 7) } }]);
+  assert.equal(r2.att.ex.ps, ps);
+  assert.equal(r2.att.ex.pn, 2);
+  // 운전자가 없음 → 지움, 다른 키가 없으면 ex 는 null
+  const r3 = reduce({ id: pas, ready: false }, pose({ ps }), 1000, []);
+  assert.equal(r3.att.ex, null);
+  // 옆자리 손님이 낚시해도 (fish:"cast") 그대로 전달
+  assert.equal(r2.att.fish, "cast");
+});
