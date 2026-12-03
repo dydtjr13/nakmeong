@@ -3047,7 +3047,7 @@ addEventListener('pointerdown',e=>{
  if(UMV.on){if(umvUI(e.target))return;e.preventDefault();e.stopPropagation();if($('umvTip'))return;const el=umvEl(e.target,e.clientX,e.clientY);if(!el){UMV.eat=true;clearTimeout(UMV.et);UMV.et=setTimeout(()=>{UMV.eat=false;},700);umvLeave(true);return;}umvSel(el);if(el){const v=umvP()[el.id]||[0,0,1];UMV.drag={el,x0:e.clientX,y0:e.clientY,v0:v.slice(),moved:false};document.body.classList.add('umvDrag');}return;}
  if(!umvOn()||e.button>0)return;if(document.querySelector('.modal.show'))return;
  // v83: 빈 화면(게임 화면)을 꾹 눌러도 배치 모드가 되던 문제 — 실제로 누른 창 안일 때만 시작해요
- if(!e.target||e.target.id==='world'||e.target===document.body)return;const el=umvEl(e.target);if(!el)return;
+ if(!e.target||e.target.id==='world'||e.target===document.body||e.target.id==='chatRz'/* t195 채팅창 크기 손잡이 */)return;const el=umvEl(e.target);if(!el)return;
  UMV.lp={x:e.clientX,y:e.clientY,el,t:setTimeout(()=>{const lp=UMV.lp;UMV.lp=null;umvRing(0,0,false);if(!lp)return;UMV.eat=true;clearTimeout(UMV.et);UMV.et=setTimeout(()=>{UMV.eat=false;},700);umvEnter(lp.el);},560)};umvRing(e.clientX,e.clientY,true);},true);
 addEventListener('pointermove',e=>{
  if(UMV.lp&&Math.hypot(e.clientX-UMV.lp.x,e.clientY-UMV.lp.y)>10){clearTimeout(UMV.lp.t);UMV.lp=null;umvRing(0,0,false);}
