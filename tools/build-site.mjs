@@ -104,6 +104,10 @@ await writeFile(path.join(OUT, "_headers"), [
   "  Cache-Control: public, max-age=0, must-revalidate",
   "/nakmeong",
   "  Cache-Control: public, max-age=0, must-revalidate",
+  "/sitemap.xml",
+  "  Cache-Control: public, max-age=0, must-revalidate",
+  "/robots.txt",
+  "  Cache-Control: public, max-age=0, must-revalidate",
   "",
 ].join("\n"));
 console.log(`사이트 ${files}개 파일 · 스크립트 ${body.length}개 → vendor-${vh}.js (${(vjs.length / 1024 / 1024).toFixed(2)}MB) + app-${jh}.js (${(js.length / 1024 / 1024).toFixed(2)}MB) · CSS ${links.length}개 → app-${ch}.css`);
