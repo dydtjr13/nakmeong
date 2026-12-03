@@ -54,6 +54,7 @@ import {
   vehQuote,
   vehPublicCat,
 } from "./protocol.js";
+import { frVerify, FR_UID } from "./fr-token.mjs";
 
 function hostOf(request) {
   const url = new URL(request.url);
@@ -728,6 +729,25 @@ export class LakeRoom extends DurableObject {
     return true;
   }
 
+  /** v294: 👥 이 방에 있는 친구 (계정 id 목록 중) */
+  fuFind(ids) {
+    const want = new Set((Array.isArray(ids) ? ids : []).slice(0, 120)), out = [];
+    for (const ws of this.openSockets()) { const a = this.attachment(ws); if (a && a.ready && a.fu && want.has(a.fu)) out.push({ u: a.fu, h: a.home | 0 }); }
+    return out;
+  }
+  /** v294: 💬 귓속말·친구 알림 — 받을 계정이 이 방에 있으면 그 연결에만 보내요 */
+  fuPush(p) {
+    if (!p || !Array.isArray(p.to)) return 0;
+    const to = new Set(p.to.slice(0, 5));
+    this._frSeen = this._frSeen || new Set();
+    if (p.id && this._frSeen.has(p.id)) return 0;
+    if (p.id) { this._frSeen.add(p.id); if (this._frSeen.size > 400) this._frSeen.delete(this._frSeen.values().next().value); }
+    const msg = JSON.stringify({ t: "fr", ty: String(p.ty || ""), n: String(p.n || "").slice(0, 12), u: String(p.u || ""), x: typeof p.x === "string" ? p.x.slice(0, 80) : undefined, id: String(p.id || ""), at: +p.at || Date.now() });
+    let n = 0;
+    for (const ws of this.openSockets()) { const a = this.attachment(ws); if (a && a.ready && a.fu && to.has(a.fu)) { try { ws.send(msg); n++; } catch { /* ignore */ } } }
+    return n;
+  }
+
   async occupancy() {
     const st = await this.opsGet("stage", null);
     const play = await this.opsGet("play", null);
@@ -1040,6 +1060,13 @@ export class LakeRoom extends DurableObject {
       return;
     }
     // v93: 프로필·어항 엿보기 — 요청(pk)·답(pka)을 상대 한 명에게만 전달
+    // v294: 👥 친구 — 이 연결이 어느 계정(친구 id)인지 표로 확인해 둬요 (위치·귓속말 알림 전달용, 다른 사람에게는 안 보여요)
+    if (msg.t === "fk") {
+      const p = await frVerify(this.env.ADMIN_PASSWORD, msg.tok, "fu");
+      if (p && FR_UID.test(String(p.u || ""))) { prev.fu = p.u; try { ws.serializeAttachment(prev); } catch { /* ignore */ } }
+      try { ws.send(JSON.stringify({ t: "fr", ty: "fk", ok: p ? 1 : 0 })); } catch { /* ignore */ }
+      return;
+    }
     if (msg.t === "pk" || msg.t === "pka") {
       if (!prev.ready) return;
       const now = Date.now();
@@ -1556,6 +1583,9 @@ export class LakeRoom extends DurableObject {
   }
 }
 
+// v294: 친구 접속·알림을 찾는 방들
+const FR_ROOMS = [1, 2, 3, 4, 7, 8, 9, 20, 21];
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -1602,6 +1632,24 @@ export default {
         const pay = url.searchParams.get("pay") || "";
         const q = vehQuote(k, c || undefined, pay || undefined);
         return json(q, q.ok ? 200 : 400, origin);
+      }
+      // v294: 👥 친구 접속·위치 — 게시판 API 가 서명한 친구 목록(fp)만 물어볼 수 있어요
+      if (path === "/fon" && request.method === "GET") {
+        const p = await frVerify(env.ADMIN_PASSWORD, url.searchParams.get("tok") || "", "fp");
+        if (!p || !Array.isArray(p.ids)) return json({ ok: false, error: "tok" }, 403, origin);
+        const ids = p.ids.filter((x) => FR_UID.test(String(x))).slice(0, 120), on = {};
+        await Promise.all(FR_ROOMS.map(async (id) => {
+          try { const rows = await env.LAKE.getByName(`lake-${id}`).fuFind(ids); for (const r of rows || []) on[r.u] = { s: id === 8 || id === 9 ? 0 : id, h: r.h | 0 }; } catch { /* ignore */ }
+        }));
+        return json({ ok: true, on, now: Date.now() }, 200, origin);
+      }
+      // v294: 💬 귓속말·친구 요청 알림 전달 — 게시판 API 가 서명한 표(px)만 전달해요
+      if (path === "/push" && request.method === "GET") {
+        const p = await frVerify(env.ADMIN_PASSWORD, url.searchParams.get("tk") || "", "px");
+        if (!p || !Array.isArray(p.to) || !p.to.every((x) => FR_UID.test(String(x)))) return json({ ok: false, error: "tok" }, 403, origin);
+        let n = 0;
+        await Promise.all(FR_ROOMS.map(async (id) => { try { n += (await env.LAKE.getByName(`lake-${id}`).fuPush(p)) | 0; } catch { /* ignore */ } }));
+        return json({ ok: true, n }, 200, origin);
       }
       const room = path.match(/^\/ws\/([1-4]|7|8|9|20|21)$/);
       if (room && request.method === "GET") {

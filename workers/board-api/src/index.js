@@ -1,4 +1,5 @@
 import { hasProfanity } from "./profanity.js";
+import { handleFriends, FR_SCHEMA } from "./friends.mjs";
 import { buyOnce, parseEcon, applyUnionIntoSave, writeEconIntoSave, validReqId, reapplyRecentBuys, unionVehz } from "./veh-buy.mjs";
 
 const ALLOWED = new Set([
@@ -142,6 +143,8 @@ async function ensureSchema(db) {
     "CREATE TABLE IF NOT EXISTS veh_buys (code TEXT NOT NULL, req_id TEXT NOT NULL, k TEXT NOT NULL, c TEXT NOT NULL DEFAULT '', pay TEXT NOT NULL, price INTEGER NOT NULL, res TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (code, req_id))",
     'CREATE INDEX IF NOT EXISTS idx_veh_buys_code ON veh_buys(code, at)',
   ];
+  // v294: 친구·귓속말·차단
+  tries.push(...FR_SCHEMA);
   for (const sql of tries) { try { await db.prepare(sql).run(); } catch (e) { /* 이미 있음 */ } }
   schemaReady = true;
 }
@@ -328,6 +331,8 @@ export default {
       const db = env.DB;
       const me = await ownerOf(request);
       const admin = await isAdmin(request, env);
+      // v294: 👥 친구 · 💬 귓속말 · 🚫 차단 (/fr/...)
+      if (path.startsWith('/fr/')) return await handleFriends({ path, request, env, db, me, origin, json, bad, cleanNick, nickKey, cleanCode, hasProfanity });
 
       // ─ 저장 코드 ─
       if (path === '/saves' && request.method === 'POST') {
@@ -335,7 +340,7 @@ export default {
         const text = await request.text();
         if (text.length > SAVE_MAX + 200) return bad('too large', 413, origin);
         let body; try { body = JSON.parse(text); } catch { return bad('invalid json', 400, origin); }
-        const data = typeof body.data === 'string' ? body.data : JSON.stringify(body.data || null);
+        let data = typeof body.data === 'string' ? body.data : JSON.stringify(body.data || null);
         if (!data || data === 'null' || data.length > SAVE_MAX) return bad('invalid save', 400, origin);
         const now = Date.now();
         // v162: 저장 코드로 이어 하는 기기들은 같은 저장 칸을 함께 써요 (코드 = 열쇠). 다른 기기가 더 나중에 저장했으면 덮어쓰지 않고 알려요
