@@ -7295,12 +7295,26 @@ function pfCatch(){const k=PETW.mk,p=PETS.find(x=>x.k===k);let f;try{const g=pet
  // 머리 위로 물고기
  const im=fishImg(f.k);if(im&&im.complete){if(PF.pop){scene.remove(PF.pop);PF.pop.material.map.dispose();PF.pop.material.dispose();}const t=new THREE.Texture(im);t.needsUpdate=true;t.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));const ar=im.naturalHeight/im.naturalWidth;sp.scale.set(.75,.75*ar,1);sp.renderOrder=12;scene.add(sp);PF.pop=sp;PF.popT=0;}
  PF.lift=1;try{sfx.coin();}catch(e){}}
+/* t195 🐾 탈것(배·요트·카타마란·거북이) 타고 낚시할 때 펫이 탈것 안(물 높이)에 묻혀 안 보이던 문제 —
+   탈것마다 갑판 위 자리(옆자리가 비면 옆자리)에 앉히고, 찌는 배 옆 물에 던져요. 다른 유저 화면도 같은 자리. (탈것 안 좌표, 크기 적용 전) */
+const PFV={yacht:{s2:1,a:[.36,.9,1.47],b:[0,.9,-1.9],hw:1.05},cat:{a:[0,.62,-1.3],hw:1.15},rowb:{a:[.12,.4,-1.0],hw:.62},boat:{a:[0,.6,-1.15],hw:.62},turtle:{a:[-.58,1.7,-.4],hw:1.0},turtle2:{a:[-.58,1.7,-.4],hw:1.0}};/* 자리는 뒤·옆 카메라에서 직접 보고 골랐어요 (탈것 앞쪽 +z) */
+const _pfA=new THREE.Vector3(),_pfB=new THREE.Vector3(),_pfL=new THREE.Vector3();
+function pfS2Taken(vg){try{const myId=window.NK_RT&&NK_RT.id;const P=NK_RT.peers()||[];if(vg===VW.me)return P.some(pp=>pp&&pp.ex&&pp.ex.ps&&myId&&String(myId).startsWith(pp.ex.ps)&&(+pp.ex.pn||1)===1);for(const [id,e] of VW.peers)if(e.g===vg)return (VPAS.id===id&&(VPAS.pn||1)===1)||P.some(pp=>pp&&pp.ex&&pp.ex.ps&&String(id).startsWith(pp.ex.ps)&&(+pp.ex.pn||1)===1);}catch(e){}return false;}
+function pfVeh(g,c,dt){const V=charVeh(c);if(!V||!V.g)return null;const vg=V.g,U=vg.userData||{};vg.updateMatrixWorld(true);let a,side=1,hw=.9;
+ if(V.pas){/* 동승자: 내 자리 바깥쪽 옆 */_pfL.copy(c.o.position);vg.worldToLocal(_pfL);side=_pfL.x<0?-1:1;a=[_pfL.x+side*.42,_pfL.y+.3,_pfL.z+.2];hw=Math.abs(_pfL.x)+.8;}
+ else{const k=V.k||'',T=PFV[k];if(!T)return null;hw=T.hw;a=(T.s2&&!pfS2Taken(vg))?T.a:(T.b||T.a);side=a[0]<-.01?-1:1;}
+ _pfA.set(a[0],a[1],a[2]);vg.localToWorld(_pfA);_pfB.set(side*(hw+1.5),a[1],a[2]+1.1);vg.localToWorld(_pfB);
+ const ud=g.userData;if(!ud.prd){ud.prd=1;ud.ps0=g.scale.x||1;}g.scale.setScalar((ud.ps0||1)*.82);g.position.copy(_pfA);
+ const ry=Math.atan2(_pfB.x-_pfA.x,_pfB.z-_pfA.z);g.rotation.set(0,ry,0);
+ const now=performance.now(),key=vg.uuid+'|'+a.join(',');if(ud._pfK!==key||now-(ud._pfT||0)>350){ud._pfK=key;ud._pfT=now;ud._pfD=petSnap(g,vg,null);}g.position.y+=ud._pfD||0;
+ return {bx:_pfB.x,bz:_pfB.z,ry};}
+window.NK89.pfVeh=pfVeh;window.NK89.PFV=PFV;
 // 낚시할 때 펫 자리: 내 옆 데크 끝, 같은 방향
 FHOOK.push(dt=>{if(me&&fishing.state&&fishing.state!=='off'){PF.own=performance.now();PF.ax=me.o.position.x;PF.az=me.o.position.z;}const near=me&&PF.ax!=null&&Math.hypot(me.o.position.x-PF.ax,me.o.position.z-PF.az)<2.5;const want=petFishOn()&&petAFok()&&PETW.me&&me&&!TR.riding&&((fishing.state&&fishing.state!=='off')||(near&&(mySeat||performance.now()-(PF.own||-1e9)<45000)));if(!want){if(PF.rod)pfDrop();if(PF.pop){PF.popT+=dt;if(PF.popT>1.6){scene.remove(PF.pop);PF.pop=null;}}return;}
  if(!pfEnsure())return;const g=PETW.me,d=me.dir,fx=Math.sin(d),fz=Math.cos(d),rx=Math.cos(d),rz=-Math.sin(d),mp=me.o.position;
- const tx=mp.x+rx*.8+fx*.5,tz=mp.z+rz*.8+fz*.5;g.position.x+=(tx-g.position.x)*Math.min(1,dt*4);g.position.z+=(tz-g.position.z)*Math.min(1,dt*4);g.position.y=petGY(g.position.x,g.position.z,mySeat?null:mp.y);g.rotation.y+=((d-g.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*5);
+ const VP=pfVeh(g,me,dt);if(!VP){const tx=mp.x+rx*.8+fx*.5,tz=mp.z+rz*.8+fz*.5;g.position.x+=(tx-g.position.x)*Math.min(1,dt*4);g.position.z+=(tz-g.position.z)*Math.min(1,dt*4);g.position.y=petGY(g.position.x,g.position.z,mySeat?null:mp.y);g.rotation.y+=((d-g.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*5);}
  PF.t+=dt;PF.lift=Math.max(0,PF.lift-dt*1.2);PF.rod.rotation.x=-PF.lift*.7+Math.sin(PF.t*1.3)*.03;
- const bx=g.position.x+fx*2.1+rx*.15,bz=g.position.z+fz*2.1+rz*.15,by=.06+Math.sin(PF.t*2.1)*.025-(performance.now()>PF.next-1500?Math.abs(Math.sin(PF.t*9))*.06:0);PF.bob.position.set(bx,by,bz);PF.bob.visible=PF.lift<.3;
+ const bx=VP?VP.bx:g.position.x+fx*2.1+rx*.15,bz=VP?VP.bz:g.position.z+fz*2.1+rz*.15,by=.06+Math.sin(PF.t*2.1)*.025-(performance.now()>PF.next-1500?Math.abs(Math.sin(PF.t*9))*.06:0);PF.bob.position.set(bx,by,bz);PF.bob.visible=PF.lift<.3;
  const tip=pfTip(),a=PF.line.geometry.attributes.position;a.setXYZ(0,tip.x,tip.y,tip.z);if(PF.bob.visible)a.setXYZ(1,bx,by+.05,bz);else a.setXYZ(1,tip.x,tip.y-.4,tip.z);a.needsUpdate=true;
  if(performance.now()>PF.next){PF.next=performance.now()+(55+Math.random()*10)*1000;pfCatch();}
  if(PF.pop){PF.popT+=dt;const e=Math.min(1,PF.popT*2.5);PF.pop.position.set(g.position.x,g.position.y+.9+e*.5,g.position.z);PF.pop.material.opacity=PF.popT>1.4?Math.max(0,1-(PF.popT-1.4)*3):1;if(PF.popT>1.8){scene.remove(PF.pop);PF.pop=null;}}});
@@ -7318,10 +7332,10 @@ RHOOK.push((r,p,dt)=>{const v=p.ex&&p.ex.pf,e=PETW.peers.get(p.id);if(!v||!e||!p
   const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:.75}));scene.add(line);
   x={rk:rk+'|'+e.k,g,rod:holder,rodM:rod,bob,line,t:Math.random()*9,lift:0,cn,pop:null,popT:0};PFR.set(p.id,x);}
  const g=x.g,c=r.c,d=+c.dir||0,fx=Math.sin(d),fz=Math.cos(d),rx=Math.cos(d),rz=-Math.sin(d),mp=c.o.position;
- const tx=mp.x+rx*.8+fx*.5,tz=mp.z+rz*.8+fz*.5;g.position.x+=(tx-g.position.x)*Math.min(1,dt*4);g.position.z+=(tz-g.position.z)*Math.min(1,dt*4);g.position.y=petGY(g.position.x,g.position.z,mp.y);g.rotation.y+=((d-g.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*5);
+ const VP=pfVeh(g,c,dt);if(!VP){const tx=mp.x+rx*.8+fx*.5,tz=mp.z+rz*.8+fz*.5;g.position.x+=(tx-g.position.x)*Math.min(1,dt*4);g.position.z+=(tz-g.position.z)*Math.min(1,dt*4);g.position.y=petGY(g.position.x,g.position.z,mp.y);g.rotation.y+=((d-g.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*5);}
  if(cn!==x.cn){x.cn=cn;x.lift=1;const im=fishImg(fk);if(im&&im.complete){if(x.pop)scene.remove(x.pop);const t=new THREE.Texture(im);t.needsUpdate=true;t.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));const ar=im.naturalHeight/im.naturalWidth;sp.scale.set(.75,.75*ar,1);sp.renderOrder=12;scene.add(sp);x.pop=sp;x.popT=0;}}
  x.t+=dt;x.lift=Math.max(0,x.lift-dt*1.2);x.rod.rotation.x=-x.lift*.7+Math.sin(x.t*1.3)*.03;
- const bx=g.position.x+fx*2.1+rx*.15,bz=g.position.z+fz*2.1+rz*.15,by=.06+Math.sin(x.t*2.1)*.025;x.bob.position.set(bx,by,bz);x.bob.visible=x.lift<.3;
+ const bx=VP?VP.bx:g.position.x+fx*2.1+rx*.15,bz=VP?VP.bz:g.position.z+fz*2.1+rz*.15,by=.06+Math.sin(x.t*2.1)*.025;x.bob.position.set(bx,by,bz);x.bob.visible=x.lift<.3;
  let tip=new THREE.Vector3(),best=-1;x.rodM.updateMatrixWorld(true);x.rodM.traverse(o=>{if(o.isMesh){const w=new THREE.Vector3();o.getWorldPosition(w);if(w.y>best){best=w.y;tip=w;}}});
  const a=x.line.geometry.attributes.position;a.setXYZ(0,tip.x,tip.y,tip.z);if(x.bob.visible)a.setXYZ(1,bx,by+.05,bz);else a.setXYZ(1,tip.x,tip.y-.4,tip.z);a.needsUpdate=true;
  if(x.pop){x.popT+=dt;const k=Math.min(1,x.popT*2.5);x.pop.position.set(g.position.x,g.position.y+.9+k*.5,g.position.z);x.pop.material.opacity=x.popT>1.4?Math.max(0,1-(x.popT-1.4)*3):1;if(x.popT>1.8){scene.remove(x.pop);x.pop=null;}}});
