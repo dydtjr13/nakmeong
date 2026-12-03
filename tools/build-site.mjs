@@ -39,7 +39,7 @@ let html = await readFile(htmlPath, "utf8");
 const scriptRe = /<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g;
 const all = [...html.matchAll(scriptRe)];
 // 맨 앞(head)의 3개(boot·full·emoji)는 화면이 그려지기 전에 필요해서 그대로 두고, 그 뒤 body 끝의 스크립트를 묶어요
-const head = new Set(["boot-v85.js", "full-v23.js", "emoji.js"]);
+const head = new Set(["boot-v85.js", "full-v23.js", "emoji.js", "i18n-v292.js"]); // v292: 언어(i18n)도 화면 전에 필요해요 (영어 사전은 i18n이 document.write로 불러요)
 const body = all.filter((m) => !head.has(m[1]));
 // v132: 잘 안 바뀌는 3D 엔진·3D 모델은 vendor 묶음으로 따로 — 게임만 고쳐 배포하면 유저는 app 묶음만 다시 받아요
 //  (vendor 파일들은 맨 앞에서 차례로 실행되는 것들이라 순서가 그대로예요)
