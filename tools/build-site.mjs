@@ -82,6 +82,38 @@ html = html.replace(linkRe, () => { if (first) { first = false; return `<link re
 await writeFile(htmlPath, html);
 // v88: 주소 끝의 /nakmeong 없애기 — fishcozy.com/ 에서 바로 게임이 열리고, 예전 주소(/nakmeong.html · /nakmeong)는 / 로 넘어가요 (?뒤 값·#은 그대로)
 await writeFile(path.join(OUT, "index.html"), html);
+// v293 영문 검색: fishcozy.com/en/ — 같은 게임을 영어 제목·설명으로 (검색엔진이 영어 페이지로 알아보게)
+{
+  const T = "FISH COZY | Free Cozy Fishing Game in Your Browser — No Download";
+  const D = "FISH COZY is a free, cozy idle fishing game that runs right in your browser. No download, no install — cast your line, collect fish, decorate your house and fish together with friends online. Play free on PC and mobile.";
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const meta = (re, rep) => { if (!re.test(enHtml)) throw new Error("영문 페이지 바꿀 곳 없음: " + re); enHtml = enHtml.replace(re, rep); };
+  let enHtml = html;
+  meta(/<html lang="ko">/, '<html lang="en">');
+  meta(/<meta charset="utf-8">/, '<meta charset="utf-8"><base href="/">');
+  meta(/<title>[^<]*<\/title>/, `<title>${esc(T)}</title>`);
+  meta(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(D)}">`);
+  meta(/<meta name="keywords" content="[^"]*">/, '<meta name="keywords" content="FISH COZY,fishing game,browser game,free online game,no download game,idle game,cozy game,relaxing game,multiplayer fishing,web game,io game">');
+  meta(/<link rel="canonical" href="[^"]*">/, '<link rel="canonical" href="https://fishcozy.com/en/">');
+  meta(/<meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US">/, '<meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR">');
+  meta(/<meta property="og:site_name" content="[^"]*">/, '<meta property="og:site_name" content="FISH COZY">');
+  meta(/<meta property="og:url" content="[^"]*">/, '<meta property="og:url" content="https://fishcozy.com/en/">');
+  meta(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(T)}">`);
+  meta(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(D)}">`);
+  meta(/<meta property="og:image:alt" content="[^"]*">/, '<meta property="og:image:alt" content="FISH COZY">');
+  meta(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${esc(T)}">`);
+  meta(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${esc(D)}">`);
+  meta(/<meta name="apple-mobile-web-app-title" content="[^"]*">/, '<meta name="apple-mobile-web-app-title" content="FISH COZY">');
+  const ld = { "@context": "https://schema.org", "@graph": [
+    { "@type": "WebSite", "@id": "https://fishcozy.com/en/#website", name: "FISH COZY", alternateName: "피쉬코지", url: "https://fishcozy.com/en/", inLanguage: "en", description: D, publisher: { "@id": "https://fishcozy.com/#org" } },
+    { "@type": "Organization", "@id": "https://fishcozy.com/#org", name: "FISH COZY", alternateName: "피쉬코지", url: "https://fishcozy.com/", logo: "https://fishcozy.com/icons/brand-fishcozy-1024.png" },
+    { "@type": "VideoGame", name: "FISH COZY", alternateName: "피쉬코지", url: "https://fishcozy.com/en/", description: D, image: "https://fishcozy.com/icons/brand-fishcozy-1024.png", genre: ["Fishing", "Casual", "Idle", "Simulation"], gamePlatform: ["Web browser", "PC", "Mobile"], playMode: ["SinglePlayer", "MultiPlayer"], inLanguage: ["en", "ko"], isAccessibleForFree: true, applicationCategory: "GameApplication", operatingSystem: "Web Browser", author: { "@id": "https://fishcozy.com/#org" }, publisher: { "@id": "https://fishcozy.com/#org" }, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
+  ] };
+  meta(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, () => `<script type="application/ld+json">${JSON.stringify(ld)}</script>`);
+  meta(/<noscript>[\s\S]*?<\/noscript>/, () => `<noscript><h1>FISH COZY - Free Cozy Fishing Game in Your Browser</h1><p>${esc(D)}</p><p>Please turn on JavaScript to play. <a href="https://fishcozy.com/">한국어</a></p></noscript>`);
+  await mkdir(path.join(OUT, "en"), { recursive: true });
+  await writeFile(path.join(OUT, "en", "index.html"), enHtml);
+}
 await writeFile(htmlPath, `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>피쉬코지 | 설치없는 낚시게임</title><meta name="robots" content="noindex"><link rel="canonical" href="https://fishcozy.com/"><meta http-equiv="refresh" content="0; url=/"><script>location.replace('/'+location.search+location.hash);</script></head><body><p>피쉬코지로 이동 중… <a href="/">바로 가기</a></p></body></html>`);
 
 // ── 캐시 규칙
@@ -101,6 +133,8 @@ await writeFile(path.join(OUT, "_headers"), [
   "/",
   "  Cache-Control: public, max-age=0, must-revalidate",
   "/index.html",
+  "  Cache-Control: public, max-age=0, must-revalidate",
+  "/en/*",
   "  Cache-Control: public, max-age=0, must-revalidate",
   "/nakmeong",
   "  Cache-Control: public, max-age=0, must-revalidate",
