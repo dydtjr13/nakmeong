@@ -3,6 +3,3 @@ window.NK_EN={"PC는 F11 키로도 켜고 끌 수 있어요":"On PC you can also
 window.NK_EN_T=[[/^(Lv\.\d+) (.+)$/,function(_,a,b){var r=T(b);return /[가-힣]/.test(r)?null:a+' '+r;}],
 [/^([\d.]+)(만|억)$/,function(_,n,u){var v=parseFloat(n)*(u==='만'?1e4:1e8);return v>=1e6?(Math.round(v/1e5)/10)+'M':(Math.round(v/100)/10)+'K';}],
 [/^([\d.]+)(만|억) ?([\d.]+)?$/,function(_,n,u){var v=parseFloat(n)*(u==='만'?1e4:1e8);return v>=1e6?(Math.round(v/1e5)/10)+'M':(Math.round(v/100)/10)+'K';}]];
-
-/* v295: 시작하기 반응 문구 */
-if(window.NK_EN)Object.assign(window.NK_EN,{"처음 들어올 땐 조금 걸릴 수 있어요":"The first visit can take a little longer","닉네임 정하는 중…":window.NK_EN["닉네임 정하는 중…"]||"Choosing a nickname…","하우징 섬 들어가는 중…":window.NK_EN["하우징 섬 들어가는 중…"]||"Entering Housing Island…"});
