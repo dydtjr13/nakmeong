@@ -7,7 +7,7 @@
     "dev": "wrangler dev",
     "deploy": "node scripts/deploy.mjs",
     "dry-run": "wrangler deploy --dry-run",
-    "test": "node --test test/protocol.test.mjs",
+    "test": "node --test test/protocol.test.mjs test/fr-token.test.mjs",
     "test:live": "node test/live.mjs",
     "test:spec": "node test/spec.mjs"
   },
