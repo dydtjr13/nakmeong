@@ -10,3 +10,4 @@
 @keyframes nkLdp{from{opacity:.55}to{opacity:1}}
 /* 처음 연 브라우저: 게임 파일을 받는 동안 「인터넷이 느려요」 대신 더 빨리(2.5초) 부드러운 안내 */
 html #start.sx2pre.sx2slow::after{content:"🎣 낚시터 불러오는 중…"}
+html[lang=en] #start.sx2pre.sx2slow::after{content:"🎣 Loading the lake…"}
