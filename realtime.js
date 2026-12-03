@@ -126,6 +126,7 @@
       }
       if (!body || !body.ok || !Array.isArray(body.servers)) throw new Error("shape");
       RT.servers = body.servers;
+      RT.srvAt = Date.now();
       RT.phase = "ok";
       if (body.play && typeof body.play === "object" && RT.mode !== "on") {
         try { localStorage.setItem("nk_play_cache", JSON.stringify(body.play)); } catch (e) { /* ignore */ }
@@ -611,7 +612,9 @@
       return { ok: false, reason: "off" };
     }
     RT.mode = "connecting";
-    const up = await refresh(1800);
+    // v295: 시작 화면이 방금(10초 안) 받은 서버 목록이 있으면 다시 묻지 않고 바로 접속해요 (시작하기가 0.3~0.8초 빨라져요 · 가득 찼는지는 서버가 다시 확인해요)
+    const fresh = !!(RT.servers && RT.srvAt && Date.now() - RT.srvAt < 10000);
+    const up = fresh ? true : await refresh(1800);
     if (token !== gen) return { ok: false, reason: "cancel" };
     if (!up && !RT.servers) {
       RT.mode = "solo";
