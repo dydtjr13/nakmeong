@@ -13,8 +13,12 @@
   if(!kr&&!pick&&g('nk_langInit')!=='1'){if(g('nakmeong_solo')||g('nakmeong_v2')){kr=true;s('nk_wasKR','1');}}
   s('nk_langInit','1');
   var loc=g('nk_loc')||'';
+  // v293 영문 검색: fishcozy.com/en/ 은 영어 페이지 (설정에서 직접 고른 언어가 있으면 그걸 따라요)
+  var ENP=/^\/en(\/|$)/.test(location.pathname);
+  // 검색엔진 로봇은 나라 짐작 없이 주소대로: / → 한국어 · /en/ → 영어
+  var BOT=/bot|crawl|spider|slurp|bingpreview|yeti|daum|lighthouse|facebookexternalhit|embedly|preview/i.test(navigator.userAgent||'');
   function tzKR(){try{return /Seoul/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'');}catch(e){return false;}}
-  if(!pick&&!kr&&!loc&&/^(https?:)$/.test(location.protocol)&&!/^(localhost|127\.|\[::1\])/.test(location.hostname)){
+  if(!pick&&!kr&&!loc&&!BOT&&!ENP&&/^(https?:)$/.test(location.protocol)&&!/^(localhost|127\.|\[::1\])/.test(location.hostname)){
     // 처음 한 번만: 나라 알아내기 (같은 사이트 주소라 빠르고, 실패하면 시간대로 짐작)
     try{var x=new XMLHttpRequest();x.open('GET','/cdn-cgi/trace',false);x.send();var m=/\bloc=([A-Z]{2})/.exec(x.responseText||'');if(m){loc=m[1];s('nk_loc',loc);}}catch(e){}
   }
@@ -22,6 +26,8 @@
   if(loc==='KR'&&!kr){kr=true;s('nk_wasKR','1');}
   var auto=kr?'ko':'en';
   var LANG=pick==='ko'||pick==='en'?pick:auto;
+  if(ENP&&!pick)LANG='en';
+  if(BOT)LANG=ENP?'en':'ko';
   if(/[?&]lang=(ko|en)\b/.test(location.search))LANG=RegExp.$1;   // 테스트용 주소 (?lang=en)
   W.NK_LANG=LANG;W.NK_I18N={lang:LANG,pick:pick||'auto',auto:auto,kr:kr,loc:loc,
     set:function(v){if(v==='auto'){try{LS.removeItem('nk_lang');}catch(e){}}else s('nk_lang',v);},
@@ -31,7 +37,7 @@
   document.documentElement.classList.add('lang-en');
   // 영어는 글자가 길어서 줄바꿈되지 않게 조금 맞춰요
   try{document.write('<style>.lang-en .sxrg b,.lang-en .sxseg button,.lang-en .sxsw b{white-space:nowrap}.lang-en .sxrg b{min-width:max-content;margin-right:10px}</style>');}catch(e){}
-  try{document.write('<script src="i18n-en-v292.js?v292"><\/script>');}catch(e){}
+  try{document.write('<script src="i18n-en-v292.js?v293"><\/script>');}catch(e){}
   // ── 영어 사전은 따로 받아요 (i18n-en-*.js 가 NK_EN={…}, NK_EN_T=[[정규식,함수]…] 를 채워요)
   var HANGUL=/[ㄱ-ㆎ가-힣]/;
   var cache=new Map(),miss=new Map();W.__nkMiss=miss;

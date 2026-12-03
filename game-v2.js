@@ -1849,7 +1849,7 @@ const AUTHX=(()=>{const CFG={g:'1039496411057-0qkrtdd0qq48ej9idg3kdelhsvobuqua.a
  // 구글 버튼은 구글이 그려 줘요 (디자인 규칙) — 누르면 cb(신분 토큰)
  async gButton(el,cb,text,w){if(!CFG.g||!el)return false;try{await X.gLoad();}catch(e){el.innerHTML='<small class="muted">구글 로그인을 불러오지 못했어요</small>';return false;}
   google.accounts.id.initialize({client_id:CFG.g,callback:r=>{if(r&&r.credential)cb(r.credential);},ux_mode:'popup',auto_select:false,cancel_on_tap_outside:true});
-  el.innerHTML='';google.accounts.id.renderButton(el,w&&w<100?{type:'icon',theme:'outline',size:'large',shape:'circle'}:{type:'standard',theme:'outline',size:'large',shape:'pill',text:text||'signin_with',locale:'ko',width:Math.max(200,Math.min(320,w||240))});return true;},
+  el.innerHTML='';google.accounts.id.renderButton(el,w&&w<100?{type:'icon',theme:'outline',size:'large',shape:'circle'}:{type:'standard',theme:'outline',size:'large',shape:'pill',text:text||'signin_with',locale:(window.NK_LANG==='en'?'en':'ko'),width:Math.max(200,Math.min(320,w||240))});return true;},
  kRedirect:(pv)=>'https://'+(/^www\./.test(location.hostname)?'www.':'')+'fishcozy.com/'+(pv==='n'?'naver':'kakao')+'.html',
  // 카카오: 작은 창으로 로그인 → kakao.html 이 결과(code)를 돌려줘요. 작은 창이 막히면 이 창에서 이동했다가 돌아와요
  kStart(act,pv){pv=pv==='n'?'n':'k';if(!CFG[pv])return Promise.reject(new Error(X.pname(pv)+' 로그인이 아직 준비 중이에요'));const st=Math.random().toString(36).slice(2,12),rd=X.kRedirect(pv);
