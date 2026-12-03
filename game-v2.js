@@ -5521,8 +5521,13 @@ FHOOK.push(()=>{for(const [id,e] of VW.peers)if(!remotes.has(id)){scene.remove(e
 const PREQ={id:null,pn:0,t:0,ok:null,nm:''},PACC=new Map(),PREJ=new Map(),PASK=new Map();const PREQ_MS=25000;
 const myPid=n=>String((window.NK_RT&&NK_RT.id)||'').slice(0,n);
 function rtPeer(id){try{return (NK_RT.peers()||[]).find(pp=>pp&&pp.id===id)||null;}catch(e){return null;}}
+/* t195: 요청 알림 자리 — 위쪽 고정 UI(상단바·두 번째 줄·목표 카드 등)와 겹치지 않게 그 아래 첫 빈자리에 놓아요 */
+function pqPlace(el){try{if(!el||!el.isConnected)return;const r0=el.getBoundingClientRect(),w=r0.width,h=r0.height,cx=innerWidth/2,l=cx-w/2,rr=cx+w/2;const sa=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;
+ const C=[];for(const e of document.querySelectorAll('body *')){if(e===el||el.contains(e)||e.contains(el))continue;const cs=getComputedStyle(e);if(cs.position!=='fixed')continue;if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.05)continue;const r=e.getBoundingClientRect();if(r.width<8||r.height<8||r.top>innerHeight*.5||r.height>innerHeight*.45||r.width>innerWidth*.96)continue;if(/^(npcTag|toast|miniT|pasReq|pasAskQ)$/.test(e.id)||/tag|toast|bub/i.test(String(e.className)))continue;C.push(r);}
+ let y=8+sa,ok=0;for(let k=0;k<12&&!ok;k++){ok=1;for(const r of C)if(r.right>l&&r.left<rr&&r.bottom>y&&r.top<y+h){y=r.bottom+6;ok=0;}}
+ y=Math.min(y,Math.round(innerHeight*.45));el.style.top=Math.round(y)+'px';}catch(e){}}
 function pasReqUI(){let el=$('pasReq');if(!PREQ.id){if(el)el.remove();return;}if(!el){el=document.createElement('div');el.id='pasReq';el.innerHTML='<span class="t"></span><button type="button">요청 취소</button>';el.querySelector('button').onclick=e=>{e.stopPropagation();pasReqEnd('🙋 탑승 요청을 취소했어요');};document.body.appendChild(el);}
- const left=Math.max(0,Math.ceil((PREQ_MS-(Date.now()-PREQ.t))/1000));el.querySelector('.t').innerHTML=`🙋 <b>${escRT(PREQ.nm)}</b>님에게 탑승 요청 중… <small>${left}초</small>`;}
+ const left=Math.max(0,Math.ceil((PREQ_MS-(Date.now()-PREQ.t))/1000));el.querySelector('.t').innerHTML=`🙋 <b>${escRT(PREQ.nm)}</b>님에게 탑승 요청 중… <small>${left}초</small>`;pqPlace(el);}
 function pasReqEnd(msg){PREQ.id=null;PREQ.ok=null;pasReqUI();if(msg)miniToast(msg,1800);}
 function pasReq(id,pn,ok){const r=remotes.get(id);if(!r)return;const RT=window.NK_RT;if(!RT||RT.status()!=='on'||!RT.id){miniToast('지금은 탈 수 없어요 (연결 중)',1500);return;}
  PREQ.id=id;PREQ.pn=pn;PREQ.t=Date.now();PREQ.ok=ok;PREQ.nm=r.c.name||'';pasReqUI();miniToast(`🙋 ${escRT(PREQ.nm)}님에게 탑승 요청을 보냈어요 · 주인이 수락하면 타요`,2000);}
@@ -5533,7 +5538,7 @@ function pasAskUI(){let box=$('pasAskQ');if(!PASK.size){if(box)box.remove();retu
  const L=[...PASK.entries()].slice(0,3),key=L.map(([id])=>id).join('|')+'#'+vn;const sec=q=>Math.max(0,Math.ceil((PREQ_MS-(Date.now()-q.t))/1000));
  /* t195: 카드는 요청이 바뀔 때만 새로 그리고, 남은 초만 바꿔요 — 매번 새로 그리면 누르는 순간 버튼이 바뀌어 「태우기」가 안 눌려요 */
  if(box.dataset.k!==key){box.dataset.k=key;box.innerHTML=L.map(([id,q])=>`<div class="pq"><div class="tx">🙋 <b>${escRT(q.nm)}</b>님이 내 ${vn}에 타고 싶어 해요 <small>${sec(q)}초</small></div><div class="bt"><button type="button" class="ok" data-pk="ok" data-id="${escRT(id)}">태우기</button><button type="button" data-pk="no" data-id="${escRT(id)}">거절</button></div></div>`).join('');}
- else{const sm=box.querySelectorAll('.pq small');L.forEach(([id,q],i)=>{const t=sec(q)+'초';if(sm[i]&&sm[i].textContent!==t)sm[i].textContent=t;});}}
+ else{const sm=box.querySelectorAll('.pq small');L.forEach(([id,q],i)=>{const t=sec(q)+'초';if(sm[i]&&sm[i].textContent!==t)sm[i].textContent=t;});}pqPlace(box);}
 function pasAnswer(id,yes){const q=PASK.get(id);if(!q)return;PASK.delete(id);const key=String(id).slice(0,7);
  if(yes){const cap=VW.me?Math.max(1,seatCap(VW.me)):1;if(!VW.me||!S.vehRide||!vehPas(VW.mk)){miniToast('지금은 태울 수 없어요',1400);PREJ.set(key,Date.now());}else if(PACC.size>=cap){miniToast('자리가 다 찼어요',1400);PREJ.set(key,Date.now());}else{PACC.set(key,{t:Date.now(),s:0,id});miniToast(`🙋 ${escRT(q.nm)}님을 태워요`,1400);}}
  else{PREJ.set(key,Date.now());miniToast(`🙅 ${escRT(q.nm)}님의 탑승 요청을 거절했어요`,1400);}pasAskUI();}
@@ -5565,7 +5570,7 @@ setInterval(()=>{try{const now=Date.now(),myId=window.NK_RT&&NK_RT.id;
 #pasAskQ .pq small{color:#b0703a}#pasAskQ .bt{display:flex;gap:6px;margin-top:8px}#pasAskQ button{flex:1;border:0;border-radius:12px;padding:8px 0;font:900 13.5px system-ui,sans-serif;cursor:pointer;background:#f1e6d6;color:#6b4a2a}#pasAskQ button.ok{background:linear-gradient(90deg,#ff8a3d,#ff5d5d);color:#fff}
 @keyframes pqIn{from{opacity:0;transform:translateY(-8px)}}
 body:has(.modal.show) #pasReq{display:none}`;document.head.appendChild(st);}
-window.NK89.preq={PREQ,PACC,PREJ,PASK,pasOK,pasAnswer};
+window.NK89.preq={PREQ,PACC,PREJ,PASK,pasOK,pasAnswer,pqPlace};
 // 자동차 옆자리: 다른 유저 자동차를 누르면 옆에 탈 수 있어요 (한 명까지)
 function pasAsk(id,e){const r=remotes.get(id);if(!r)return;let m=$('vehAsk');if(!m){m=document.createElement('div');m.id='vehAsk';m.className='modal';document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m)m.classList.remove('show');});}
  const cc=vehCc(e.k),yt=vehBase(e.k)==='yacht';m.innerHTML=yt?`<div class="card petpop" style="--c:#2f7a9a"><div class="ppg">🛥 요트 · 4인승</div><h3>${escRT(r.c.name||'')}님의 요트</h3><p class="small muted">같이 타면 운전자를 따라 같이 다녀요<br>「내리기」로 언제든 내려요</p><div class="two"><button type="button" class="acc" data-pa="go">같이 타기</button><button type="button" data-pa="x">취소</button></div></div>`:`<div class="card petpop" style="--c:#c2547a"><div class="ppg">🚗 ${CARN[cc]} 자동차</div><img class="ppi carimg cc-${cc}" src="img/veh/car.png" alt=""><h3>${escRT(r.c.name||'')}님의 자동차</h3><p class="small muted">옆자리에 타면 운전자를 따라 같이 다녀요<br>「옆자리에서 내리기」로 언제든 내려요</p><div class="two"><button type="button" class="acc" data-pa="go">옆자리에 타기</button><button type="button" data-pa="x">취소</button></div></div>`;
