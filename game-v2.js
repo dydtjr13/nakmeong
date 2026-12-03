@@ -8944,7 +8944,7 @@ window.__nkMB={get S(){return S;},fzOn:()=>fzOn(),uiOpt:(k,d)=>uiOpt(k,d),pool:(
 const npcEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NPC={c:null,el:null,dlg:null,pos:null,t:0,face:0};
 function npcOn(){try{const v=uiOpt('npcHelp','adm');return v==='on'||(v==='adm'&&nkStaff());}catch(e){return false;}}
-function npcSpot(){if(typeof HOUSEBOOT!=='undefined'&&HOUSEBOOT)return {x:-848.5,z:9.5,ry:Math.PI*.85};if(SKYBOOT||SEABOOT)return null;if(!SHOP||!isFinite(SHOP.x))return null;const oa=Math.atan2(SHOP.z,SHOP.x),ox=-Math.sin(oa),oz=Math.cos(oa);return {x:SHOP.x-Math.cos(oa)*4.4-ox*3.4,z:SHOP.z-Math.sin(oa)*4.4-oz*3.4,ry:-oa-Math.PI/2+Math.PI};}
+function npcSpot(){if(typeof HOUSEBOOT!=='undefined'&&HOUSEBOOT)return {x:-848.5,z:9.5,ry:Math.PI*.85};if(SKYBOOT||SEABOOT)return null;if(!SHOP||!isFinite(SHOP.x))return null;const oa=Math.atan2(SHOP.z,SHOP.x),ox=-Math.sin(oa),oz=Math.cos(oa);/* t195: 평소엔 호수(가운데)를 바라봐요 */const nx=SHOP.x-Math.cos(oa)*4.4-ox*3.4,nz=SHOP.z-Math.sin(oa)*4.4-oz*3.4;return {x:nx,z:nz,ry:Math.atan2(-nx,-nz)};}
 function npcNorm(s){return String(s||'').toLowerCase().replace(/[\s?!.,~·'"“”‘’()\[\]{}…-]/g,'');}
 function npcFind(text){const L=window.NK_NPC_FAQ||[];const t=npcNorm(text);if(!t)return {best:null,sug:[]};let best=null,bs=0;const sc=L.map(f=>{let s=0;for(const k of f.k){const kk=npcNorm(k);if(kk&&t.includes(kk))s+=kk.length+1;}if(npcNorm(f.q)===t)s+=20;return {f,s};});for(const o of sc)if(o.s>bs){bs=o.s;best=o.f;}
  const sug=sc.filter(o=>o.f!==best).map(o=>{let p=0;for(const ch of new Set(t))if(npcNorm(o.f.q+o.f.k.join('')).includes(ch))p++;return {f:o.f,p:o.p+o.s*3};}).sort((a,b)=>b.p-a.p).slice(0,3).map(o=>o.f);return {best:bs>=2?best:null,sug,bs};}
@@ -8967,7 +8967,9 @@ body.raceOn #npcTag{display:none!important}
 @media (min-width:700px){#npcDlg{align-items:center}}
 #npcDlg .bx{background:#fffaf2;border-radius:22px;width:460px;max-width:100%;max-height:min(640px,100%);display:flex;flex-direction:column;box-shadow:0 12px 40px #0006;color:#4a3520;font:14px/1.45 system-ui,'Noto Sans KR',sans-serif;overflow:hidden}
 #npcDlg .hd{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(90deg,#ffe2b8,#ffd0d8);white-space:nowrap}
-#npcDlg .av{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:24px;flex:none;box-shadow:0 2px 6px #0002}
+#npcDlg .av{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff6e6,#ffe0b8);border:2px solid #fff;display:grid;place-items:center;font-size:24px;flex:none;box-shadow:0 2px 6px #0002;overflow:hidden}
+#npcDlg .av img{width:100%;height:100%;object-fit:cover;display:block}
+#npcTag .nm{display:flex;align-items:center;gap:5px;padding-left:4px!important}#npcTag .nm img{width:22px;height:22px;border-radius:50%;background:#ffe6c4;flex:none}
 #npcDlg .hd b{font-size:16px;display:block}#npcDlg .hd small{color:#8a5a3a;font-size:12px}
 #npcDlg .hd .x{margin-left:auto;border:0;background:#fff;border-radius:50%;width:32px;height:32px;font-size:15px;cursor:pointer;flex:none}
 #npcDlg .log{flex:1 1 auto;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:60px}
@@ -8990,7 +8992,7 @@ function npcAsk(text,fromChip){const t=String(text||'').trim().slice(0,80);if(!t
  (()=>{if(fh.length&&!(fsc<20&&r.best&&r.bs>=6)){if(fh.length===1)npcSay(npcFishLine(fh[0].f));else npcSay('이름이 비슷한 물고기가 여러 마리예요 🐟<br>'+fh.map(o=>'· '+npcFishLine(o.f)).join('<br>'));/* 물고기 말고 다른 것도 물었으면 (예: 붕어 합성) 그 답도 이어서 */if(r.best&&r.bs>=3)npcSay(r.best.a);}else if(r.best){npcSay(r.best.a);}else{const d=npcSay('음… 그건 제가 잘 모르겠어요 😅 이런 걸 물어보신 걸까요?<div class="sgs">'+r.sug.map(f=>`<button type="button" class="sg">${npcEsc(f.q)}</button>`).join('')+'</div><div style="margin-top:6px;font-size:12.5px;color:#8a7358">원하는 답이 없으면 <b>게시판 › 질문</b>에 남겨 주세요!</div>');d&&d.querySelectorAll('.sg').forEach(b=>b.onclick=()=>npcAsk(b.textContent,1));}})();}
 function npcChips(cat){const ch=NPC.dlg.querySelector('.chips');const L=(window.NK_NPC_FAQ||[]).filter(f=>!cat||cat==='전체'||f.c===cat);ch.innerHTML=L.map(f=>`<button type="button">${npcEsc(f.q)}</button>`).join('');ch.querySelectorAll('button').forEach(b=>b.onclick=()=>npcAsk(b.textContent,1));ch.scrollLeft=0;}
 function npcOpen(){npcCss();if(!NPC.dlg){const d=document.createElement('div');d.id='npcDlg';const cats=['전체',...new Set((window.NK_NPC_FAQ||[]).map(f=>f.c))];
-  d.innerHTML=`<div class="bx"><div class="hd"><div class="av">💁</div><div><b>안내원 소라</b><small>피쉬코지에 대해 무엇이든 물어보세요</small></div><button type="button" class="x" aria-label="닫기">✕</button></div><div class="log"></div><div class="cat">${cats.map((c,i)=>`<button type="button" class="${i?'':'on'}" data-c="${npcEsc(c)}">${npcEsc(c)}</button>`).join('')}</div><div class="chips"></div><form><input type="text" maxlength="80" placeholder="궁금한 걸 적어 보세요 (예: 텃밭)" enterkeyhint="send"><button type="submit">물어보기</button></form></div>`;
+  d.innerHTML=`<div class="bx"><div class="hd"><div class="av"><img src="img/npc/sora-face.png?v1" alt="안내원 소라" width="44" height="44" onerror="this.replaceWith('💁')"></div><div><b>안내원 소라</b><small>피쉬코지에 대해 무엇이든 물어보세요</small></div><button type="button" class="x" aria-label="닫기">✕</button></div><div class="log"></div><div class="cat">${cats.map((c,i)=>`<button type="button" class="${i?'':'on'}" data-c="${npcEsc(c)}">${npcEsc(c)}</button>`).join('')}</div><div class="chips"></div><form><input type="text" maxlength="80" placeholder="궁금한 걸 적어 보세요 (예: 텃밭)" enterkeyhint="send"><button type="submit">물어보기</button></form></div>`;
   document.body.appendChild(d);NPC.dlg=d;d.querySelector('.x').onclick=npcClose;d.addEventListener('click',e=>{if(e.target===d)npcClose();});
   d.querySelectorAll('.cat button').forEach(b=>b.onclick=()=>{d.querySelectorAll('.cat button').forEach(x=>x.classList.toggle('on',x===b));npcChips(b.dataset.c);});
   const f=d.querySelector('form'),inp=f.querySelector('input');f.onsubmit=e=>{e.preventDefault();npcAsk(inp.value);inp.value='';};inp.addEventListener('keydown',e=>e.stopPropagation());inp.addEventListener('keyup',e=>e.stopPropagation());
@@ -9000,11 +9002,11 @@ function npcClose(){if(NPC.dlg)NPC.dlg.classList.remove('on');}
 FHOOK.push(dt=>{try{const on=started&&npcOn()&&!(window.NK_HROOM&&NK_HROOM.inside);const sp=on?npcSpot():null;
  if(!sp){if(NPC.c){NPC.c.o.visible=false;}if(NPC.el)NPC.el.style.display='none';return;}
  if(!NPC.c){NPC.c=makeChar(1,'안내원 소라');if(NPC.c.tag&&NPC.c.tag.material)NPC.c.tag.material.visible=false;if(NPC.c.bub&&NPC.c.bub.material)NPC.c.bub.material.visible=false;NPC.c.o.position.set(sp.x,Math.max(H(sp.x,sp.z),.1),sp.z);NPC.c.o.rotation.y=sp.ry;NPC.face=sp.ry;NPC.c.play('idle');obstacles.push([sp.x,sp.z,.7]);}
- const c=NPC.c;c.o.visible=true;c.mixer.update(dt);
+ const c=NPC.c;c.o.visible=true;/* t195: 애니메이션은 다른 캐릭터처럼 기본 루프(chars)에서 한 번만 돌려요 — 여기서 또 돌려서 2배 빨랐어요 */
  // 가까이 오면 나를 바라보고 손 흔들기(가끔)
- const p=me&&me.o.position,dx=p?p.x-sp.x:99,dz=p?p.z-sp.z:99,dd=Math.hypot(dx,dz);const want=dd<7?Math.atan2(dx,dz):sp.ry;let da=want-NPC.face;da=Math.atan2(Math.sin(da),Math.cos(da));NPC.face+=da*Math.min(1,dt*4);c.o.rotation.y=NPC.face;
+ const p=me&&me.o.position,dx=p?p.x-sp.x:99,dz=p?p.z-sp.z:99,dd=Math.hypot(dx,dz);const want=dd<7?Math.atan2(dx,dz):sp.ry;let da=want-NPC.face;da=Math.atan2(Math.sin(da),Math.cos(da));NPC.face+=da*Math.min(1,dt*2.2);c.o.rotation.y=NPC.face;
  // 이름표 (누르면 질문 창)
- npcCss();if(!NPC.el){const e=document.createElement('div');e.id='npcTag';e.innerHTML='<span class="bq">💬 무엇이든 물어보세요</span><span class="nm">💁 안내원 소라</span>';e.onclick=ev=>{ev.stopPropagation();npcOpen();};document.body.appendChild(e);NPC.el=e;}
+ npcCss();if(!NPC.el){const e=document.createElement('div');e.id='npcTag';e.innerHTML='<span class="bq">💬 무엇이든 물어보세요</span><span class="nm"><img src="img/npc/sora-face.png?v1" alt="" width="22" height="22">안내원 소라</span>';e.onclick=ev=>{ev.stopPropagation();npcOpen();};document.body.appendChild(e);NPC.el=e;}
  const v=new THREE.Vector3(c.o.position.x,c.o.position.y+(c.h||1.9)+.55,c.o.position.z).project(cam);const x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;const far=dd>34;const hid=v.z>1||far||x<-80||x>innerWidth+80||y<-40||y>innerHeight+40||anyModal()||(NPC.dlg&&NPC.dlg.classList.contains('on'));
  NPC.el.style.display=hid?'none':'';if(!hid){NPC.el.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`;NPC.el.querySelector('.bq').style.display=dd<14?'':'none';}}catch(e){if(!NPC._e){NPC._e=1;console.warn('[npc]',e);}}});
 window.NK_NPC={open:npcOpen,close:npcClose,find:npcFind,fish:npcFishHits,line:npcFishLine,ask:npcAsk,st:NPC};
