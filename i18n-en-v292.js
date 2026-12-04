@@ -6,3 +6,45 @@ window.NK_EN_T=[[/^(Lv\.\d+) (.+)$/,function(_,a,b){var r=T(b);return /[가-힣]
 
 /* v295: 시작하기 반응 문구 */
 if(window.NK_EN)Object.assign(window.NK_EN,{"처음 들어올 땐 조금 걸릴 수 있어요":"The first visit can take a little longer","닉네임 정하는 중…":window.NK_EN["닉네임 정하는 중…"]||"Choosing a nickname…","하우징 섬 들어가는 중…":window.NK_EN["하우징 섬 들어가는 중…"]||"Entering Housing Island…"});
+
+/* v298: 🤖 봇 닉네임 영어 이름 · 봇 채팅 · 빠진 문구 (영어일 때만 보여요 — 게임 안 이름은 한국어 그대로라 서버·차단·통계는 그대로예요) */
+window.NK_EN_BOT={"물멍러":"WaterGazer","붕어왕":"CarpKing","노을소녀":"SunsetGirl","캠핑아재":"CampingUncle","꼬마강태공":"LittleAngler","꼬마낚시꾼":"KidAngler","밤낚시":"NightFishing","밤낚시꾼":"NightAngler","호수요정":"LakeFairy","쏘가리헌터":"MandarinHunter","루어장인":"LureMaster","은빛여울":"SilverRipple","새벽입질":"DawnBite","낚시하는곰":"FishingBear","월척꿈나무":"BigCatchDreamer","바람의찌":"WindyBobber","모래무지씨":"MrGudgeon","고요한호수":"StillLake","릴감는소리":"ReelClicks","물안개":"LakeMist","별밤조사":"StarryAngler","떡밥장인":"BaitMaster","강준치헌터":"SkygazerHunter","찌맞춤":"BobberTuner","초보강태공":"RookieAngler","손맛중독":"TugAddict","잉어사랑":"CarpLover","호수산책":"LakeStroll","물결소리":"RippleSound","갈대숲":"ReedBed","연잎위개구리":"LilyPadFrog","버들치":"LittleMinnow","송사리":"Ricefish","물총새":"Kingfisher","왜가리":"GreyHeron","청둥오리":"Mallard","노을빛찌":"SunsetBobber","달빛낚시":"MoonlitFishing","파란버킷":"BlueBucket","캠핑의자":"CampChair","모닥불지기":"FireKeeper","붕어빵":"FishBun","민물요정":"FreshwaterFairy","손맛장인":"TugMaster","느긋한오후":"LazyAfternoon","바람개비":"Pinwheel","연못지기":"PondKeeper","물수제비":"StoneSkipper","고양이낚시꾼":"CatAngler","대물사냥꾼":"Big Game Hunter","초록찌":"GreenBobber","소풍가방":"PicnicBag"};
+if(window.NK_EN){(function(D,B){
+  // 이름표·순위표(캔버스·화면 글자)도 영어로 — 이미 다른 뜻으로 사전에 있는 말은 그대로 둬요
+  for(var k in B)if(D[k]==null)D[k]=B[k];
+  var A={"눌러서 말풍선 닫기/열기":"Tap to close/open the speech bubble","친구":"Friends",
+    "안녕하세요~":"Hello~","오늘 입질 좋네요":"The fish are biting today","노을 진짜 예쁘다":"The sunset is so pretty","모닥불 쬐러 가요":"Going to warm up by the campfire","가물치 잡으신 분?":"Anyone caught a snakehead?","제 어항 구경 오세요!":"Come see my aquarium!","소리 너무 힐링돼요":"The sounds are so relaxing","떡밥 쓰니까 빨라요":"Bait makes it way faster","월척 하고 싶다…":"I want a big one…"};
+  for(var j in A)if(D[j]==null)D[j]=A[j];
+})(window.NK_EN,window.NK_EN_BOT);}
+
+/* v298: 👥 친구 · 💬 귓속말 · 🚫 차단 (v294) 영어 문구 — 이름 뒤에 붙는 조각(<b>이름</b>님…)과 한 줄짜리({0}님…) 둘 다 넣어요 */
+if(window.NK_EN)(function(D){var A={
+"귓속말":"Whisper","귓속말 그만 (Esc)":"Stop whispering (Esc)","{0}님에게 귓속말 (Enter)":"Whisper to {0} (Enter)","나 →":"Me →","→ 나":"→ Me","(접속 전)":"(while offline)",
+"친구 (새 알림 {0})":"Friends ({0} new)","친구 {0}":"Friends {0}","요청":"Requests","찾기":"Find","온라인":"Online","온라인 {0}":"Online {0}","더 보기":"More",
+"호숫가 {0}":"Lakeside {0}","접속 중":"Online","같은 곳":"same place","접속 기록 없음":"Never seen online","방금 전 접속":"Seen just now","{0}분 전 접속":"Seen {0}m ago","{0}시간 전 접속":"Seen {0}h ago","어제 접속":"Seen yesterday","{0}일 전 접속":"Seen {0}d ago",
+"방금 받은 요청":"Received just now","{0}분 전 받은 요청":"Received {0}m ago","{0}시간 전 받은 요청":"Received {0}h ago","{0}일 전 받은 요청":"Received {0}d ago",
+"보낸 지 방금":"Sent just now","보낸 지 {0}분":"Sent {0}m ago","보낸 지 {0}시간":"Sent {0}h ago","보낸 지 {0}일":"Sent {0}d ago",
+"집 초대":"Invite home","같이":"Join","수락":"Accept","거절":"Decline","친구 ✓":"Friends ✓","요청 보냄":"Request sent","차단 풀기":"Unblock","친구 추가":"Add friend","친구 삭제":"Remove friend","차단":"Block",
+"차단함 · 귓속말·요청·채팅이 서로 안 보여요":"Blocked · whispers, requests and chat are hidden both ways",
+"친구 기능은":"Friends need a","저장된 계정":"saved account","으로 써요.":".",
+"게임이 처음 저장되면(시작하고 15초쯤) 친구 기능을 쓸 수 있어요":"Friends unlock once your game is first saved (about 15 seconds after you start)",
+"닉네임으로 찾기":"Find by nickname","아직 친구가 없어요.":"No friends yet.","「찾기」에서 닉네임으로 찾거나, 다른 유저 프로필에서":"Search by nickname in “Find”, or on another player’s profile tap","를 눌러 보세요.":".",
+"{0}/{1}명":"{0}/{1}","연결 확인 중":"checking connection","차단 목록 {0}":"Blocked {0}",
+"받은 요청":"Received","보낸 요청":"Sent","받은 요청도 보낸 요청도 없어요":"No received or sent requests",
+"친구로 추가할 닉네임을 적고":"Type a nickname to add, then tap","를 눌러 주세요.":".","다른 유저 프로필(우클릭·꾹 누르기)에서도 추가할 수 있어요":"You can also add friends from a player’s profile (right-click or long-press)",
+"찾는 중…":"Searching…","찾은 사람":"Found","그 닉네임을 찾지 못했어요":"Couldn't find that nickname","차단한 사람":"Blocked players","차단한 사람이 없어요":"You haven't blocked anyone",
+"차단하면 친구·요청이 정리되고 귓속말·채팅이 서로 안 보여요":"Blocking removes the friendship and requests, and hides whispers and chat both ways","친구 목록":"Friend list",
+"님에게 귓속말 중 · 채팅창에 적어요":" — whispering · type in the chat box","그만":"Stop",
+"같이 낚시":"Fish together","{0}님이 있는":"Move to {0}’s","(으)로 옮길까요?":"?","저장하고 다시 들어가요":"We'll save and rejoin",
+"{0}님에게 친구 요청을 보냈어요":"Friend request sent to {0}","👥 {0}님에게 친구 요청을 보냈어요":"👥 Friend request sent to {0}","🎉 {0}님과 친구가 됐어요":"🎉 {0} is now your friend","님에게 친구 요청을 보냈어요":": friend request sent",
+"{0}님과 친구가 됐어요":"{0} is now your friend","님과 친구가 됐어요":" is now your friend",
+"요청을 거절했어요":"Request declined","보낸 요청을 취소했어요":"Sent request canceled","{0}님 차단을 풀었어요":"Unblocked {0}","차단을 풀었어요":"Unblocked",
+"{0}님을 친구에서 삭제할까요?":"Remove {0} from your friends?","친구에서 삭제했어요":"Removed from friends","{0}님을 차단할까요?":"Block {0}?",
+"친구·요청이 정리되고, 귓속말·채팅이 서로 안 보여요":"The friendship and requests are removed, and whispers and chat are hidden both ways","{0}님을 차단했어요":"Blocked {0}",
+"친구가 있는 호숫가로 가요…":"Heading to your friend’s lakeside…","친구가 있는 호숫가로 가요":"Heading to your friend’s lakeside","님의 귓속말":" whispered","님이 친구 요청을 보냈어요":" sent you a friend request",
+"님과 친구예요 · 친구 창에서 관리해요":" is your friend · manage them in Friends","친구 요청":"Friend request","님에게 보낸 요청을 취소할까요?":": cancel the request you sent?","요청을 취소했어요":"Request canceled",
+"차단한(또는 나를 차단한) 사람이라 할 수 없어요":"Not possible: you blocked this player (or they blocked you)","친구는 100명까지예요":"You can have up to 100 friends","상대의 친구 목록이 가득 찼어요":"Their friend list is full",
+"보낸 요청이 너무 많아요. 대기 중인 요청을 정리해 주세요":"Too many sent requests. Please clear some pending ones","너무 빨라요. 잠시 후 다시 해 주세요":"Too fast. Please try again in a moment",
+"금칙어가 있어 보내지 않았어요":"Not sent: it contains a blocked word","나 자신이에요":"That's you","이미 처리된 요청이에요":"This request was already handled","내용을 적어 주세요":"Please type a message",
+"서버에 연결하지 못했어요. 잠시 후 다시 해 주세요":"Couldn't reach the server. Please try again shortly"};
+for(var k in A)if(D[k]==null)D[k]=A[k];})(window.NK_EN);

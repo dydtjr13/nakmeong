@@ -141,8 +141,9 @@ function goServer(s){const SK=G('SKYBOOT')||G('SEABOOT')||G('HOUSEBOOT'),ml=G('m
  saveG();try{sessionStorage.setItem('nk_autogo',String(Date.now()));sessionStorage.setItem('nk_autoTxt','🎣 친구가 있는 호숫가로 가요…');}catch(e){}setTimeout(()=>location.reload(),150);}
 
 // ── 💬 귓속말 (채팅창) ──
+/* v298: 채팅창(#log)은 자동 번역을 안 해서 귓속말 표시는 여기서 바꿔요 */const LT=t=>W.NK_LANG==='en'&&typeof W.T==='function'?W.T(t):t;
 function line(o){const lg=$('log');if(!lg)return;const S=S_();if(o.n&&Array.isArray(S.blocked)&&S.blocked.includes(o.n))return;const p=document.createElement('div');p.className='lg-chat lg-wsp';
- const x=esc(mask(o.x||''));p.innerHTML=o.mine?`<span class="wspT">귓속말</span><span class="wspA">나 →</span> <b data-wsp="${esc(o.n)}" data-u="${esc(o.u||'')}">${esc(o.n)}</b> ${x}`:`<span class="wspT">귓속말</span><b data-wsp="${esc(o.n)}" data-u="${esc(o.u||'')}">${esc(o.n)}</b><span class="wspA">→ 나</span> ${x}${o.late?' <small style="opacity:.7">(접속 전)</small>':''}`;
+ const x=esc(mask(o.x||''));p.innerHTML=o.mine?`<span class="wspT">${LT('귓속말')}</span><span class="wspA">${LT('나 →')}</span> <b data-wsp="${esc(o.n)}" data-u="${esc(o.u||'')}">${esc(o.n)}</b> ${x}`:`<span class="wspT">${LT('귓속말')}</span><b data-wsp="${esc(o.n)}" data-u="${esc(o.u||'')}">${esc(o.n)}</b><span class="wspA">${LT('→ 나')}</span> ${x}${o.late?` <small style="opacity:.7">${LT('(접속 전)')}</small>`:''}`;
  lg.appendChild(p);lg.scrollTop=1e6;}
 function chatUi(){const ch=$('chat'),M=$('msg');if(!ch||!M)return false;const tb=$('chTabs');if(tb&&!tb.querySelector('[data-chf="wsp"]')){const b=document.createElement('button');b.dataset.chf='wsp';b.innerHTML='귓속말<i class="frN"></i>';const sys=tb.querySelector('[data-chf="sys"]');tb.insertBefore(b,sys||null);b.addEventListener('click',()=>{readAll();});badge();}
  if(!$('wspTo')){const t=document.createElement('button');t.id='wspTo';t.type='button';t.title='귓속말 그만 (Esc)';M.parentNode.insertBefore(t,M);t.onclick=e=>{e.stopPropagation();wspSet(null);};}
