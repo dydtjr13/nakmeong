@@ -142,6 +142,9 @@ async function ensureSchema(db) {
     'CREATE TABLE IF NOT EXISTS veh_econ (code TEXT PRIMARY KEY, pearls INTEGER NOT NULL, coins INTEGER NOT NULL, vehz TEXT NOT NULL, ver INTEGER NOT NULL, updated_at INTEGER NOT NULL)',
     "CREATE TABLE IF NOT EXISTS veh_buys (code TEXT NOT NULL, req_id TEXT NOT NULL, k TEXT NOT NULL, c TEXT NOT NULL DEFAULT '', pay TEXT NOT NULL, price INTEGER NOT NULL, res TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (code, req_id))",
     'CREATE INDEX IF NOT EXISTS idx_veh_buys_code ON veh_buys(code, at)',
+    // v297: 📈 방문 통계 — 하루·기기마다 한 줄 (몇 명 · 어디서 · 어떤 검색어로). 기기 번호는 무작위라 누군지 알 수 없어요
+    "CREATE TABLE IF NOT EXISTS visits (day TEXT NOT NULL, vid TEXT NOT NULL, at INTEGER NOT NULL, last INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 1, src TEXT NOT NULL DEFAULT '', kw TEXT NOT NULL DEFAULT '', ref TEXT NOT NULL DEFAULT '', cc TEXT NOT NULL DEFAULT '', lang TEXT NOT NULL DEFAULT '', pg TEXT NOT NULL DEFAULT '', mob INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, vid))",
+    'CREATE INDEX IF NOT EXISTS idx_visits_day ON visits(day, at DESC)',
   ];
   // v294: 친구·귓속말·차단
   tries.push(...FR_SCHEMA);
@@ -318,6 +321,42 @@ function buyResBody(r, extra) {
 }
 
 
+// v297: 📈 방문 통계 — 들어온 곳(검색엔진·사이트)과 검색어를 주소에서 꺼내요
+// 구글·빙은 검색어를 넘겨주지 않아서(보안 정책) "검색어 비공개"로 남아요 → 구글 서치 콘솔에서 확인
+const VSRC = [
+  [/(^|\.)naver\.com$/, 'naver', ['query', 'oquery']],
+  [/(^|\.)daum\.net$/, 'daum', ['q']],
+  [/(^|\.)google\.[a-z.]+$/, 'google', ['q']],
+  [/(^|\.)bing\.com$/, 'bing', ['q']],
+  [/(^|\.)zum\.com$/, 'zum', ['query']],
+  [/(^|\.)yahoo\.[a-z.]+$/, 'yahoo', ['p', 'q']],
+  [/(^|\.)duckduckgo\.com$/, 'duckduckgo', ['q']],
+  [/(^|\.)yandex\.[a-z.]+$/, 'yandex', ['text']],
+  [/(^|\.)baidu\.com$/, 'baidu', ['wd', 'word']],
+  [/(^|\.)ecosia\.org$/, 'ecosia', ['q']],
+];
+function visitSource(refRaw, utm) {
+  let ref = String(refRaw || '').slice(0, 500), host = '', src = 'direct', kw = '';
+  if (ref) {
+    try {
+      const u = new URL(ref); host = u.hostname.toLowerCase().replace(/^www\./, '');
+      if (host === 'guide.fishcozy.com') { src = 'guide'; ref = host; }
+      else if (/(^|\.)fishcozy\.com$/.test(host) || host === 'localhost') { ref = ''; }
+      // 로그인 창(카카오·네이버·구글)에서 돌아온 건 들어온 곳이 아니에요
+      else if (/^(nid\.naver\.com|(k?auth|accounts)\.kakao\.com|accounts\.google\.[a-z.]+|appleid\.apple\.com)$/.test(host)) { ref = ''; }
+      else {
+        src = host;
+        for (const [re, name, keys] of VSRC) if (re.test(host)) { src = name; for (const k of keys) { const v = u.searchParams.get(k); if (v) { kw = v; break; } } break; }
+        ref = host + (u.pathname.length > 1 ? u.pathname.slice(0, 60) : '');
+      }
+    } catch { ref = ''; }
+  }
+  if (utm && utm.src) { src = String(utm.src).toLowerCase().replace(/[^\w.-]/g, '').slice(0, 30) || src; if (utm.kw && !kw) kw = String(utm.kw); }
+  kw = kw.replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  return { src: src.slice(0, 40), kw, ref };
+}
+const kstDay = (t) => new Date(t + 9 * 36e5).toISOString().slice(0, 10);
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
@@ -333,6 +372,41 @@ export default {
       const admin = await isAdmin(request, env);
       // v294: 👥 친구 · 💬 귓속말 · 🚫 차단 (/fr/...)
       if (path.startsWith('/fr/')) return await handleFriends({ path, request, env, db, me, origin, json, bad, cleanNick, nickKey, cleanCode, hasProfanity });
+
+      // v297: 📈 방문 기록 (게임이 열릴 때) — 하루·기기마다 한 줄, 다시 열면 횟수만 늘어요
+      if (path === '/visit' && request.method === 'POST') {
+        let body; try { body = JSON.parse((await request.text()).slice(0, 4000)); } catch { return bad('invalid json', 400, origin); }
+        const vid = String(body.vid || '').replace(/[^\w-]/g, '').slice(0, 24);
+        if (vid.length < 8) return bad('vid', 400, origin);
+        const ua = request.headers.get('User-Agent') || '';
+        if (/bot|crawl|spider|slurp|headless|lighthouse/i.test(ua)) return json({ ok: true, skip: 1 }, 200, origin);
+        const now = Date.now(), day = kstDay(now);
+        const v = visitSource(body.ref, { src: body.us, kw: body.uk });
+        const cc = String((request.cf && request.cf.country) || '').slice(0, 2);
+        const lang = body.lang === 'en' ? 'en' : 'ko', pg = String(body.pg || '').replace(/[^\w/.-]/g, '').slice(0, 20), mob = body.mob ? 1 : 0;
+        await db.prepare(`INSERT INTO visits (day,vid,at,last,n,src,kw,ref,cc,lang,pg,mob) VALUES (?,?,?,?,1,?,?,?,?,?,?,?)
+          ON CONFLICT(day,vid) DO UPDATE SET last=excluded.last, n=visits.n+1,
+            src=CASE WHEN visits.src='direct' AND excluded.src!='direct' THEN excluded.src ELSE visits.src END,
+            kw=CASE WHEN visits.kw='' THEN excluded.kw ELSE visits.kw END,
+            ref=CASE WHEN visits.ref='' THEN excluded.ref ELSE visits.ref END`).bind(day, vid, now, now, v.src, v.kw, v.ref, cc, lang, pg, mob).run();
+        if (Math.random() < 0.01) await db.prepare('DELETE FROM visits WHERE day<?').bind(kstDay(now - 400 * 864e5)).run();
+        return json({ ok: true }, 200, origin);
+      }
+      // v297: 📈 관리자 — 방문 통계 (날짜별 방문자 · 그날 들어온 곳 · 검색어 · 나라)
+      if (path === '/admin/visits' && request.method === 'GET') {
+        if (!admin) return bad('admin only', 401, origin);
+        const now = Date.now(), dq = url.searchParams.get('day') || '', want = /^\d{4}-\d{2}-\d{2}$/.test(dq) ? dq : kstDay(now);
+        const from = kstDay(now - 29 * 864e5);
+        const days = (await db.prepare("SELECT day, COUNT(*) AS u, SUM(n) AS v, SUM(CASE WHEN src!='direct' THEN 1 ELSE 0 END) AS ext, SUM(CASE WHEN lang='en' THEN 1 ELSE 0 END) AS en FROM visits WHERE day>=? GROUP BY day ORDER BY day DESC").bind(from).all()).results || [];
+        const q = async (sql) => (await db.prepare(sql).bind(want).all()).results || [];
+        const src = await q('SELECT src, COUNT(*) AS u FROM visits WHERE day=? GROUP BY src ORDER BY u DESC LIMIT 30');
+        const kw = await q("SELECT src, kw, COUNT(*) AS u FROM visits WHERE day=? AND kw!='' GROUP BY src, kw ORDER BY u DESC LIMIT 60");
+        const cc = await q('SELECT cc, COUNT(*) AS u FROM visits WHERE day=? GROUP BY cc ORDER BY u DESC LIMIT 20');
+        const ref = await q("SELECT ref, COUNT(*) AS u FROM visits WHERE day=? AND ref!='' GROUP BY ref ORDER BY u DESC LIMIT 30");
+        const dev = (await db.prepare('SELECT SUM(mob) AS mob, COUNT(*) AS u, SUM(n) AS v FROM visits WHERE day=?').bind(want).first()) || {};
+        const kw30 = (await db.prepare("SELECT src, kw, COUNT(*) AS u FROM visits WHERE day>=? AND kw!='' GROUP BY src, kw ORDER BY u DESC LIMIT 40").bind(from).all()).results || [];
+        return json({ ok: true, day: want, days, src, kw, cc, ref, dev, kw30 }, 200, origin);
+      }
 
       // ─ 저장 코드 ─
       if (path === '/saves' && request.method === 'POST') {
