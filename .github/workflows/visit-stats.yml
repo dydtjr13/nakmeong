@@ -1,0 +1,36 @@
+# 📈 매일 방문 통계 (숫자만) — 아침 점검(05:49 KST) 전에 어제 하루 방문자 수를 뽑아 둬요
+# 결과: 로그의 VISIT_STATS_JSON 한 줄 · Actions 요약 표 · visit-stats 아티팩트
+# 저장소가 공개라서 닉네임·기기 번호는 꺼내지 않아요 (숫자·들어온 곳·검색어만)
+# 필요: GitHub 저장소 Secret `CLOUDFLARE_API_TOKEN` (D1 읽기 권한 포함)
+name: Visit stats
+
+on:
+  schedule:
+    - cron: "20 20 * * *" # 매일 05:20 KST
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "날짜 (YYYY-MM-DD, 비우면 어제)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 방문 통계 뽑기
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          DAY: ${{ github.event.inputs.day }}
+        run: node tools/visit-stats.mjs "$DAY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visit-stats
+          path: visit-stats.json
+          retention-days: 30
