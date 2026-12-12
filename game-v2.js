@@ -6287,6 +6287,43 @@ function flyHyx(k){const c=HYX_CFG[k];if(!HYXM[k]){hyxLoad(k);/* 받는 동안�
  g.userData.seat=c.seat.slice();g.userData.seat2=c.seat2.slice();g.userData.wheels=[];g.userData.pose='drive';g.userData.hideRider=c.hide?1:0;g.userData.hyper={ug,fl,n:c.n,g:c.g,keep:[]};g.userData.hyx=k;return g;}
 Object.keys(HYX_CFG).forEach(k=>{FLYB[k]=()=>flyHyx(k);});
 window.NK89.hyx={HYX_CFG,HYXM,flyHyx,hyxLoad};
+/* v300 🎉 오픈베타 이벤트 — 2026년 12월 12일 ~ 2027년 1월 10일 (한국 시간 · 30일) · 매일 접속하면 자동 낚시 이용권 20분 (하루 한 번)
+   승인 시안 C (이벤트 배너형). 받으면 바로 자동 낚시 시간에 더해져요 (광고 보상과 같은 방식) */
+const OBEV={from:'2026-12-12',to:'2027-01-10',mins:20};
+const obOn=()=>{const d=kstDay();return d>=OBEV.from&&d<=OBEV.to;};
+const obGot=()=>!!(S.obEv&&S.obEv.d===kstDay());
+function obOpen(){if(!obOn()||obGot())return false;let m=$('obEv');if(!m){m=document.createElement('div');m.id='obEv';m.className='modal';document.body.appendChild(m);
+  if(!$('obEvCss')){const st=document.createElement('style');st.id='obEvCss';st.textContent=`#obEv .obc{position:relative;width:min(640px,calc(100vw - 24px));background:#fff8ef;border-radius:26px;overflow:hidden;padding:0 0 20px;box-shadow:0 18px 50px rgba(40,20,60,.35);text-align:center;white-space:nowrap}
+#obEv .obx{position:absolute;right:14px;top:12px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#8a7a68;font-size:20px;font-weight:700;cursor:pointer}
+#obEv .obh{height:300px;background:linear-gradient(90deg,rgba(30,20,60,.55),rgba(30,20,60,0) 55%),url(img/ev/ob-banner.jpg) 85% 40%/130% auto;position:relative}
+#obEv .obh:after{content:'';position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(180deg,rgba(255,248,239,0),#fff8ef)}
+#obEv .obt{position:absolute;left:24px;top:20px;text-align:left;color:#fff;text-shadow:0 2px 8px rgba(30,20,60,.6)}
+#obEv .obp{display:inline-block;padding:5px 14px;border-radius:99px;font-weight:800;font-size:13px;letter-spacing:.06em;background:#ffd34d;color:#5a3a10;text-shadow:none}
+#obEv .obt h2{font-size:30px;font-weight:900;margin:8px 0 2px;color:#fff}
+#obEv .obt p{font-size:14px;opacity:.95;margin:0}
+#obEv .obb{display:flex;align-items:center;gap:16px;padding:0 26px;margin-top:-34px;position:relative;z-index:1}
+#obEv .obi{width:96px;height:96px;border-radius:20px;background:url(img/ev/ob-ticket.jpg) center/cover;box-shadow:0 6px 16px rgba(0,0,0,.15);flex:none}
+#obEv .obtx{text-align:left;flex:1;min-width:0;color:#4a4058}
+#obEv .obtx b{font-size:19px}
+#obEv .obbig{font-size:34px;font-weight:900;color:#e07a3c;line-height:1.05;margin:2px 0}
+#obEv .obbig small{font-size:18px;margin-left:2px}
+#obEv .obs{font-size:13px;color:#9a8c7c}
+#obEv .obgo{width:170px;flex:none;border:0;border-radius:16px;padding:15px 0;font-size:18px;font-weight:800;color:#fff;background:linear-gradient(180deg,#ffb36b,#f2885a);box-shadow:0 5px 0 #c9643c,0 8px 18px rgba(242,136,90,.4);cursor:pointer}
+#obEv .obgo:disabled{background:linear-gradient(180deg,#9fd8c8,#6fbfa9);box-shadow:0 5px 0 #4f9c86;cursor:default}
+#obEv .obf{font-size:12px;color:#9a8c7c;margin-top:14px}
+@media (max-width:560px){#obEv .obh{height:190px}#obEv .obt{left:16px;top:14px}#obEv .obt h2{font-size:21px}#obEv .obt p{font-size:12px}#obEv .obb{flex-wrap:wrap;justify-content:center;margin-top:-22px;padding:0 18px}#obEv .obtx{text-align:center;flex-basis:100%}#obEv .obgo{width:100%}#obEv .obf{font-size:11px}}`;document.head.appendChild(st);}}
+ const md=s=>{const [,mm,dd]=s.split('-');return `${+mm}월 ${+dd}일`;};
+ m.innerHTML=`<div class="obc"><button type="button" class="obx" data-obx aria-label="닫기">×</button><div class="obh"><div class="obt"><span class="obp">OPEN BETA EVENT</span><h2>피쉬코지 오픈베타 시작!</h2><p>${md(OBEV.from)} ~ ${md(OBEV.to)} · 매일 접속하면 선물이 와요</p></div></div>
+ <div class="obb"><div class="obi"></div><div class="obtx"><b>🤖 자동 낚시 이용권</b><div class="obbig">${OBEV.mins}<small>분</small></div><span class="obs">받으면 바로 자동 낚시 시간에 더해져요</span></div><button type="button" class="obgo" data-obgo>받기</button></div>
+ <p class="obf">하루 한 번 · 매일 0시(한국 시간)에 다시 받을 수 있어요</p></div>`;
+ m.querySelector('[data-obx]').onclick=()=>closeM('obEv');m.onclick=e=>{if(e.target===m)closeM('obEv');};
+ m.querySelector('[data-obgo]').onclick=e=>{const b=e.currentTarget;if(obGot()){b.disabled=true;return;}S.obEv={d:kstDay(),n:((S.obEv&&S.obEv.n)|0)+1};try{afGrant(NICK(),Math.round(afLeftMs()/60000)+OBEV.mins);}catch(err){console.warn('[obEv]',err);}save();try{updAutoBtn();}catch(err){}try{sfx.coin&&sfx.coin();}catch(err){}
+  b.disabled=true;b.textContent='✔ 받았어요';toast(`🎁 오픈베타 선물 · 🤖 자동 낚시 ${OBEV.mins}분을 받았어요`,2600);setTimeout(()=>closeM('obEv'),1400);};
+ openM('obEv');return true;}
+window.NK89.obOpen=obOpen;
+/* 게임에 들어와 다른 창이 없을 때 띄워요 (오늘 받았으면 안 떠요 · 닫으면 다음 접속 때 다시) */
+{let tries=0;const tick=()=>{if(obGot()||!obOn())return;if(++tries>200)return;try{if(me&&!startOn()&&!anyModal()&&!document.body.classList.contains('raceOn')){obOpen();return;}}catch(e){}setTimeout(tick,3000);};setTimeout(tick,6000);
+ /* 자정 넘어 계속 접속해 있으면 다음 날 선물도 띄워요 */let lastD=kstDay();setInterval(()=>{const d=kstDay();if(d!==lastD){lastD=d;tries=0;setTimeout(tick,3000);}},60000);}
 /* 켜 두면 미리 받아 둬요 (상점 그림·탈 때 바로 보이게) */
 {const pre=()=>{try{if(hyxOn()&&(window.requestIdleCallback||setTimeout)){(window.requestIdleCallback||setTimeout)(()=>{Object.keys(HYX_CFG).forEach(k=>hyxLoad(k));},1500);}}catch(e){}};pre();addEventListener('nk-rt-play',pre);}
 /* v299 🎣 슈퍼 초월 낚싯대 3종 (관리자 지급 전용 · game-data-st-v299) — 힉스필드 시안 1·2·4 를 3D 모델로 만들었어요. 낚싯대를 든 모든 사람에게 보여요.

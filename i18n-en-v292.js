@@ -6,3 +6,6 @@ window.NK_EN_T=[[/^(Lv\.\d+) (.+)$/,function(_,a,b){var r=T(b);return /[가-힣]
 
 /* v295: 시작하기 반응 문구 */
 if(window.NK_EN)Object.assign(window.NK_EN,{"처음 들어올 땐 조금 걸릴 수 있어요":"The first visit can take a little longer","닉네임 정하는 중…":window.NK_EN["닉네임 정하는 중…"]||"Choosing a nickname…","하우징 섬 들어가는 중…":window.NK_EN["하우징 섬 들어가는 중…"]||"Entering Housing Island…"});
+
+/* v300 🎉 오픈베타 이벤트 */
+Object.assign(window.NK_EN,{"피쉬코지 오픈베타 시작!":"FISH COZY Open Beta is here!","🤖 자동 낚시 이용권":"🤖 Auto-Fishing Pass","받으면 바로 자동 낚시 시간에 더해져요":"Added to your auto-fishing time right away","하루 한 번 · 매일 0시(한국 시간)에 다시 받을 수 있어요":"Once a day · resets daily at 0:00 (KST)","✔ 받았어요":"✔ Claimed","🎁 오픈베타 선물 · 🤖 자동 낚시 {0}분을 받았어요":"🎁 Open Beta gift · got {0} min of auto-fishing","12월 12일 ~ 1월 10일 · 매일 접속하면 선물이 와요":"Dec 12 – Jan 10 · log in every day for a gift"});
