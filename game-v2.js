@@ -5326,7 +5326,6 @@ LAB.push({k:'jet',n:'🛫 전투기',d:'상점 › 🚗 탈것에 하늘을 나�
 LAB.push({k:'tfx',n:'🤖 변신 로봇카',d:'상점 › 🚗 탈것에 「트랜스 로봇카」가 생겨요 (탈것 기능이 켜져 있어야 해요). 달리면 스포츠카, 멈춰 서면 부품이 하나씩 접히며 로봇으로 변신해요. 다시 움직이면 자동차로 돌아가요. 옆자리에 친구 1명이 탈 수 있어요',scope:'me',o:[['off','끄기 (기본)'],['on','켜기']]});
 LAB.push({k:'turtle',n:'🐢 거북이 탈것',d:'상점 › 🚗 탈것에 「거북이」가 생겨요 (탈것 기능이 켜져 있어야 해요). 등껍질 위 노란 방석에 앉아요. 땅에서는 느릿느릿 걷고, 물(호수·바다)에 들어가면 다리가 지느러미로 바뀌며 쌩쌩 헤엄쳐요. 물가를 지나면 자연스럽게 바뀌어요',scope:'me',o:[['off','끄기 (기본)'],['on','켜기']]});
 LAB.push({k:'hyx',n:'🏎 하이퍼카 3종 (시험)',d:'상점 › 🚗 탈것에 힉스필드 3D 모델 하이퍼카 3종 「오로라 글라이더 · 선셋 제트 · 사쿠라 로드스터」가 생겨요 (탈것 기능이 켜져 있어야 해요). 프리즘 하이퍼카처럼 언더글로우·반짝이 꼬리·부스터(G)·옆자리 1명. 처음 탈 때 모델을 받아요(대당 2~3MB). 진주 가격은 임시 990개',scope:'me',o:[['off','끄기 (기본)'],['on','켜기']]});
-LAB.push({k:'stx',n:'🎣 슈퍼 초월 낚싯대 미리 보기',d:'내가 든 낚싯대 모습만 슈퍼 초월 낚싯대로 바뀌어요 (능력치는 그대로). 던지면 낚싯줄 빛·찌·물결이 낚싯대마다 달라지고, 입질이 오면 더 세게 빛나요. 처음 고를 때 모델을 받아요(약 1MB)',scope:'me',o:[['off','끄기 (기본)'],['koi','🐟 천년 금빛잉어'],['lantern','🏮 등불 혹등고래'],['nebula','🌌 성운 철갑상어']]});
 LAB.push({k:'hyper',n:'💎 초월 탈것',d:'상점 › 🚗 탈것에 초월 등급 「프리즘 하이퍼카」가 생겨요 (탈것 기능이 켜져 있어야 해요). 보는 각도에 따라 색이 바뀌는 홀로그램 펄 도장 · 네온 라인 · 바닥 언더글로우, 달리면 뒤로 반짝이 꼬리가 남아요. 옆자리에 친구 1명이 탈 수 있어요',scope:'me',o:[['off','끄기 (기본)'],['on','켜기']]});
 LAB.push({k:'taxi',n:'🚗 하늘 택시',d:'상점 › 🚗 탈것에 「하늘 택시」가 생겨요 (탈것 기능이 켜져 있어야 해요). 택시를 타면 화면에 「🚗 지상 / ✈️ 비행」과 「💰 요금」이 나와요. 지상은 땅에서 운전, 비행은 날개가 펴지며 하늘을 날아요. 다른 유저가 택시를 눌러 요금을 내면 옆자리에 타요 (요금은 운전한 사람이 받아요)',scope:'me',o:[['off','끄기 (기본)'],['on','켜기']]});
 LAB.push({k:'boat',n:'⛵ 돛단배',d:'상점 › 🚗 탈것에 「돛단배」가 생겨요 (탈것 기능이 켜져 있어야 해요). 호숫가·데크 끝처럼 물가에서만 탈 수 있고, 호수 위로만 다녀요. 내리면 가까운 땅이나 데크로 올라가요',scope:'me',o:[['off','끄기 (기본)'],['on','켜기']]});
@@ -5642,6 +5641,10 @@ FLY.hyper={n:'프리즘 하이퍼카',sc:1.12,alt:0,spd:120,ground:1,ico:'💎',
 FLY.ufo={n:'UFO',sc:1.75,alt:3.4,spd:85,ico:'🛸',note:'유리 돔 안에 타요 · 아래로 끌어당김 빛',cols:[['chrome','은빛 원반',20000000],['pastel','파스텔 꼬마',20000000]],sw:{chrome:{a:'#c9d3de',b:'#6fd8ff'},pastel:{a:'#9fe3d0',b:'#ff9ec4'}}};// v148 🛸 UFO (테스트 기능 'ufo')
 /* v237 🛸 네온 UFO — 기존 UFO는 그대로 두고 새 탈것으로 추가 (vehicles-ufo2.js · 테스트 기능 'ufo'와 같이 보여요) */FLY.ufo2={n:'네온 UFO',sc:1.75,alt:3.4,spd:120,ico:'🛸',note:'큰 유리 돔 · 차례로 빛나는 네온 · 수면 빛 고리 · 끌어당김 빛',cols:[['pearl','펄 실버',30000000],['cosmic','코스믹 네이비',35000000],['pastel','파스텔',30000000]],sw:{pearl:{a:'#eef2f6',b:'#58f2d2'},cosmic:{a:'#2a2f6e',b:'#e9bd52'},pastel:{a:'#c6f1e4',b:'#ff9ec4'}}};if(!window.NK_UFO2)FLY.ufo2.hide=1;
 /* v159 🤖 변신 로봇카 (테스트 기능 'tfx') */FLY.tfx={n:'트랜스 로봇카',sc:1.12,alt:0,spd:130,ground:1,ico:'🤖',pas:1,tx:1,note:'옆자리 1명 · 멈추면 로봇으로 변신',cols:[['crimson','크림슨',40000000],['gold','골드',40000000],['stealth','스텔스',45000000]],sw:{crimson:{a:'#f0142e',b:'#3fb0ff'},gold:{a:'#ffcc4a',b:'#ffb23f'},stealth:{a:'#3a3f52',b:'#3fffe0'}}};
+/* v299 🏎 하이퍼카 3종 (테스트 기능 hyx · 모델은 아래 v298 블록) — 여기서 정해야 탈것 목록·관리자 지급·공식 가격표에 들어가요 */
+FLY.hyAur={n:'오로라 글라이더',sc:1.12,alt:0,spd:130,ground:1,ico:'🏎',pas:1,tx:1,note:'옆자리 1명 · 오로라 언더글로우 · 부스터',cols:[['aurora','오로라',40000000]],sw:{aurora:{a:'#7dffd8',b:'#c9a8ff'}}};
+FLY.hySun={n:'선셋 제트',sc:1.12,alt:0,spd:130,ground:1,ico:'🏎',pas:1,tx:1,note:'옆자리 1명 · 노을 언더글로우 · 제트 부스터',cols:[['sunset','선셋',40000000]],sw:{sunset:{a:'#ffb04a',b:'#ff4fb0'}}};
+FLY.hySak={n:'사쿠라 로드스터',sc:1.12,alt:0,spd:130,ground:1,ico:'🏎',pas:1,tx:1,note:'오픈카 · 옆자리 1명 · 벚꽃 꼬리 · 부스터',cols:[['sakura','사쿠라',40000000]],sw:{sakura:{a:'#ffc2e2',b:'#ff7ab8'}}};
 /* v158 🐢 거북이 (테스트 기능 'turtle') */FLY.turtle={n:'거북이',sc:1.2,alt:0,spd:10,spdW:70,ground:1,ico:'🐢',note:'땅에선 느릿느릿 · 물에선 쌩쌩 헤엄쳐요',cols:[['green','초록',8000000]],sw:{green:{a:'#90a862',b:'#ecb441'}}};
 /* v241 🛩️✈️ 새 전투기 2종 (테스트 · 기존 전투기 4색은 그대로) — 오픈 콕핏 jetA · 버블 캐노피 jetB · 캐릭터가 보여요 */FLY.jetA={n:'오픈 전투기',sc:1.6,alt:4.2,spd:95,ico:'🛩️',note:'오픈 콕핏 · 캐릭터가 보여요 · 날 때 미사일',cols:[['ace','로열 에이스',12000000],['crimson','크림슨 스텔스',12000000],['aurora','오로라 스타파이터',14000000]],sw:{ace:{a:'#f3f5fa',b:'#2c55c9'},crimson:{a:'#1c1d25',b:'#e0193a'},aurora:{a:'#7b4fe0',b:'#38d9f5'}}};FLY.jetB={n:'버블 전투기',sc:1.6,alt:4.2,spd:95,ico:'✈️',note:'유리 캐노피 · 캐릭터가 보여요 · 날 때 미사일',cols:[['ace','로열 골드 에이스',12000000],['aurora','오로라 펄',14000000],['phoenix','크림슨 피닉스',12000000]],sw:{ace:{a:'#16204a',b:'#f3c24c'},aurora:{a:'#f3f0fb',b:'#7ef2d6'},phoenix:{a:'#c4142c',b:'#ffb43a'}}};
 /* v239 🐢 새 바다거북 (거북이 기능 'turtle'과 같이 켜져요 · 기존 거북이는 그대로) */FLY.turtle2={n:'바다거북',sc:1.2,alt:0,spd:10,spdW:70,ground:1,ico:'🐢',note:'땅에선 느릿느릿 · 물에선 쌩쌩 · 물 위에서 낚시',cols:[['emerald','에메랄드',10000000],['coral','산호·옥빛',10000000],['gold','황금 전설',12000000],['aurora','밤바다 오로라',12000000]],sw:{emerald:{a:'#2a937a',b:'#e9c77e'},coral:{a:'#78d3bf',b:'#ff9888'},gold:{a:'#e8b44a',b:'#7e3420'},aurora:{a:'#25518f',b:'#86f7e2'}}};
@@ -6270,9 +6273,6 @@ const HYX_CFG={
  hyAur:{u:'assets/veh/hy-aurora.glb?v298',len:3.5,met:.3,rou:.4,emi:.05,env:.55,ug:'#a98bff',n:'#c9a8ff',g:'#7dffd8',hide:1,seat:[-.3,.5,-.15],seat2:[.3,.5,-.15],ex:[[-.32,.42],[.32,.42]]},
  hySun:{u:'assets/veh/hy-sunset.glb?v298',len:3.5,met:.35,rou:.38,emi:.06,env:.6,ug:'#ff4fb0',n:'#ffb04a',g:'#ff4fb0',hide:1,seat:[-.3,.5,-.15],seat2:[.3,.5,-.15],ex:[[-.36,.5],[.36,.5]],jet:1},
  hySak:{u:'assets/veh/hy-sakura.glb?v298',len:3.6,met:.25,rou:.42,emi:.07,env:.5,ug:'#ff8ccf',n:'#ffc2e2',g:'#ff7ab8',hide:0,seat:[-.32,.22,-.32],seat2:[.32,.22,-.32],ex:[[-.3,.38],[.3,.38]],petal:1}};
-FLY.hyAur={n:'오로라 글라이더',sc:1.12,alt:0,spd:130,ground:1,ico:'🏎',pas:1,tx:1,note:'옆자리 1명 · 오로라 언더글로우 · 부스터',cols:[['aurora','오로라',40000000]],sw:{aurora:{a:'#7dffd8',b:'#c9a8ff'}}};
-FLY.hySun={n:'선셋 제트',sc:1.12,alt:0,spd:130,ground:1,ico:'🏎',pas:1,tx:1,note:'옆자리 1명 · 노을 언더글로우 · 제트 부스터',cols:[['sunset','선셋',40000000]],sw:{sunset:{a:'#ffb04a',b:'#ff4fb0'}}};
-FLY.hySak={n:'사쿠라 로드스터',sc:1.12,alt:0,spd:130,ground:1,ico:'🏎',pas:1,tx:1,note:'오픈카 · 옆자리 1명 · 벚꽃 꼬리 · 부스터',cols:[['sakura','사쿠라',40000000]],sw:{sakura:{a:'#ffc2e2',b:'#ff7ab8'}}};
 const HYXM={};let HYX_ENV=null;
 function hyxEnv(){if(HYX_ENV)return HYX_ENV;try{const pm=new THREE.PMREMGenerator(R),es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(10,24,12),new THREE.MeshBasicMaterial({side:THREE.BackSide,color:0xcfe3f7})));const top=new THREE.Mesh(new THREE.PlaneGeometry(14,14),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));top.position.y=6;top.rotation.x=Math.PI/2;es.add(top);HYX_ENV=pm.fromScene(es,.04).texture;pm.dispose();}catch(e){HYX_ENV=null;}return HYX_ENV;}
 function hyxNorm(o,c){o.rotation.y=Math.PI/2;o.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(o),sz=bb.getSize(new THREE.Vector3());o.scale.multiplyScalar(c.len/Math.max(sz.x,sz.z));o.updateMatrixWorld(true);
@@ -6289,45 +6289,46 @@ Object.keys(HYX_CFG).forEach(k=>{FLYB[k]=()=>flyHyx(k);});
 window.NK89.hyx={HYX_CFG,HYXM,flyHyx,hyxLoad};
 /* 켜 두면 미리 받아 둬요 (상점 그림·탈 때 바로 보이게) */
 {const pre=()=>{try{if(hyxOn()&&(window.requestIdleCallback||setTimeout)){(window.requestIdleCallback||setTimeout)(()=>{Object.keys(HYX_CFG).forEach(k=>hyxLoad(k));},1500);}}catch(e){}};pre();addEventListener('nk-rt-play',pre);}
-/* v298 🎣 슈퍼 초월 낚싯대 미리 보기 (테스트 기능 stx) — 시안 1·2·4 를 3D 모델로 만들었어요. 내 낚싯대 모습만 바뀌어요 (능력치는 그대로).
-   기존 낚싯대 굵기·길이에 맞춰 가늘게 다듬었고, 릴이 손 바로 앞에 오게 잡아요. 던지면 낚싯줄 빛·찌·물결이 낚싯대마다 달라요 */
+/* v299 🎣 슈퍼 초월 낚싯대 3종 (관리자 지급 전용 · game-data-st-v299) — 힉스필드 시안 1·2·4 를 3D 모델로 만들었어요. 낚싯대를 든 모든 사람에게 보여요.
+   모양은 시안 비율 그대로(찌그러뜨리지 않아요) · 릴이 손 바로 앞에 오게 잡아요 · 던지면 낚싯줄 빛 · 찌 · 물결이 낚싯대마다 달라요 */
 const STX_CFG={
- koi:{u:'assets/rod/st-koi.glb?v298',reel:1.0,line:0xffd34d,p:['#fff3b0','#ffc93c','#ffb000'],glow:'#ffd34d',tip:'rgba(255,210,80,1)'},
- lantern:{u:'assets/rod/st-lantern.glb?v298',reel:.9,line:0xffa040,p:['#ffe0a0','#ff9a3c','#ff6a2a'],glow:'#ffb060',tip:'rgba(255,170,80,1)'},
- nebula:{u:'assets/rod/st-nebula.glb?v298',reel:1.0,line:0xb07bff,p:['#ffffff','#d6a8ff','#8a6bff','#ff8ad8'],glow:'#b07bff',tip:'rgba(180,120,255,1)'}};
-const stxVal=()=>{const v=opt('stx','off');return STX_CFG[v]?v:'off';};
-const STXM={};
+ stKoi:{u:'assets/rod/st-koi.glb?v299',reel:.96,line:0xffd34d,p:['#fff3b0','#ffc93c','#ffb000'],glow:'#ffd34d',tip:'rgba(255,210,80,1)',bob:'koi'},
+ stLan:{u:'assets/rod/st-lantern.glb?v299',reel:.86,line:0xffa040,p:['#ffe0a0','#ff9a3c','#ff6a2a'],glow:'#ffb060',tip:'rgba(255,170,80,1)',bob:'lantern'},
+ stNeb:{u:'assets/rod/st-nebula.glb?v299',reel:.96,line:0xb07bff,p:['#ffffff','#d6a8ff','#8a6bff','#ff8ad8'],glow:'#b07bff',tip:'rgba(180,120,255,1)',bob:'nebula'}};
+const STXM={},STXW=new Set();
+const stxCur=()=>{try{const k=SYS.gearOf(S).k;return STX_CFG[k]?k:'';}catch(e){return '';}};
 function stxSpr(col,sz){const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,1,32,32,31);gr.addColorStop(0,'#fff');gr.addColorStop(.25,col);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));s.scale.setScalar(sz);return s;}
-function stxLoad(v){const c=STX_CFG[v];if(!c||c.busy||STXM[v]||!THREE.GLTFLoader)return;c.busy=1;new THREE.GLTFLoader().load(c.u,g=>{c.busy=0;const o=g.scene;const env=typeof hyxEnv==='function'?hyxEnv():null;
- o.traverse(m=>{if(!m.isMesh)return;const mt=m.material;if(!mt)return;mt.metalness=.4;mt.roughness=.42;if(mt.map){mt.map.encoding=THREE.sRGBEncoding;mt.emissive=new THREE.Color(0xffffff);mt.emissiveMap=mt.map;mt.emissiveIntensity=.16;}if(env){mt.envMap=env;mt.envMapIntensity=.7;}mt.needsUpdate=true;});
- const bb=new THREE.Box3().setFromObject(o);STXM[v]={o,L:bb.max.y};stxApply(true);},undefined,e=>{c.busy=0;console.warn('[stx glb]',v,e);});}
-function stxModel(v){const c=STX_CFG[v],M=STXM[v],g=new THREE.Group(),o=M.o.clone(true);/* 릴(가장 굵은 곳)이 손 바로 앞(.42)에 오게 내려 잡아요 */o.position.y=-(c.reel-.42);g.add(o);const tip=new THREE.Object3D();tip.position.set(0,M.L+o.position.y+.02,0);g.add(tip);g.userData.tip=tip;const sp=stxSpr(c.tip,.5);sp.position.copy(tip.position);g.add(sp);g.userData.stxGlow=sp;return g;}
-{const _scr=setCharRod;setCharRod=function(c,k,star){const v=(typeof me!=='undefined'&&c===me)?stxVal():'off';
-  if(v==='off'||!STXM[v]){if(v!=='off')stxLoad(v);if(c.rodK&&String(c.rodK).indexOf('stx:')===0)c.rodK='';return _scr.apply(this,arguments);}
-  if(c.rodK==='stx:'+v)return;c.rodK='stx:'+v;if(c.rodMdl)c.rod.remove(c.rodMdl);try{if(window.NK_RODFX)NK_RODFX.detach(c);}catch(e){}const m=stxModel(v);m.position.y=-ROD_HOLD;c.rod.add(m);c.rodMdl=m;c.tip=m.userData.tip;};}
-function stxApply(force){try{if(typeof me==='undefined'||!me)return;if(force)me.rodK='';const gg=SYS.gearOf(S);setCharRod(me,gg.k,rod().star);}catch(e){}}
-{let _sv=null;setInterval(()=>{const v=stxVal();if(v!==_sv){_sv=v;if(v!=='off')stxLoad(v);stxApply(true);}},1500);}
-/* 낚싯줄 빛 · 찌 · 물결 */
+function stxLoad(k){const c=STX_CFG[k];if(!c||c.busy||STXM[k]||!THREE.GLTFLoader)return;c.busy=1;new THREE.GLTFLoader().load(c.u,g=>{c.busy=0;const o=g.scene;const env=typeof hyxEnv==='function'?hyxEnv():null;
+ o.traverse(m=>{if(!m.isMesh)return;m.castShadow=true;const mt=m.material;if(!mt)return;mt.metalness=.4;mt.roughness=.42;if(mt.map){mt.map.encoding=THREE.sRGBEncoding;mt.emissive=new THREE.Color(0xffffff);mt.emissiveMap=mt.map;mt.emissiveIntensity=.16;}if(env){mt.envMap=env;mt.envMapIntensity=.7;}mt.needsUpdate=true;});
+ const bb=new THREE.Box3().setFromObject(o);STXM[k]={o,L:bb.max.y};
+ /* 기다리던 사람들 낚싯대를 다시 만들어요 */for(const ch of [...STXW]){STXW.delete(ch);try{if(ch&&ch.stxWant){const w=ch.stxWant;ch.rodK='';setCharRod(ch,w[0],w[1]);}}catch(e){}}},undefined,e=>{c.busy=0;console.warn('[stx glb]',k,e);});}
+function stxModel(k){const c=STX_CFG[k],M=STXM[k],g=new THREE.Group(),o=M.o.clone(true);o.position.y=-(c.reel-.42);g.add(o);const tip=new THREE.Object3D();tip.position.set(0,M.L+o.position.y+.02,0);g.add(tip);g.userData.tip=tip;const sp=stxSpr(c.tip,.5);sp.position.copy(tip.position);g.add(sp);g.userData.stxGlow=sp;return g;}
+{const _scr=setCharRod;setCharRod=function(c,k,star){if(!STX_CFG[k]){c.stxWant=null;if(c.rodK&&String(c.rodK).indexOf('stx:')===0)c.rodK='';return _scr.apply(this,arguments);}
+  c.stxWant=[k,star];if(!STXM[k]){STXW.add(c);stxLoad(k);/* 받는 동안은 천룡 낚싯대 모양 */return _scr.call(this,c,'heaven',star);}
+  if(c.rodK==='stx:'+k)return;c.rodK='stx:'+k;if(c.rodMdl)c.rod.remove(c.rodMdl);try{if(window.NK_RODFX)NK_RODFX.detach(c);}catch(e){}const m=stxModel(k);m.position.y=-ROD_HOLD;c.rod.add(m);c.rodMdl=m;c.tip=m.userData.tip;};}
+/* 상점·가방 그림이 없을 때를 대비해 미리 받아 둬요 (가진 사람만) */
+setTimeout(()=>{try{(S.gear||[]).forEach(g=>{if(STX_CFG[g.k])stxLoad(g.k);});}catch(e){}},4000);
+/* 낚싯줄 빛 · 찌 · 물결 (내 낚싯대) */
 const STF={on:'',root:null,beads:[],parts:[],rings:[],fb:null,fg:null,t:0,bobHid:[]};
-function stfBuild(v){const c=STX_CFG[v];stfClear();const T=THREE,root=new T.Group();scene.add(root);STF.root=root;STF.on=v;
+function stfBuild(k){const c=STX_CFG[k];stfClear();const T=THREE,root=new T.Group();scene.add(root);STF.root=root;STF.on=k;
  for(let i=0;i<26;i++){const s=stxSpr(c.p[i%c.p.length],.16);root.add(s);STF.beads.push(s);}
  for(let i=0;i<36;i++){const s=stxSpr(c.p[i%c.p.length],.12+Math.random()*.12);s.userData={u:Math.random(),v:new T.Vector3((Math.random()-.5)*.6,Math.random()*.6+.1,(Math.random()-.5)*.6),t:Math.random()*1.6};root.add(s);STF.parts.push(s);}
- const fb=new T.Group();
+ const fb=new T.Group(),v=c.bob;
  if(v==='koi'){const m=new T.MeshStandardMaterial({color:0xffc83a,metalness:.6,roughness:.3,emissive:0xff9a00,emissiveIntensity:.5});const b=new T.Mesh(new T.SphereGeometry(.16,20,14),m);b.scale.set(1.5,.85,.9);fb.add(b);const tl=new T.Mesh(new T.ConeGeometry(.13,.25,4),m);tl.rotation.z=Math.PI/2;tl.position.x=-.3;tl.scale.set(1,1,.3);fb.add(tl);const e=new T.Mesh(new T.SphereGeometry(.03,8,6),new T.MeshBasicMaterial({color:0x222222}));e.position.set(.17,.05,.1);fb.add(e);const e2=e.clone();e2.position.z=-.1;fb.add(e2);}
  if(v==='lantern'){const fr=new T.MeshStandardMaterial({color:0x5a2a10,roughness:.6});const pa=new T.MeshStandardMaterial({color:0xffd8a0,emissive:0xff9a40,emissiveIntensity:1.4,roughness:.8});fb.add(new T.Mesh(new T.CylinderGeometry(.13,.13,.26,12),pa));const t1=new T.Mesh(new T.CylinderGeometry(.09,.13,.05,12),fr);t1.position.y=.15;fb.add(t1);const t2=t1.clone();t2.position.y=-.15;t2.rotation.x=Math.PI;fb.add(t2);}
  if(v==='nebula'){fb.add(new T.Mesh(new T.SphereGeometry(.15,24,16),new T.MeshStandardMaterial({color:0x9a6bff,emissive:0x6a3bdf,emissiveIntensity:.8,roughness:.4})));const rg=new T.Mesh(new T.TorusGeometry(.25,.025,8,40),new T.MeshBasicMaterial({color:0xffc0f0}));rg.rotation.x=1.2;fb.add(rg);}
  STF.fg=stxSpr(c.glow,1.1);fb.add(STF.fg);STF.fb=fb;
  const rm=new T.MeshBasicMaterial({color:c.line,transparent:true,opacity:.6,blending:T.AdditiveBlending,depthWrite:false});STF.rings=[0,1,2].map(i=>{const r=new T.Mesh(new T.RingGeometry(.3,.36,40),rm.clone());r.rotation.x=-Math.PI/2;r.userData.t=i/3;root.add(r);return r;});}
-function stfClear(){if(STF.root){STF.root.traverse(o=>{if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}if(o.geometry)o.geometry.dispose();});scene.remove(STF.root);}if(STF.fb&&STF.fb.parent)STF.fb.parent.remove(STF.fb);STF.bobHid.forEach(o=>{o.visible=true;});STF.bobHid=[];if(STF.lineCol!=null&&typeof line!=='undefined'&&line&&line.material&&line.material.color)line.material.color.setHex(STF.lineCol);STF.lineCol=null;Object.assign(STF,{on:'',root:null,beads:[],parts:[],rings:[],fb:null,fg:null});}
+function stfClear(){if(STF.root){STF.root.traverse(o=>{if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}if(o.geometry)o.geometry.dispose();});scene.remove(STF.root);}if(STF.fb&&STF.fb.parent)STF.fb.parent.remove(STF.fb);STF.bobHid.forEach(o=>{o.visible=true;});STF.bobHid=[];if(STF.lineCol!=null&&line&&line.material&&line.material.color)line.material.color.setHex(STF.lineCol);STF.lineCol=null;Object.assign(STF,{on:'',root:null,beads:[],parts:[],rings:[],fb:null,fg:null});}
 {const a=new THREE.Vector3(),b=new THREE.Vector3(),tmp=new THREE.Vector3();
-FHOOK.push(dt=>{const v=stxVal();if(v==='off'||!STXM[v]){if(STF.on)stfClear();return;}if(STF.on!==v)stfBuild(v);const c=STX_CFG[v];STF.t+=dt;const t=STF.t;
- const show=typeof line!=='undefined'&&line&&line.visible&&typeof bob!=='undefined'&&bob&&bob.visible;STF.root.visible=!!show;
+FHOOK.push(dt=>{const k=stxCur();if(!k||!STXM[k]){if(STF.on)stfClear();return;}if(STF.on!==k)stfBuild(k);const c=STX_CFG[k];STF.t+=dt;const t=STF.t;
+ const show=!!(line&&line.visible&&bob&&bob.visible);STF.root.visible=show;
  if(me&&me.rodMdl&&me.rodMdl.userData.stxGlow)me.rodMdl.userData.stxGlow.material.opacity=.65+.35*Math.sin(t*3);
  if(!show){if(STF.fb&&STF.fb.parent){STF.fb.parent.remove(STF.fb);STF.bobHid.forEach(o=>{o.visible=true;});STF.bobHid=[];}return;}
  if(line.material&&line.material.color){if(STF.lineCol==null)STF.lineCol=line.material.color.getHex();line.material.color.setHex(c.line);}
  if(!STF.fb.parent){bob.children.forEach(o=>{if(o.visible){o.visible=false;STF.bobHid.push(o);}});bob.add(STF.fb);}
  const P=line.geometry.attributes.position,n=P.count;a.set(P.getX(0),P.getY(0),P.getZ(0));b.set(P.getX(n-1),P.getY(n-1),P.getZ(n-1));line.localToWorld(a);line.localToWorld(b);
- const hot=typeof fishing!=='undefined'&&(fishing.state==='bite'||fishing.state==='reel'||fishing.state==='fight')?1:0;
+ const hot=fishing.state==='bite'?1:0;
  STF.beads.forEach((s,i)=>{const u=((i/STF.beads.length)+t*.25)%1;s.position.lerpVectors(a,b,u);s.position.y-=Math.sin(u*Math.PI)*.35;s.material.opacity=.55+.45*Math.sin(t*6+i);});
  STF.parts.forEach(s=>{const d=s.userData;d.t+=dt*(1+hot*1.5);if(d.t>1.6){d.t=0;d.u=Math.random();}s.position.lerpVectors(a,b,d.u);s.position.y-=Math.sin(d.u*Math.PI)*.35;s.position.addScaledVector(d.v,d.t*.9);s.material.opacity=Math.max(0,1-d.t/1.6);});
  bob.getWorldPosition(tmp);STF.rings.forEach(r=>{r.userData.t=(r.userData.t+dt*(.5+hot*1.2))%1;r.scale.setScalar(.4+r.userData.t*(2.2+hot*1.5));r.position.set(tmp.x,tmp.y+.02,tmp.z);r.material.opacity=.7*(1-r.userData.t);});
