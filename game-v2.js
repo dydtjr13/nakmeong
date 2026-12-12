@@ -5325,6 +5325,8 @@ LAB.push({k:'ufo',n:'🛸 UFO 탈것',d:'상점 › 🚗 탈것에 하늘을 나
 LAB.push({k:'jet',n:'🛫 전투기',d:'상점 › 🚗 탈것에 하늘을 나는 「전투기」가 생겨요 (탈것 기능이 켜져 있어야 해요). 전투기로 날고 있을 때 화면을 클릭(터치)하면 그쪽으로 미사일이 날아가 펑 터져요. 보기만 하는 효과라 다른 사람이나 물고기에는 아무 일도 없어요',scope:'me',o:[['off','끄기 (기본)'],['on','켜기']]});
 LAB.push({k:'tfx',n:'🤖 변신 로봇카',d:'상점 › 🚗 탈것에 「트랜스 로봇카」가 생겨요 (탈것 기능이 켜져 있어야 해요). 달리면 스포츠카, 멈춰 서면 부품이 하나씩 접히며 로봇으로 변신해요. 다시 움직이면 자동차로 돌아가요. 옆자리에 친구 1명이 탈 수 있어요',scope:'me',o:[['off','끄기 (기본)'],['on','켜기']]});
 LAB.push({k:'turtle',n:'🐢 거북이 탈것',d:'상점 › 🚗 탈것에 「거북이」가 생겨요 (탈것 기능이 켜져 있어야 해요). 등껍질 위 노란 방석에 앉아요. 땅에서는 느릿느릿 걷고, 물(호수·바다)에 들어가면 다리가 지느러미로 바뀌며 쌩쌩 헤엄쳐요. 물가를 지나면 자연스럽게 바뀌어요',scope:'me',o:[['off','끄기 (기본)'],['on','켜기']]});
+LAB.push({k:'hyx',n:'🏎 하이퍼카 3종 (시험)',d:'상점 › 🚗 탈것에 힉스필드 3D 모델 하이퍼카 3종 「오로라 글라이더 · 선셋 제트 · 사쿠라 로드스터」가 생겨요 (탈것 기능이 켜져 있어야 해요). 프리즘 하이퍼카처럼 언더글로우·반짝이 꼬리·부스터(G)·옆자리 1명. 처음 탈 때 모델을 받아요(대당 2~3MB). 진주 가격은 임시 990개',scope:'me',o:[['off','끄기 (기본)'],['on','켜기']]});
+LAB.push({k:'stx',n:'🎣 슈퍼 초월 낚싯대 미리 보기',d:'내가 든 낚싯대 모습만 슈퍼 초월 낚싯대로 바뀌어요 (능력치는 그대로). 던지면 낚싯줄 빛·찌·물결이 낚싯대마다 달라지고, 입질이 오면 더 세게 빛나요. 처음 고를 때 모델을 받아요(약 1MB)',scope:'me',o:[['off','끄기 (기본)'],['koi','🐟 천년 금빛잉어'],['lantern','🏮 등불 혹등고래'],['nebula','🌌 성운 철갑상어']]});
 LAB.push({k:'hyper',n:'💎 초월 탈것',d:'상점 › 🚗 탈것에 초월 등급 「프리즘 하이퍼카」가 생겨요 (탈것 기능이 켜져 있어야 해요). 보는 각도에 따라 색이 바뀌는 홀로그램 펄 도장 · 네온 라인 · 바닥 언더글로우, 달리면 뒤로 반짝이 꼬리가 남아요. 옆자리에 친구 1명이 탈 수 있어요',scope:'me',o:[['off','끄기 (기본)'],['on','켜기']]});
 LAB.push({k:'taxi',n:'🚗 하늘 택시',d:'상점 › 🚗 탈것에 「하늘 택시」가 생겨요 (탈것 기능이 켜져 있어야 해요). 택시를 타면 화면에 「🚗 지상 / ✈️ 비행」과 「💰 요금」이 나와요. 지상은 땅에서 운전, 비행은 날개가 펴지며 하늘을 날아요. 다른 유저가 택시를 눌러 요금을 내면 옆자리에 타요 (요금은 운전한 사람이 받아요)',scope:'me',o:[['off','끄기 (기본)'],['on','켜기']]});
 LAB.push({k:'boat',n:'⛵ 돛단배',d:'상점 › 🚗 탈것에 「돛단배」가 생겨요 (탈것 기능이 켜져 있어야 해요). 호숫가·데크 끝처럼 물가에서만 탈 수 있고, 호수 위로만 다녀요. 내리면 가까운 땅이나 데크로 올라가요',scope:'me',o:[['off','끄기 (기본)'],['on','켜기']]});
@@ -5573,7 +5575,7 @@ function pasReq(id,pn,ok){const r=remotes.get(id);if(!r)return;const RT=window.N
 /* 운전자 쪽 요청 카드 */
 function pasAskUI(){let box=$('pasAskQ');if(!PASK.size){if(box)box.remove();return;}if(!box){box=document.createElement('div');box.id='pasAskQ';document.body.appendChild(box);
   box.addEventListener('click',e=>{const b=e.target.closest('button[data-pk]');if(!b)return;e.stopPropagation();pasAnswer(b.dataset.id,b.dataset.pk==='ok');});}
- const vn=(()=>{const k=vehBase(VW.mk||'');return k==='yacht'?'요트':k==='cat'?'카타마란':/^taxi/.test(k)?'택시':k==='hyper'?'하이퍼카':k==='tfx'?'로봇카':'자동차';})();
+ const vn=(()=>{const k=vehBase(VW.mk||'');return k==='yacht'?'요트':k==='cat'?'카타마란':/^taxi/.test(k)?'택시':k==='hyper'||(typeof HYX_CFG!=='undefined'&&HYX_CFG[k])?'하이퍼카':k==='tfx'?'로봇카':'자동차';})();
  const L=[...PASK.entries()].slice(0,3),key=L.map(([id])=>id).join('|')+'#'+vn;const sec=q=>Math.max(0,Math.ceil((PREQ_MS-(Date.now()-q.t))/1000));
  /* t195: 카드는 요청이 바뀔 때만 새로 그리고, 남은 초만 바꿔요 — 매번 새로 그리면 누르는 순간 버튼이 바뀌어 「태우기」가 안 눌려요 */
  if(box.dataset.k!==key){box.dataset.k=key;box.innerHTML=L.map(([id,q])=>`<div class="pq"><div class="tx">🙋 <b>${escRT(q.nm)}</b>님이 내 ${vn}에 타고 싶어 해요 <small>${sec(q)}초</small></div><div class="bt"><button type="button" class="ok" data-pk="ok" data-id="${escRT(id)}">태우기</button><button type="button" data-pk="no" data-id="${escRT(id)}">거절</button></div></div>`).join('');}
@@ -5846,7 +5848,7 @@ function robShopHTML(k,F,o,pay){pay=pay||'gold';const own=c=>o&&o.cs.includes(c)
 // 나는 동안: 물 위로도 다니고 (호수 밖 92m까지), 높이 떠 있어요
 const jetOn=()=>!PREV&&opt('jet','off')==='on';const ufoOn=()=>!PREV&&opt('ufo','off')==='on';const boats2On=()=>!PREV&&opt('boats2','off')==='on';const alienOn=()=>!PREV&&opt('alienPet','off')==='on';
 const taxiOn=()=>!PREV&&opt('taxi','off')==='on',boatOn=()=>!PREV&&opt('boat','off')==='on';
-const vehPas=k=>{const b=vehBase(k);return b==='car'||b==='taxi'||b==='taxif'||b==='hyper'||b==='tfx'||b==='cat'||b==='yacht';};
+const vehPas=k=>{const b=vehBase(k);return (typeof HYX_CFG!=='undefined'&&!!HYX_CFG[b])||b==='car'||b==='taxi'||b==='taxif'||b==='hyper'||b==='tfx'||b==='cat'||b==='yacht';};
 const seatRy=(g,n)=>{const R=g&&g.userData.seatsR;return R&&n?(R[(+n||1)-1]||0):0;};const seatCap=g=>{const U=g&&g.userData||{};return U.seats?U.seats.length:(U.seat2?1:0);};
 const flyNow=()=>!!(VW.me&&VW.mk&&isFly(VW.mk)&&S.vehRide);
 {const _w=walk;walk=function(x,z){if(flyNow())return Math.hypot(x,z)<(((VW.me&&VW.me.userData.alt)||0)>8?140:92);return _w.apply(this,arguments);};}
@@ -6014,7 +6016,7 @@ FHOOK.push(dt=>{dt=Math.min(dt,.1);const drv=hyDriving(),nw=performance.now();
 addEventListener('keydown',e=>{if(e.code!=='KeyG'||e.repeat||!hyDriving()||e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;e.preventDefault();hyBoost();},true);
 window.NK89.hyBoost={HB,hyBoost,hyDriving};
 window.NK89.hyper={flyHyper,HYPC,HYU,HYSP};
-{const _r=robShopHTML;robShopHTML=function(k,F,o){const h=_r.apply(this,arguments);if(k!=='hyper')return h;return h.replace('class="flyc robc"','class="flyc robc hyc"').replace(`<b>${F.ico} ${F.n}</b>`,`<b>${F.ico} ${F.n} <span class="rgb tx">초월</span></b>`);};}
+{const _r=robShopHTML;robShopHTML=function(k,F,o){const h=_r.apply(this,arguments);if(k!=='hyper'&&!(typeof HYX_CFG!=='undefined'&&HYX_CFG[k]))return h;return h.replace('class="flyc robc"','class="flyc robc hyc"').replace(`<b>${F.ico} ${F.n}</b>`,`<b>${F.ico} ${F.n} <span class="rgb tx">초월</span></b>`);};}
 // v144 ── 🤖 초월+ 탈것 「트랜스 로봇카」(시안) — 달릴 땐 스포츠카, 멈추면 로봇으로 변신. 직접 만든 모양 (어떤 작품의 캐릭터도 따라 하지 않아요)
 const TFC={crimson:{p:['#f0142e','#6e0316','#ff5240'],n:'#3fb0ff',e:'#7fdcff',k:'#2a2e3a',n2:'크림슨'},gold:{p:['#ffcc4a','#8a5a08','#fff0a8'],n:'#ffb23f',e:'#ffe08a',k:'#2e2a26',n2:'골드'},stealth:{p:['#3a3f52','#15161e','#6a7ea8'],n:'#3fffe0',e:'#a8fff2',k:'#191a22',n2:'스텔스',dk:1}};
 // 차체 단면 (하이퍼카와 같은 방식 · 앞 +z)
@@ -6261,6 +6263,75 @@ function flyTfxG(cc){if(!TFG.ok){tfgLoad();return flyTfxA(cc);}const T=THREE,roo
  tfxSet(root,0);return root;}
 FLYB.tfx=cc=>tfxAOn()?flyTfxG(cc):flyTfx(cc);window.NK89.tfx.flyTfxG=flyTfxG;window.NK89.tfx.TFG=TFG;
 try{if(tfxAOn())tfgLoad();}catch(e){}addEventListener('nk-rt-play',()=>{try{if(tfxAOn())tfgLoad();}catch(e){}});
+/* v298 🏎 하이퍼카 3종 (테스트 기능 hyx) — 힉스필드 시안 A·E·G 를 3D 모델(Meshy)로 만들었어요. 처음 탈 때만 모델을 받아요(대당 2~3MB).
+   오로라 글라이더 · 선셋 제트 · 사쿠라 로드스터 — 프리즘 하이퍼카처럼 언더글로우·반짝이 꼬리·부스터(G)·옆자리 1명 */
+const hyxOn=()=>!PREV&&opt('hyx','off')==='on';
+const HYX_CFG={
+ hyAur:{u:'assets/veh/hy-aurora.glb?v298',len:3.5,met:.3,rou:.4,emi:.05,env:.55,ug:'#a98bff',n:'#c9a8ff',g:'#7dffd8',hide:1,seat:[-.3,.5,-.15],seat2:[.3,.5,-.15],ex:[[-.32,.42],[.32,.42]]},
+ hySun:{u:'assets/veh/hy-sunset.glb?v298',len:3.5,met:.35,rou:.38,emi:.06,env:.6,ug:'#ff4fb0',n:'#ffb04a',g:'#ff4fb0',hide:1,seat:[-.3,.5,-.15],seat2:[.3,.5,-.15],ex:[[-.36,.5],[.36,.5]],jet:1},
+ hySak:{u:'assets/veh/hy-sakura.glb?v298',len:3.6,met:.25,rou:.42,emi:.07,env:.5,ug:'#ff8ccf',n:'#ffc2e2',g:'#ff7ab8',hide:0,seat:[-.32,.22,-.32],seat2:[.32,.22,-.32],ex:[[-.3,.38],[.3,.38]],petal:1}};
+FLY.hyAur={n:'오로라 글라이더',sc:1.12,alt:0,spd:130,ground:1,ico:'🏎',pas:1,tx:1,note:'옆자리 1명 · 오로라 언더글로우 · 부스터',cols:[['aurora','오로라',40000000]],sw:{aurora:{a:'#7dffd8',b:'#c9a8ff'}}};
+FLY.hySun={n:'선셋 제트',sc:1.12,alt:0,spd:130,ground:1,ico:'🏎',pas:1,tx:1,note:'옆자리 1명 · 노을 언더글로우 · 제트 부스터',cols:[['sunset','선셋',40000000]],sw:{sunset:{a:'#ffb04a',b:'#ff4fb0'}}};
+FLY.hySak={n:'사쿠라 로드스터',sc:1.12,alt:0,spd:130,ground:1,ico:'🏎',pas:1,tx:1,note:'오픈카 · 옆자리 1명 · 벚꽃 꼬리 · 부스터',cols:[['sakura','사쿠라',40000000]],sw:{sakura:{a:'#ffc2e2',b:'#ff7ab8'}}};
+const HYXM={};let HYX_ENV=null;
+function hyxEnv(){if(HYX_ENV)return HYX_ENV;try{const pm=new THREE.PMREMGenerator(R),es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(10,24,12),new THREE.MeshBasicMaterial({side:THREE.BackSide,color:0xcfe3f7})));const top=new THREE.Mesh(new THREE.PlaneGeometry(14,14),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));top.position.y=6;top.rotation.x=Math.PI/2;es.add(top);HYX_ENV=pm.fromScene(es,.04).texture;pm.dispose();}catch(e){HYX_ENV=null;}return HYX_ENV;}
+function hyxNorm(o,c){o.rotation.y=Math.PI/2;o.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(o),sz=bb.getSize(new THREE.Vector3());o.scale.multiplyScalar(c.len/Math.max(sz.x,sz.z));o.updateMatrixWorld(true);
+ const b2=new THREE.Box3().setFromObject(o),ct=b2.getCenter(new THREE.Vector3());o.position.x-=ct.x;o.position.z-=ct.z;o.position.y-=b2.min.y;const w=new THREE.Group();w.add(o);const env=hyxEnv();
+ o.traverse(m=>{if(!m.isMesh)return;m.castShadow=true;const mt=m.material;if(!mt)return;mt.metalness=c.met;mt.roughness=c.rou;if(mt.map){mt.map.encoding=THREE.sRGBEncoding;mt.emissive=new THREE.Color(0xffffff);mt.emissiveMap=mt.map;mt.emissiveIntensity=c.emi;}if(env){mt.envMap=env;mt.envMapIntensity=c.env;}mt.needsUpdate=true;});w.userData.L=b2.max.z-b2.min.z;return w;}
+function hyxLoad(k){const c=HYX_CFG[k];if(!c||c.busy||HYXM[k]||!THREE.GLTFLoader)return;c.busy=1;new THREE.GLTFLoader().load(c.u,g=>{c.busy=0;try{HYXM[k]=hyxNorm(g.scene,c);}catch(e){console.warn('[hyx]',k,e);return;}try{vmRefresh(k);}catch(e){}try{if($('shop')&&$('shop').classList.contains('show'))renderShop();}catch(e){}},undefined,e=>{c.busy=0;console.warn('[hyx glb]',k,e);});}
+function flyHyx(k){const c=HYX_CFG[k];if(!HYXM[k]){hyxLoad(k);/* 받는 동안은 프리즘 하이퍼카로 잠깐 보여요 */const t=flyHyper(k==='hySun'?'nova':k==='hySak'?'holo':'aurora');t.userData._hyxTmp=1;return t;}
+ const g=new THREE.Group(),body=HYXM[k].clone(true);g.add(body);const half=(HYXM[k].userData.L||c.len)/2;
+ const ug=new THREE.Mesh(new THREE.PlaneGeometry(2.2,c.len*1.15),new THREE.MeshBasicMaterial({map:hyGlowTex(),color:c.ug,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));ug.rotation.x=-Math.PI/2;ug.position.y=.04;g.add(ug);
+ const fl=new THREE.Group();fl.visible=false;c.ex.forEach(([x,y])=>{const pv=new THREE.Group();pv.position.set(x,y,-half-.06);fl.add(pv);const mk=(r,h,col,o,ad)=>{const ge=new THREE.ConeGeometry(r,h,16,1,true);ge.translate(0,h/2,0);ge.rotateX(-Math.PI/2);const m=new THREE.Mesh(ge,new THREE.MeshBasicMaterial({map:hyFlameTex(),color:col,transparent:true,opacity:o,blending:ad?THREE.AdditiveBlending:THREE.NormalBlending,depthWrite:false,side:THREE.DoubleSide}));pv.add(m);return m;};
+  if(c.jet){mk(.13,.9,'#ffffff',.9,1);mk(.2,1.3,'#ff9a3c',.75,1);mk(.26,1.6,'#ff4fb0',.45,1);}else{mk(.09,.55,'#ffffff',.85,1);mk(.14,.8,c.g,.6,1);}});g.add(fl);
+ g.userData.seat=c.seat.slice();g.userData.seat2=c.seat2.slice();g.userData.wheels=[];g.userData.pose='drive';g.userData.hideRider=c.hide?1:0;g.userData.hyper={ug,fl,n:c.n,g:c.g,keep:[]};g.userData.hyx=k;return g;}
+Object.keys(HYX_CFG).forEach(k=>{FLYB[k]=()=>flyHyx(k);});
+window.NK89.hyx={HYX_CFG,HYXM,flyHyx,hyxLoad};
+/* 켜 두면 미리 받아 둬요 (상점 그림·탈 때 바로 보이게) */
+{const pre=()=>{try{if(hyxOn()&&(window.requestIdleCallback||setTimeout)){(window.requestIdleCallback||setTimeout)(()=>{Object.keys(HYX_CFG).forEach(k=>hyxLoad(k));},1500);}}catch(e){}};pre();addEventListener('nk-rt-play',pre);}
+/* v298 🎣 슈퍼 초월 낚싯대 미리 보기 (테스트 기능 stx) — 시안 1·2·4 를 3D 모델로 만들었어요. 내 낚싯대 모습만 바뀌어요 (능력치는 그대로).
+   기존 낚싯대 굵기·길이에 맞춰 가늘게 다듬었고, 릴이 손 바로 앞에 오게 잡아요. 던지면 낚싯줄 빛·찌·물결이 낚싯대마다 달라요 */
+const STX_CFG={
+ koi:{u:'assets/rod/st-koi.glb?v298',reel:1.0,line:0xffd34d,p:['#fff3b0','#ffc93c','#ffb000'],glow:'#ffd34d',tip:'rgba(255,210,80,1)'},
+ lantern:{u:'assets/rod/st-lantern.glb?v298',reel:.9,line:0xffa040,p:['#ffe0a0','#ff9a3c','#ff6a2a'],glow:'#ffb060',tip:'rgba(255,170,80,1)'},
+ nebula:{u:'assets/rod/st-nebula.glb?v298',reel:1.0,line:0xb07bff,p:['#ffffff','#d6a8ff','#8a6bff','#ff8ad8'],glow:'#b07bff',tip:'rgba(180,120,255,1)'}};
+const stxVal=()=>{const v=opt('stx','off');return STX_CFG[v]?v:'off';};
+const STXM={};
+function stxSpr(col,sz){const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,1,32,32,31);gr.addColorStop(0,'#fff');gr.addColorStop(.25,col);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));s.scale.setScalar(sz);return s;}
+function stxLoad(v){const c=STX_CFG[v];if(!c||c.busy||STXM[v]||!THREE.GLTFLoader)return;c.busy=1;new THREE.GLTFLoader().load(c.u,g=>{c.busy=0;const o=g.scene;const env=typeof hyxEnv==='function'?hyxEnv():null;
+ o.traverse(m=>{if(!m.isMesh)return;const mt=m.material;if(!mt)return;mt.metalness=.4;mt.roughness=.42;if(mt.map){mt.map.encoding=THREE.sRGBEncoding;mt.emissive=new THREE.Color(0xffffff);mt.emissiveMap=mt.map;mt.emissiveIntensity=.16;}if(env){mt.envMap=env;mt.envMapIntensity=.7;}mt.needsUpdate=true;});
+ const bb=new THREE.Box3().setFromObject(o);STXM[v]={o,L:bb.max.y};stxApply(true);},undefined,e=>{c.busy=0;console.warn('[stx glb]',v,e);});}
+function stxModel(v){const c=STX_CFG[v],M=STXM[v],g=new THREE.Group(),o=M.o.clone(true);/* 릴(가장 굵은 곳)이 손 바로 앞(.42)에 오게 내려 잡아요 */o.position.y=-(c.reel-.42);g.add(o);const tip=new THREE.Object3D();tip.position.set(0,M.L+o.position.y+.02,0);g.add(tip);g.userData.tip=tip;const sp=stxSpr(c.tip,.5);sp.position.copy(tip.position);g.add(sp);g.userData.stxGlow=sp;return g;}
+{const _scr=setCharRod;setCharRod=function(c,k,star){const v=(typeof me!=='undefined'&&c===me)?stxVal():'off';
+  if(v==='off'||!STXM[v]){if(v!=='off')stxLoad(v);if(c.rodK&&String(c.rodK).indexOf('stx:')===0)c.rodK='';return _scr.apply(this,arguments);}
+  if(c.rodK==='stx:'+v)return;c.rodK='stx:'+v;if(c.rodMdl)c.rod.remove(c.rodMdl);try{if(window.NK_RODFX)NK_RODFX.detach(c);}catch(e){}const m=stxModel(v);m.position.y=-ROD_HOLD;c.rod.add(m);c.rodMdl=m;c.tip=m.userData.tip;};}
+function stxApply(force){try{if(typeof me==='undefined'||!me)return;if(force)me.rodK='';const gg=SYS.gearOf(S);setCharRod(me,gg.k,rod().star);}catch(e){}}
+{let _sv=null;setInterval(()=>{const v=stxVal();if(v!==_sv){_sv=v;if(v!=='off')stxLoad(v);stxApply(true);}},1500);}
+/* 낚싯줄 빛 · 찌 · 물결 */
+const STF={on:'',root:null,beads:[],parts:[],rings:[],fb:null,fg:null,t:0,bobHid:[]};
+function stfBuild(v){const c=STX_CFG[v];stfClear();const T=THREE,root=new T.Group();scene.add(root);STF.root=root;STF.on=v;
+ for(let i=0;i<26;i++){const s=stxSpr(c.p[i%c.p.length],.16);root.add(s);STF.beads.push(s);}
+ for(let i=0;i<36;i++){const s=stxSpr(c.p[i%c.p.length],.12+Math.random()*.12);s.userData={u:Math.random(),v:new T.Vector3((Math.random()-.5)*.6,Math.random()*.6+.1,(Math.random()-.5)*.6),t:Math.random()*1.6};root.add(s);STF.parts.push(s);}
+ const fb=new T.Group();
+ if(v==='koi'){const m=new T.MeshStandardMaterial({color:0xffc83a,metalness:.6,roughness:.3,emissive:0xff9a00,emissiveIntensity:.5});const b=new T.Mesh(new T.SphereGeometry(.16,20,14),m);b.scale.set(1.5,.85,.9);fb.add(b);const tl=new T.Mesh(new T.ConeGeometry(.13,.25,4),m);tl.rotation.z=Math.PI/2;tl.position.x=-.3;tl.scale.set(1,1,.3);fb.add(tl);const e=new T.Mesh(new T.SphereGeometry(.03,8,6),new T.MeshBasicMaterial({color:0x222222}));e.position.set(.17,.05,.1);fb.add(e);const e2=e.clone();e2.position.z=-.1;fb.add(e2);}
+ if(v==='lantern'){const fr=new T.MeshStandardMaterial({color:0x5a2a10,roughness:.6});const pa=new T.MeshStandardMaterial({color:0xffd8a0,emissive:0xff9a40,emissiveIntensity:1.4,roughness:.8});fb.add(new T.Mesh(new T.CylinderGeometry(.13,.13,.26,12),pa));const t1=new T.Mesh(new T.CylinderGeometry(.09,.13,.05,12),fr);t1.position.y=.15;fb.add(t1);const t2=t1.clone();t2.position.y=-.15;t2.rotation.x=Math.PI;fb.add(t2);}
+ if(v==='nebula'){fb.add(new T.Mesh(new T.SphereGeometry(.15,24,16),new T.MeshStandardMaterial({color:0x9a6bff,emissive:0x6a3bdf,emissiveIntensity:.8,roughness:.4})));const rg=new T.Mesh(new T.TorusGeometry(.25,.025,8,40),new T.MeshBasicMaterial({color:0xffc0f0}));rg.rotation.x=1.2;fb.add(rg);}
+ STF.fg=stxSpr(c.glow,1.1);fb.add(STF.fg);STF.fb=fb;
+ const rm=new T.MeshBasicMaterial({color:c.line,transparent:true,opacity:.6,blending:T.AdditiveBlending,depthWrite:false});STF.rings=[0,1,2].map(i=>{const r=new T.Mesh(new T.RingGeometry(.3,.36,40),rm.clone());r.rotation.x=-Math.PI/2;r.userData.t=i/3;root.add(r);return r;});}
+function stfClear(){if(STF.root){STF.root.traverse(o=>{if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}if(o.geometry)o.geometry.dispose();});scene.remove(STF.root);}if(STF.fb&&STF.fb.parent)STF.fb.parent.remove(STF.fb);STF.bobHid.forEach(o=>{o.visible=true;});STF.bobHid=[];if(STF.lineCol!=null&&typeof line!=='undefined'&&line&&line.material&&line.material.color)line.material.color.setHex(STF.lineCol);STF.lineCol=null;Object.assign(STF,{on:'',root:null,beads:[],parts:[],rings:[],fb:null,fg:null});}
+{const a=new THREE.Vector3(),b=new THREE.Vector3(),tmp=new THREE.Vector3();
+FHOOK.push(dt=>{const v=stxVal();if(v==='off'||!STXM[v]){if(STF.on)stfClear();return;}if(STF.on!==v)stfBuild(v);const c=STX_CFG[v];STF.t+=dt;const t=STF.t;
+ const show=typeof line!=='undefined'&&line&&line.visible&&typeof bob!=='undefined'&&bob&&bob.visible;STF.root.visible=!!show;
+ if(me&&me.rodMdl&&me.rodMdl.userData.stxGlow)me.rodMdl.userData.stxGlow.material.opacity=.65+.35*Math.sin(t*3);
+ if(!show){if(STF.fb&&STF.fb.parent){STF.fb.parent.remove(STF.fb);STF.bobHid.forEach(o=>{o.visible=true;});STF.bobHid=[];}return;}
+ if(line.material&&line.material.color){if(STF.lineCol==null)STF.lineCol=line.material.color.getHex();line.material.color.setHex(c.line);}
+ if(!STF.fb.parent){bob.children.forEach(o=>{if(o.visible){o.visible=false;STF.bobHid.push(o);}});bob.add(STF.fb);}
+ const P=line.geometry.attributes.position,n=P.count;a.set(P.getX(0),P.getY(0),P.getZ(0));b.set(P.getX(n-1),P.getY(n-1),P.getZ(n-1));line.localToWorld(a);line.localToWorld(b);
+ const hot=typeof fishing!=='undefined'&&(fishing.state==='bite'||fishing.state==='reel'||fishing.state==='fight')?1:0;
+ STF.beads.forEach((s,i)=>{const u=((i/STF.beads.length)+t*.25)%1;s.position.lerpVectors(a,b,u);s.position.y-=Math.sin(u*Math.PI)*.35;s.material.opacity=.55+.45*Math.sin(t*6+i);});
+ STF.parts.forEach(s=>{const d=s.userData;d.t+=dt*(1+hot*1.5);if(d.t>1.6){d.t=0;d.u=Math.random();}s.position.lerpVectors(a,b,d.u);s.position.y-=Math.sin(d.u*Math.PI)*.35;s.position.addScaledVector(d.v,d.t*.9);s.material.opacity=Math.max(0,1-d.t/1.6);});
+ bob.getWorldPosition(tmp);STF.rings.forEach(r=>{r.userData.t=(r.userData.t+dt*(.5+hot*1.2))%1;r.scale.setScalar(.4+r.userData.t*(2.2+hot*1.5));r.position.set(tmp.x,tmp.y+.02,tmp.z);r.material.opacity=.7*(1-r.userData.t);});
+ STF.fb.rotation.y=Math.sin(t*1.5)*.4;STF.fg.material.opacity=.7+.3*Math.sin(t*4);STF.fg.scale.setScalar(1.1+hot*.6);});}
 
 
 // v159: 달리면 자동차, 멈춘 지 0.5초 지나면 로봇으로 변신 (약 1.6초) · 다시 움직이면 바로 자동차로
@@ -7210,7 +7281,7 @@ function vsShopHTML(){const c=vehCfg(),own=vehOwn();return VEHS.filter(v=>!FLY[v
  const tb=document.createElement('button');tb.dataset.tab='fly';tb.className=shopTab==='fly'?'on':'';tb.textContent='🚗 탈것';const sell=tabs.querySelector('[data-tab="sell"]');tabs.insertBefore(tb,sell||null);tb.onclick=()=>{shopTab='fly';renderShop();};
  if(shopTab!=='fly')return;try{vehApplyPr();}catch(e){}tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===tb));const grid=tabs.nextElementSibling;if(!grid)return;grid.className='flyshop';
  grid.innerHTML=`<p class="small muted" style="grid-column:1/-1">가방 › 탈것에서 「🚗 타기」 · 나는 탈것은 물 위도 가요 (하늘에선 낚시 불가) · 골드·진주 탈것 모두 색마다 따로 사요. 가격은 서버 공식 값이에요</p>`+vsShopHTML()+Object.entries(FLY).map(([k,F])=>{try{return flyCardHTML(k,F);}catch(e){try{console.warn('탈것 상점 카드 오류',k,e);}catch(_){}return '';}}).join('');
- function flyCardHTML(k,F){const o=flyOwn(k),how=vehHow(k);if(how!=='shop'&&how!=='pearl')return '';if(F.hide&&!o)return '';if((k==='jet'||k==='jetA'||k==='jetB')&&!jetOn()&&!o)return '';if(k==='taxi'&&!taxiOn()&&!o)return '';if(k==='boat'&&!boatOn()&&!o)return '';if(k==='hyper'&&!hyperOn()&&!o)return '';if((k==='turtle'||k==='turtle2')&&!turtleOn()&&!o)return '';if(k==='tfx'&&!tfxOn()&&!o)return '';if((k==='ufo'||k==='ufo2')&&!ufoOn()&&!o)return '';if((k==='yacht'||k==='cat'||k==='rowb')&&!boats2On()&&!o)return '';
+ function flyCardHTML(k,F){const o=flyOwn(k),how=vehHow(k);if(how!=='shop'&&how!=='pearl')return '';if(F.hide&&!o)return '';if((k==='jet'||k==='jetA'||k==='jetB')&&!jetOn()&&!o)return '';if(k==='taxi'&&!taxiOn()&&!o)return '';if(k==='boat'&&!boatOn()&&!o)return '';if(k==='hyper'&&!hyperOn()&&!o)return '';if((k==='turtle'||k==='turtle2')&&!turtleOn()&&!o)return '';if(k==='tfx'&&!tfxOn()&&!o)return '';if(HYX_CFG[k]&&!hyxOn()&&!o)return '';if((k==='ufo'||k==='ufo2')&&!ufoOn()&&!o)return '';if((k==='yacht'||k==='cat'||k==='rowb')&&!boats2On()&&!o)return '';
   if(how==='pearl'){/* v269: 진주 탈것도 색마다 따로 사요 */if(F.ground)return robShopHTML(k,F,o,'pearl');return `<div class="flyc"><div class="flyh"><b>${{plane:'✈️',archae:'🦖',balloon:'🎈',jet:'🛫'}[k]||F.ico||'✈️'} ${F.n}</b><small>속도 +${F.spd}% · 진주로 사요</small></div><div class="flycs">${flyOptH(k,F,o,'pearl')}</div></div>`;}
   if(F.ground)return robShopHTML(k,F,o);return `<div class="flyc"><div class="flyh"><b>${{plane:'✈️',archae:'🦖',balloon:'🎈',jet:'🛫'}[k]||F.ico||'✈️'} ${F.n}</b><small>속도 +${F.spd}%</small></div><div class="flycs">${flyOptH(k,F,o,'gold')}</div></div>`;}
  grid.querySelectorAll('[data-flybuy]').forEach(b=>b.onclick=()=>{const [k,c0]=b.dataset.flybuy.split('.'),F=FLY[k];if(!F)return;const pay=b.dataset.pay||(vehHow(k)==='pearl'?'pearl':'gold'),cc=c0==='all'?(F.cols[0]&&F.cols[0][0]):c0;if(pay==='pearl'&&window.nkPearlSoon()){toast('진주 상품은 업데이트 예정이에요',2000);return;}vehOfficialLive(k,cc,pay).then(q=>{if(!q||!q.ok){toast('가격을 확인할 수 없어요',2000);return;}const price=+q.price||0,loc=vehOfficial(k,cc,pay);if(!loc.ok||+loc.price!==price){toast('가격이 바뀌었어요. 상점을 다시 열어 주세요',2200);return;}
@@ -7252,7 +7323,7 @@ function srvTick(now){SRV.raf=requestAnimationFrame(srvTick);const host=SRV.host
  if(SRV.mode==='turtle'){const ph=(Math.sin(t*.55)+1)/2;x=-1.45+ph*2.9;const w=x>-.25?1:0;U.mode=(U.mode||0)+(w-(U.mode||0))*Math.min(1,dt*2.4);try{U.setMode(U.mode);U.tt=(U.tt||0)+dt;U.tick(dt,U.tt,true);}catch(e){}y=w?-.05:.17;}
  if(SRV.mode==='boat')y=Math.sin(t*1.3)*.04;
  if(k==='tfx'){const tt=t%7;moving=tt<3.2;try{tfxSet(g,tt<3.2?0:tt<4.2?(tt-3.2):tt<6?1:1-(tt-6));}catch(e){}}
- if(k==='hyper'){const a2=cyc>2&&cyc<4.4?Math.min(1,(cyc-2)*2,(4.4-cyc)*2):0;SRV.dash=(SRV.dash||0)+(a2-(SRV.dash||0))*Math.min(1,dt*4);}else SRV.dash=0;
+ if(k==='hyper'||HYX_CFG[k]){const a2=cyc>2&&cyc<4.4?Math.min(1,(cyc-2)*2,(4.4-cyc)*2):0;SRV.dash=(SRV.dash||0)+(a2-(SRV.dash||0))*Math.min(1,dt*4);}else SRV.dash=0;
  g.position.set(x,y,0);if(SRV.dash){const fw=new THREE.Vector3(Math.sin(t*.35),0,Math.cos(t*.35));g.position.addScaledVector(fw,SRV.dash*.35*Math.sin(t*30)*.15+SRV.dash*.25);}SRV.spin=(SRV.spin||0)+(performance.now()-(SRV.touch||0)>2500?dt*.35:0);g.rotation.y=SRV.mode==='turtle'?(Math.cos(t*.55)>0?Math.PI/2:-Math.PI/2):SRV.spin;g.rotation.z=SRV.mode==='fly'?Math.sin(t*1.1)*.06:0;
  if(SRV.mode!=='turtle')try{vehAnim(g,dt,moving);}catch(e){}
  SRV.shadow.position.set(x,.03,0);SRV.shadow.scale.setScalar(SRV.mode==='fly'?1.2-.1*Math.sin(t*1.6):1.4);
@@ -7261,7 +7332,7 @@ function srvTick(now){SRV.raf=requestAnimationFrame(srvTick);const host=SRV.host
  if(U.hyper&&U.hyper.fl){const H2=U.hyper;if(!H2.fl.parent)g.add(H2.fl);const a=cyc>2&&cyc<4.4?Math.min(1,(cyc-2)*3,(4.4-cyc)*3):0;H2.fl.visible=a>.03;if(H2.fl.visible){H2.fl.children.forEach((pv,i)=>{const f=1+Math.sin(t*47+i*2.1)*.12;pv.scale.set((.75+a*.35)*1.9,(.75+a*.35)*1.9,a*f*3.2);(pv.userData.o||[]).forEach((m,j)=>{m.material.opacity=Math.min(1,a*1.2)*[.8,.95,1,1][j];});if(pv.userData.gw){pv.userData.gw.material.opacity=a*.9;pv.userData.gw.scale.setScalar(.38+a*.3*f);}});}try{HYU.t.value=t;}catch(e){}}
  if((k==='jetA'||k==='jetB')&&cyc>1.5&&cyc<4.5&&(!SRV.mt||t-SRV.mt>.55)){SRV.mt=t;srvMissile(g);}
  srvMslTick(dt);
- srvCap(k==='ufo'||k==='ufo2'?(cyc>2&&cyc<5?'🛸 빨아들이기':''):k==='hyper'?(cyc>2&&cyc<4.4?'🔥 부스터':''):(k==='jetA'||k==='jetB')?(cyc>1.5&&cyc<4.5?'🚀 미사일 발사':''):k==='tfx'?((t%7)>=3.2?'🤖 로봇으로 변신':'🚗 자동차 모드'):SRV.mode==='turtle'?((U.mode||0)>.5?'🌊 바다로 헤엄쳐요':'🐢 땅에서는 느릿느릿'):k==='yacht'?'👥 4명이 함께 타요':k==='cat'?'👥 2명이 함께 타요':'');
+ srvCap(k==='ufo'||k==='ufo2'?(cyc>2&&cyc<5?'🛸 빨아들이기':''):(k==='hyper'||HYX_CFG[k])?(cyc>2&&cyc<4.4?'🔥 부스터':''):(k==='jetA'||k==='jetB')?(cyc>1.5&&cyc<4.5?'🚀 미사일 발사':''):k==='tfx'?((t%7)>=3.2?'🤖 로봇으로 변신':'🚗 자동차 모드'):SRV.mode==='turtle'?((U.mode||0)>.5?'🌊 바다로 헤엄쳐요':'🐢 땅에서는 느릿느릿'):k==='yacht'?'👥 4명이 함께 타요':k==='cat'?'👥 2명이 함께 타요':'');
  // 탄 사람
  SRV.cs.forEach(c=>{try{const st=(!c.seatN&&U.seatL)?(g.updateMatrixWorld(true),U.seatL.getWorldPosition(new THREE.Vector3())):vehSeat(g,c.seatN);c.o.position.copy(st);c.o.rotation.y=g.rotation.y+(c.seatN?seatRy(g,c.seatN):0);c.mixer.update(dt);if(c._post)try{c._post(c,dt);}catch(e){}}catch(e){}});
  // 카메라

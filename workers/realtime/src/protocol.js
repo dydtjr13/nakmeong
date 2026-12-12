@@ -1139,7 +1139,7 @@ export function sanitizePlay(input, prev, opt) {
     out.snowCfg = o;
   }
   // v133: 테스트 기능 중 서버 목록에 빠져 있던 것 — 「인게임 적용」이 버려지고 내 화면(나만 보기)으로 돌아가던 문제
-  for (const k of ["jet", "ufo", "boats2", "alienPet", "seaTown", "hyper", "turtle", "tfx", "taxi", "boat", "star5", "skyIsland", "jump", "camFx", "fitUi", "vbUser", "tankGrp", "wearFuse", "hunger", "szTk", "wishLan", "reelSnd"]) if (k in input) out[k] = pickOf(input[k], ["off", "on"]);
+  for (const k of ["jet", "ufo", "boats2", "alienPet", "seaTown", "hyper", "hyx", "turtle", "tfx", "taxi", "boat", "star5", "skyIsland", "jump", "camFx", "fitUi", "vbUser", "tankGrp", "wearFuse", "hunger", "szTk", "wishLan", "reelSnd"]) if (k in input) out[k] = pickOf(input[k], ["off", "on"]);
   // v162: 👑 이 주의 낚시왕 보상 (기본 켜짐)
   if ("wkKing" in input) out.wkKing = pickOf(input.wkKing, ["on", "off"]);
   if ("socLogin" in input) out.socLogin = pickOf(input.socLogin, ["off", "on"]);
@@ -1167,6 +1167,8 @@ export function sanitizePlay(input, prev, opt) {
   if ("npcHelp" in input) out.npcHelp = pickOf(input.npcHelp, ["off", "adm", "on"]);
   if ("tfxPlus" in input) out.tfxPlus = pickOf(input.tfxPlus, ["on", "off"]);
   if ("tfxA" in input) out.tfxA = pickOf(input.tfxA, ["off", "on"]);
+  // v298: 🎣 슈퍼 초월 낚싯대 미리 보기
+  if ("stx" in input) out.stx = pickOf(input.stx, ["off", "koi", "lantern", "nebula"]);
   if ("balShop" in input) out.balShop = pickOf(input.balShop, ["off", "on"]);
   if ("nickLock" in input) out.nickLock = pickOf(input.nickLock, ["on", "off"]);
   if ("xmasEv" in input) out.xmasEv = pickOf(input.xmasEv, ["auto", "on", "off"]); // v202 🎄 크리스마스 한정 캐릭터 이벤트

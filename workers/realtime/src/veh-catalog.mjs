@@ -13,6 +13,9 @@ const C = (function () {
     { k: 'ufo2', n: '네온 UFO', how: 'pearl', pearl: 550, pearlByCol: { pearl: 550, pastel: 550, cosmic: 660 }, spd: 120, g: 5 },
     { k: 'hyper', n: '프리즘 하이퍼카', how: 'pearl', pearl: 770, pearlByCol: { holo: 770, aurora: 770, nova: 770, void: 990 }, spd: 120, g: 5 },
     { k: 'tfx', n: '트랜스 로봇카', how: 'pearl', pearl: 1100, pearlByCol: { crimson: 1100, gold: 1100, stealth: 1210 }, spd: 125, g: 5 },
+    { k: 'hyAur', n: '오로라 글라이더', how: 'pearl', pearl: 990, pearlByCol: { aurora: 990 }, spd: 130, g: 5 },
+    { k: 'hySun', n: '선셋 제트', how: 'pearl', pearl: 990, pearlByCol: { sunset: 990 }, spd: 130, g: 5 },
+    { k: 'hySak', n: '사쿠라 로드스터', how: 'pearl', pearl: 990, pearlByCol: { sakura: 990 }, spd: 130, g: 5 },
 
     /* 상자 7종 */
     { k: 'robot', n: '로봇', how: 'box', need: 3, g: 3, p: 0.40, spd: 45, gold: 5000000, goldByCol: { blue: 5000000, red: 5000000, mint: 5000000, pink: 5000000, gold: 8000000, black: 8000000 } },
