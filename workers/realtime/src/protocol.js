@@ -1167,8 +1167,6 @@ export function sanitizePlay(input, prev, opt) {
   if ("npcHelp" in input) out.npcHelp = pickOf(input.npcHelp, ["off", "adm", "on"]);
   if ("tfxPlus" in input) out.tfxPlus = pickOf(input.tfxPlus, ["on", "off"]);
   if ("tfxA" in input) out.tfxA = pickOf(input.tfxA, ["off", "on"]);
-  // v298: 🎣 슈퍼 초월 낚싯대 미리 보기
-  if ("stx" in input) out.stx = pickOf(input.stx, ["off", "koi", "lantern", "nebula"]);
   if ("balShop" in input) out.balShop = pickOf(input.balShop, ["off", "on"]);
   if ("nickLock" in input) out.nickLock = pickOf(input.nickLock, ["on", "off"]);
   if ("xmasEv" in input) out.xmasEv = pickOf(input.xmasEv, ["auto", "on", "off"]); // v202 🎄 크리스마스 한정 캐릭터 이벤트
