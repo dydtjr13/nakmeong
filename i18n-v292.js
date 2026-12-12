@@ -37,7 +37,7 @@
   document.documentElement.classList.add('lang-en');
   // 영어는 글자가 길어서 줄바꿈되지 않게 조금 맞춰요
   try{document.write('<style>.lang-en .sxrg b,.lang-en .sxseg button,.lang-en .sxsw b{white-space:nowrap}.lang-en .sxrg b{min-width:max-content;margin-right:10px}</style>');}catch(e){}
-  try{document.write('<script src="i18n-en-v292.js?v295"><\/script>');}catch(e){}
+  try{document.write('<script src="i18n-en-v292.js?v300"><\/script>');}catch(e){}
   // ── 영어 사전은 따로 받아요 (i18n-en-*.js 가 NK_EN={…}, NK_EN_T=[[정규식,함수]…] 를 채워요)
   var HANGUL=/[ㄱ-ㆎ가-힣]/;
   var cache=new Map(),miss=new Map();W.__nkMiss=miss;
