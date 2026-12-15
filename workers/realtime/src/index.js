@@ -1586,6 +1586,9 @@ export class LakeRoom extends DurableObject {
 // v294: 친구 접속·알림을 찾는 방들
 const FR_ROOMS = [1, 2, 3, 4, 7, 8, 9, 20, 21];
 
+// v301: /servers 답 3초 재사용 (같은 워커 안에서)
+const SRV_CACHE = { at: 0, body: null };
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -1609,22 +1612,24 @@ export default {
         // v146: 서버 인원 = 그 서버 호숫가 + 그 서버에서 달로 간 유저
         // v188: ⛵ 운하(lake-20)로 간 유저도 그 서버 인원에 더해요
         // v253: 🏡 하우징 섬(lake-21)에 간 유저도 그 서버 인원에 더해요
-        let moonHomes = {}, seaHomes = {}, islHomes = {};
-        try { const mo = await env.LAKE.getByName("lake-7").occupancy(); moonHomes = (mo && mo.homes) || {}; } catch { /* ignore */ }
-        try { const so = await env.LAKE.getByName("lake-20").occupancy(); seaHomes = (so && so.homes) || {}; } catch { /* ignore */ }
-        try { const io = await env.LAKE.getByName("lake-21").occupancy(); islHomes = (io && io.homes) || {}; } catch { /* ignore */ }
-        const servers = await Promise.all(SERVERS.map(async (s) => {
-          const stub = env.LAKE.getByName(`lake-${s.id}`);
-          const occ = await stub.occupancy();
+        // v301: 방 7곳을 한꺼번에(동시에) 물어보고, 3초 동안은 같은 답을 다시 써요 — 시작 화면이 8초마다 묻는 만큼 내부 호출이 크게 줄고 늦게 와서 「혼자 플레이」만 뜨던 문제를 줄여요
+        if (SRV_CACHE.body && Date.now() - SRV_CACHE.at < 3000) return json(SRV_CACHE.body, 200, origin);
+        const occOf = async (id) => { try { return await env.LAKE.getByName(`lake-${id}`).occupancy(); } catch { return null; } };
+        const [mo, so, io, ...occs] = await Promise.all([occOf(7), occOf(20), occOf(21), ...SERVERS.map((s) => occOf(s.id))]);
+        const moonHomes = (mo && mo.homes) || {}, seaHomes = (so && so.homes) || {}, islHomes = (io && io.homes) || {};
+        const servers = SERVERS.map((s, i) => {
+          const occ = occs[i] || { n: 0, cap: CAP };
           const moon = moonHomes[s.id] | 0, sea = seaHomes[s.id] | 0, isl = islHomes[s.id] | 0;
-          return { id: s.id, name: s.name, n: occ.n + moon + sea + isl, lake: occ.n, moon, sea, isl, cap: occ.cap || CAP, stage: occ.stage || null, play: occ.play || null };
-        }));
+          return { id: s.id, name: s.name, n: (occ.n | 0) + moon + sea + isl, lake: occ.n | 0, moon, sea, isl, cap: occ.cap || CAP, stage: occ.stage || null, play: occ.play || null };
+        });
         // v73: 관리자 설정(맵 등)을 접속 전에 미리 알려 줘서 첫 화면부터 맞는 맵이 보이게
         const play0 = (servers.find((r) => r.play) || {}).play || null;
         servers.forEach((r) => { delete r.play; });
         // v266: 탈것 공식 가격표는 저장된 play가 아니라 워커 카탈로그 값으로 내려요
         const play = Object.assign({}, play0 || {}, { vehCat: vehPublicCat() });
-        return json({ ok: true, servers, play, vehCat: play.vehCat }, 200, origin);
+        const body = { ok: true, servers, play, vehCat: play.vehCat };
+        if (occs.some(Boolean)) { SRV_CACHE.body = body; SRV_CACHE.at = Date.now(); }
+        return json(body, 200, origin);
       }
       if (path === "/veh-quote" && request.method === "GET") {
         const k = url.searchParams.get("k") || "";

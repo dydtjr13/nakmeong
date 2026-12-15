@@ -418,7 +418,7 @@
       if (m.ok) { RT.admin = true; RT.adminToken = String(m.token || ""); if (m.keep) keepSet(m.keep); }
       else if (m.tok) keepSet("");
       else if (m.out || m.need) { RT.admin = false; RT.adminToken = ""; }
-      if (authWait) { const w = authWait; authWait = null; w({ ok: !!m.ok }); }
+      if (authWait) { const w = authWait; authWait = null; w({ ok: !!m.ok, ...(m.wait ? { reason: "wait", wait: m.wait | 0 } : {}) }); }
       else if (m.need) dispatchEvent(new CustomEvent("nk-rt-auth-need", { detail: m }));
       dispatchEvent(new CustomEvent("nk-rt-auth", { detail: { ok: !!m.ok } }));
     }
@@ -479,6 +479,8 @@
         closeSocket();
         RT.mode = "solo";
         want = false;
+        /* v301: 처음 접속이 안 되면 그대로 굳지 않고 잠시 뒤 스스로 다시 이어요 */
+        lostAt = Date.now(); lostTry = Date.now(); lostN = 0;
         finish({ ok: false, reason: "offline" });
       }, 4000);
       sock.onopen = () => { if (token === gen && !SPEC) send(profileOf(profile)); };
@@ -545,6 +547,7 @@
             RT.mode = "solo";
             want = false;
             peers.clear();
+            if (reason === "offline") { lostAt = Date.now(); lostTry = Date.now(); lostN = 0; }
             finish({ ok: false, reason });
           });
           return;
@@ -614,13 +617,11 @@
     RT.mode = "connecting";
     // v295: 시작 화면이 방금(10초 안) 받은 서버 목록이 있으면 다시 묻지 않고 바로 접속해요 (시작하기가 0.3~0.8초 빨라져요 · 가득 찼는지는 서버가 다시 확인해요)
     const fresh = !!(RT.servers && RT.srvAt && Date.now() - RT.srvAt < 10000);
-    const up = fresh ? true : await refresh(1800);
+    const up = fresh ? true : await refresh(3500);
     if (token !== gen) return { ok: false, reason: "cancel" };
-    if (!up && !RT.servers) {
-      RT.mode = "solo";
-      want = false;
-      return { ok: false, reason: "offline" };
-    }
+    /* v301: 서버 목록(인원수)이 늦게 와도 바로 「혼자 플레이」로 넘기지 않고 접속을 직접 시도해요.
+       접속도 안 되면 openSocket 이 혼자 플레이로 바꾸고, 5초→10초→20초→30초마다 스스로 다시 이어 봐요 */
+    if (!up && !RT.servers) return openSocket(token, serverId, profile, false);
     const row = RT.server(serverId);
     if (row && row.n >= (row.cap || CAP)) {
       RT.mode = "solo";
@@ -690,6 +691,12 @@
   RT.hasAdminKeep = function () { return !!keepGet(); };
   RT.dropAdminKeep = function () { keepSet(""); };
   RT.isAdmin = function () { return !!RT.admin; };
+  /** v301: 지금 바로 다시 연결해 봐요 (혼자 플레이 중 관리자 로그인 등) — 결과 {ok, reason} */
+  RT.reconnectNow = function () {
+    if (RT.mode === "on") return Promise.resolve({ ok: true });
+    if (!RT.profile) return Promise.resolve({ ok: false, reason: "noprof" });
+    return RT.connect(RT.sid, RT.profile).then((r) => { if (r && r.ok) { lostN = 0; try { dispatchEvent(new CustomEvent("nk-rt-rejoin")); } catch (e) { /* ignore */ } } return r || { ok: false }; }, () => ({ ok: false, reason: "offline" }));
+  };
   RT.chat = function (text) { if (RT.mode === "on") send({ t: "chat", text: String(text || "").slice(0, 80) }); };
   // v294: 👥 친구 — 게시판 API 가 준 내 계정 표를 이 연결에 알려요 (위치·귓속말 알림 받기)
   RT.frKey = function (tok) { if (RT.mode === "on" && tok) { send({ t: "fk", tok: String(tok) }); return true; } return false; };
@@ -745,10 +752,10 @@
 
   window.NK_RT = RT;
   if (base) {
-    refresh(2500);
+    refresh(5000);
     setInterval(() => {
       const start = document.getElementById("start");
-      if (start && start.classList.contains("show")) refresh(2500);
+      if (start && start.classList.contains("show")) refresh(5000);
     }, 8000);
   }
 })();
