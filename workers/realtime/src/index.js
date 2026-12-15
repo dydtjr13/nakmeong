@@ -1586,8 +1586,6 @@ export class LakeRoom extends DurableObject {
 // v294: 친구 접속·알림을 찾는 방들
 const FR_ROOMS = [1, 2, 3, 4, 7, 8, 9, 20, 21];
 
-// v301: /servers 답 3초 재사용 (같은 워커 안에서)
-const SRV_CACHE = { at: 0, body: null };
 
 export default {
   async fetch(request, env) {
@@ -1612,8 +1610,7 @@ export default {
         // v146: 서버 인원 = 그 서버 호숫가 + 그 서버에서 달로 간 유저
         // v188: ⛵ 운하(lake-20)로 간 유저도 그 서버 인원에 더해요
         // v253: 🏡 하우징 섬(lake-21)에 간 유저도 그 서버 인원에 더해요
-        // v301: 방 7곳을 한꺼번에(동시에) 물어보고, 3초 동안은 같은 답을 다시 써요 — 시작 화면이 8초마다 묻는 만큼 내부 호출이 크게 줄고 늦게 와서 「혼자 플레이」만 뜨던 문제를 줄여요
-        if (SRV_CACHE.body && Date.now() - SRV_CACHE.at < 3000) return json(SRV_CACHE.body, 200, origin);
+        // v301: 방 7곳을 한꺼번에(동시에) 물어봐요 — 늦게 와서 「혼자 플레이」만 뜨던 문제를 줄여요 (v302: 인원이 바로 맞아야 해서 재사용은 뺐어요)
         const occOf = async (id) => { try { return await env.LAKE.getByName(`lake-${id}`).occupancy(); } catch { return null; } };
         const [mo, so, io, ...occs] = await Promise.all([occOf(7), occOf(20), occOf(21), ...SERVERS.map((s) => occOf(s.id))]);
         const moonHomes = (mo && mo.homes) || {}, seaHomes = (so && so.homes) || {}, islHomes = (io && io.homes) || {};
@@ -1628,7 +1625,6 @@ export default {
         // v266: 탈것 공식 가격표는 저장된 play가 아니라 워커 카탈로그 값으로 내려요
         const play = Object.assign({}, play0 || {}, { vehCat: vehPublicCat() });
         const body = { ok: true, servers, play, vehCat: play.vehCat };
-        if (occs.some(Boolean)) { SRV_CACHE.body = body; SRV_CACHE.at = Date.now(); }
         return json(body, 200, origin);
       }
       if (path === "/veh-quote" && request.method === "GET") {
